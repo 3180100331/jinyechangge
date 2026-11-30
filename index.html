@@ -91,6 +91,15 @@ h1,h2,h3,h4,p{margin:0}
   font-family:var(--serif); font-size:10.5px; letter-spacing:1.5px; color:var(--pine);
   border:1px solid rgba(83,107,93,.34); padding:1px 7px; white-space:nowrap;
 }
+/* 节令提醒：仅在节期开放且尚有人未赴约时出现 */
+.festnote{
+  font-family:var(--serif); font-size:11px; letter-spacing:1.2px; color:#8a5a24;
+  background:rgba(196,150,74,.14); border:1px solid rgba(196,150,74,.42);
+  padding:1px 8px; white-space:nowrap; cursor:pointer;
+}
+.festnote:hover{background:rgba(196,150,74,.24)}
+.bd-open.fest{color:#8a5a24; border-color:rgba(196,150,74,.5)}
+.bond-row.festrow{background:rgba(196,150,74,.07)}
 .hud-r{margin-left:auto; display:flex; align-items:center}
 .st{display:flex; align-items:center; gap:6px; padding:0 12px; border-left:1px solid var(--line); white-space:nowrap}
 .st:first-child{border-left:0; padding-left:0}
@@ -129,7 +138,7 @@ h1,h2,h3,h4,p{margin:0}
 /* ---------------- 页面容器 ---------------- */
 main{flex:1; padding:26px 24px 56px; position:relative; z-index:2}
 .wrap{max-width:704px; margin:0 auto}
-.wide{max-width:980px; margin:0 auto}
+.wide{max-width:1120px; margin:0 auto}
 
 /* 宣纸片：薄边、微光、内嵌一道金线 */
 .card{
@@ -338,14 +347,16 @@ table.tb.reporttb th:last-child,table.tb.reporttb td:last-child{width:20%}
 
 /* 商品行图标 */
 .gicon{
-  width:26px; height:26px; flex:none; display:grid; place-items:center;
+  width:28px; height:28px; flex:none; display:grid; place-items:center;
   border:1px solid var(--line); background:rgba(232,235,228,.5); border-radius:1px;
   color:var(--pine);
 }
 .gicon svg{width:18px; height:18px}
 .gcell{display:flex; align-items:center; gap:9px; min-width:0}
-.gcell .nm{font-family:var(--serif); font-size:13.5px; letter-spacing:.5px}
-.gcell .tg{font-size:10.5px; color:var(--ash); letter-spacing:1px; margin-top:1px}
+.gcell .nm{font-family:var(--serif); font-size:13.5px; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.gcell .tg{font-size:10.5px; color:var(--ash); letter-spacing:1px; margin-top:1px; white-space:nowrap}
+.gcell .gtxt{min-width:0; overflow:hidden}
+table.tb .num{white-space:nowrap}
 
 /* ---------------- 人物名帖 ---------------- */
 .char-card{
@@ -372,6 +383,10 @@ table.tb.reporttb th:last-child,table.tb.reporttb td:last-child{width:20%}
 .attr{display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--ink-soft); margin-top:6px; letter-spacing:1px}
 .attr .lb{width:30px; flex:none}
 .attr .bar{flex:1; height:3px}
+.attr .av{font-size:11px; color:var(--ink); display:flex; align-items:center; gap:5px}
+.attr .av .av-num{font-style:normal; font-size:9px; color:var(--ash); letter-spacing:0}
+.attr-hint{margin-top:10px; padding:8px 10px; font-size:10px; color:var(--ink-soft); line-height:1.7; background:rgba(251,247,238,.55); border-left:2px solid var(--line-strong); border-radius:2px}
+.extra-new{margin-top:10px; font-size:10.5px; letter-spacing:1px; color:var(--pine); padding:5px 10px; background:rgba(83,107,93,.10); border:1px dashed rgba(83,107,93,.4); border-radius:2px}
 
 /* ---------------- 产业图鉴 ---------------- */
 .codex{display:grid; grid-template-columns:1fr 1fr; gap:14px}
@@ -560,6 +575,27 @@ table.tb.reporttb th:last-child,table.tb.reporttb td:last-child{width:20%}
   font-size:11.5px; color:var(--ink-soft); line-height:1.9;
 }
 
+/* 反馈九/二 · 主线可继续 + 商号要事 */
+.mainline-hint{display:flex; flex-direction:column; gap:2px; width:100%; text-align:left;
+  padding:12px 16px; margin:0 0 14px; background:rgba(83,107,93,.10); border:1px solid rgba(83,107,93,.35);
+  border-radius:2px; cursor:pointer; transition:.18s}
+.mainline-hint:hover{background:rgba(83,107,93,.16)}
+.mainline-hint .mh-t{font-family:var(--serif); font-size:15px; letter-spacing:3px; color:var(--pine)}
+.mainline-hint .mh-h{font-size:11px; color:var(--ink-soft)}
+.matters{display:flex; flex-direction:column; gap:8px; margin:0 0 14px}
+.matter{display:flex; align-items:baseline; gap:12px; width:100%; text-align:left;
+  padding:10px 16px; background:rgba(251,247,238,.7); border:1px solid var(--line); border-radius:2px;
+  cursor:pointer; transition:.18s; border-left-width:3px}
+.matter:hover{border-color:var(--line-strong)}
+.matter .mt-t{font-family:var(--serif); font-size:13.5px; letter-spacing:2px; flex:none; white-space:nowrap}
+.matter .mt-h{font-size:11.5px; color:var(--ink-soft); line-height:1.6}
+.matter.hl2{border-left-color:var(--cinnabar)}
+.matter.y{border-left-color:var(--bronze)}
+.matter.r{border-left-color:var(--cinnabar)}
+.matter.hl2 .mt-t{color:var(--cinnabar)}
+.matter.y .mt-t{color:var(--bronze)}
+.matter.r .mt-t{color:var(--cinnabar)}
+
 /* 非攻略 NPC：身份名签与经营见闻 */
 .npc-strip{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px;
   padding:9px 0 3px; font-size:11px; color:var(--ink-soft); line-height:1.7}
@@ -638,12 +674,28 @@ table.tb.reporttb th:last-child,table.tb.reporttb td:last-child{width:20%}
 .asset button.p:hover:not(:disabled){background:var(--moon); border-color:var(--pine); color:var(--ink)}
 .tagline{display:flex; gap:7px; flex-wrap:wrap; margin-top:8px}
 
+/* 反馈十一 · 结局图鉴卡片 */
+.gallery-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+@media(max-width:820px){.gallery-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.gallery-grid{grid-template-columns:1fr}}
+.gal-card{border:1px solid var(--line); border-radius:2px; overflow:hidden; background:rgba(251,247,238,.5)}
+.gal-card .gal-img{aspect-ratio:3/4; overflow:hidden; display:grid; place-items:center; background:rgba(240,243,236,.6); position:relative}
+.gal-card .gal-img .portrait{width:100%; height:100%}
+.gal-card .gal-img img.por{width:100%; height:100%; object-fit:cover; object-position:50% 8%}
+.gal-card .gal-img img.scn{width:100%; height:100%; object-fit:cover}
+.gal-card .gal-img .gal-lock{width:100%; height:100%; opacity:.28; filter:grayscale(.5)}
+.gal-card .gal-meta{padding:9px 12px 11px}
+.gal-card .gal-name{font-family:var(--serif); font-size:13.5px; letter-spacing:1.5px; color:var(--ink)}
+.gal-card .gal-sub{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px}
+.gal-card .gal-st{font-size:10px; letter-spacing:1px}
+
 /* ---------------- 响应式 ---------------- */
 @media(max-width:860px){
   .hud{padding:10px 16px 9px; gap:10px; flex-wrap:wrap}
   .brand-t{font-size:19px; letter-spacing:2px}
   .hud-c{padding-left:10px}
   .hud-c .date{font-size:11px}
+  .festnote{font-size:10px; letter-spacing:.6px; padding:1px 6px; max-width:100%; overflow:hidden; text-overflow:ellipsis}
   .hud-r{width:100%; margin-left:0; padding-top:8px; border-top:1px solid var(--line); justify-content:space-between}
   .st{padding:0 8px; flex:1 1 auto; justify-content:center}
   .st:first-child{padding-left:0; justify-content:flex-start}
@@ -673,6 +725,12 @@ table.tb.reporttb th:last-child,table.tb.reporttb td:last-child{width:20%}
   .codex-item{grid-template-columns:60px 1fr; gap:10px; padding:11px 12px}
   .codex-item .art{width:60px; height:60px}
   .codex-item .art svg{width:42px; height:42px}
+}
+/* 反馈一 · 窄屏商品名允许换行，避免被省略号裁断 */
+@media(max-width:560px){
+  .gcell .nm{white-space:normal; overflow:visible; text-overflow:clip}
+  .gicon{width:24px; height:24px}
+  .gicon svg{width:15px; height:15px}
 }
 body[data-view="title"] #app{max-width:none; padding:0; margin:0; width:100%}
 body[data-view="title"] main{padding:0}
@@ -950,6 +1008,7 @@ table.tb.reporttb td:first-child,table.tb.reporttb th:first-child{width:46%}
 .bond-bar .bb-t{font-size:10px; letter-spacing:2px; color:var(--bronze)}
 .bond-bar .bb-n{font-family:var(--serif); font-size:14px; letter-spacing:1px; color:var(--ink)}
 .bond-bar .bb-open{font-size:10px; letter-spacing:1px; color:var(--cinnabar)}
+.bond-bar .bb-fest{font-size:10px; letter-spacing:1px; color:#8a5a24; background:rgba(196,150,74,.16); border:1px solid rgba(196,150,74,.42); padding:0 5px}
 .bond-bar .bb-end{font-size:10px; letter-spacing:1px; color:var(--pine)}
 .bond-bar .b{flex:none}
 .bond-list{display:flex; flex-direction:column; gap:6px; margin:4px 0 14px}
@@ -1063,7 +1122,7 @@ body[data-view="people"] .wide{max-width:1080px}
   .bond-bar{gap:6px}
   .bond-bar .bb-t{font-size:9px; letter-spacing:1px}
   .bond-bar .bb-n{font-size:12.5px}
-  .bond-bar .bb-open,.bond-bar .bb-wait{font-size:9px}
+  .bond-bar .bb-open,.bond-bar .bb-wait,.bond-bar .bb-fest{font-size:9px}
   .bond-bar .b.sm{font-size:11px; padding:5px 7px}
   .wide-btn{font-size:11.5px; padding:6px 8px; margin-top:7px}
   .partner-tag{font-size:11px; padding:6px 8px}
@@ -1110,6 +1169,7 @@ body[data-view="people"] .wide{max-width:1080px}
       <div class="hud-c">
         <span class="date" id="h-date">景和十七年 三月初一</span>
         <span class="lvtag" id="h-lv">Lv.1 巷口小铺</span>
+        <span class="festnote" id="h-fest" hidden onclick="go('people')"></span>
       </div>
       <div class="hud-r" id="h-stats"></div>
     </header>
@@ -1826,21 +1886,21 @@ function realId(id){ return ALIAS[id] || id; }
 
 /* ---------------- 人物 ---------------- */
 const CHARS = [
-  {id:'pei',  name:'裴叙宁', title:'忠犬副手',   init:{fav:30,trust:30,coop:20,fit:20}, color:'#3f6b58',
+  {id:'pei',  name:'裴叙宁', title:'忠犬副手',   init:{fav:25,trust:30,coop:20,fit:20}, color:'#3f6b58',
    line:'老掌柜独子。变卖祖宅，把二百两和自己的后半生一起放在你的账桌上。', hide:false},
-  {id:'wen',  name:'温素问', title:'素纹阁东家', init:{fav:15,trust:12,coop:10,fit:22}, color:'#a0526d',
+  {id:'wen',  name:'温素问', title:'素纹阁东家', init:{fav:12,trust:12,coop:10,fit:22}, color:'#a0526d',
    line:'苏州苏绣商号东家。愿意为一家小铺供货，也愿意为绣娘争一口饭。', hide:false},
-  {id:'jiang',name:'江砚白', title:'寒门幕僚',   init:{fav:15,trust:10,coop:6,fit:16}, color:'#4a6180',
+  {id:'jiang',name:'江砚白', title:'寒门幕僚',   init:{fav:12,trust:10,coop:6,fit:16}, color:'#4a6180',
    line:'辞官归乡的进士。信契书，信条文，也信商道能守一方生计。', hide:false},
-  {id:'su',   name:'苏靖川', title:'裕丰号少东家',init:{fav:10,trust:4,coop:0,fit:6},  color:'#8a6a2f',
+  {id:'su',   name:'苏靖川', title:'裕丰号少东家',init:{fav:8,trust:4,coop:0,fit:6},  color:'#8a6a2f',
    line:'皇商裕丰号嫡长子。折扇合上时，你永远不知道他在算哪一笔账。', hide:false},
-  {id:'lu',   name:'陆星辞', title:'漕帮少主',   init:{fav:20,trust:16,coop:10,fit:14}, color:'#3d6f7a',
+  {id:'lu',   name:'陆星辞', title:'漕帮少主',   init:{fav:15,trust:16,coop:10,fit:14}, color:'#3d6f7a',
    line:'江南漕帮少主。认人不认势，护货也护人。', hide:false},
-  {id:'xie',  name:'谢澜舟', title:'神秘海商',   init:{fav:10,trust:2,coop:0,fit:5},   color:'#5b4a63',
+  {id:'xie',  name:'谢澜舟', title:'神秘海商',   init:{fav:8,trust:2,coop:0,fit:5},   color:'#5b4a63',
    line:'往来南洋的海商。红宝石戒指转一圈，便是一船货的生死。', hide:true},
   {id:'yuan', name:'萧景渊', title:'靖王',       init:{fav:5,trust:0,coop:0,fit:0},    color:'#4b3f34',
    line:'以“萧先生”之名行于江南的京城客商。账算得比谁都远。', hide:true, alias:'萧先生'},
-  {id:'heng', name:'萧景珩', title:'临川王',     init:{fav:10,trust:5,coop:0,fit:10},  color:'#476b6a',
+  {id:'heng', name:'萧景珩', title:'临川王',     init:{fav:8,trust:5,coop:0,fit:10},  color:'#476b6a',
    line:'以考察商税为名南下的三皇子。温和，克制，且从不做亏本的安排。', hide:true},
 ];
 
@@ -1962,7 +2022,7 @@ function blankState(){
   return {
     name:'', shop:'', ambition:'',
     day:1, month:3, year:1,
-    ap:3, apMax:3,
+    ap:2, apMax:2,
     cash:0, debt:300000,
     fame:5, credit:60, social:20,
     decor:1, lv:1,
@@ -1981,6 +2041,10 @@ function blankState(){
     orders:[], route:{shi:0,guan:0,hai:0,lian:0},
     trade:{list:[], next:1, stats:{sell:0, buy:0, abort:0}, profit:0},
     spec:{unlocked:{}, yuanOrderDay:-99},
+    /* 反馈八 · 伙计经营：委托营业与自动补货（旧档默认关闭） */
+    autoManage:false,
+    autoRestock:{on:false, targets:{}, floor:0, budget:0},
+    settleDone:0,
     /* 第七阶段 · 失败结局因果：未处理的重大失信、当前重大海贸损失 */
     bizRisk:{fraud:[], seaLoss:null, seaLossTotal:0},
     stats:{days:0, sales:0, profit:0, best:0},
@@ -2039,7 +2103,11 @@ function assetIncome(){
 }
 
 function apMax(){
-  return 3 + (S.assets.fen?1:0) + (S.staff.length>=3?1:0);
+  /* 反馈五：每日基础行动力 2 点；产业与伙计不再叠加行动力。
+     特殊剧情奖励可临时例外（由 gain({ap}) 临时增加当日行动力）。 */
+  let m = 2;
+  if(S.flags.apBonus) m += S.flags.apBonus;   /* 明确的特殊剧情奖励 */
+  return m;
 }
 
 /* ---------------- 提示 ---------------- */
@@ -2130,7 +2198,7 @@ function coreTrust(cid, ev, n){
 const CRISIS = {
   su:  {in:'旧案翻涌', out:'裂契新生', story:[0,1,3], bond:[0,1]},
   xie: {in:'旧谋败露', out:'潮尽见心', story:[0,1],   bond:[0,1]},
-  yuan:{in:'故案见真', out:'权衡之外', story:[0,1],   bond:[0,1]},
+  yuan:{in:'故案见真', out:'权衡之外', story:[0,1,2], bond:[0,1]},   /* 2=劝其退隐，亦视为心结已解 */
   heng:{in:'契约之外', out:'共担盈亏', story:[0,1],   bond:[0,1]},
 };
 function setCrisis(cid){
@@ -2277,19 +2345,65 @@ function seasonDem(g){
 /* ============================================================
    日结：开门营业
    ============================================================ */
+/* 反馈八 · 自动补货：营业前按设置补货到目标库存。
+   只补已解锁、非礼品、玩家勾选的商品；预算/银钱不足时按允许范围采购；
+   资金不低于「最低周转银」；不自动借贷。 */
+function autoRestock(){
+  const ar = S.autoRestock;
+  if(!ar || !ar.on) return null;
+  if(!(S.staff || []).length) return null;   /* 需伙计执行 */
+  if(shopLv() < 3) return null;
+  const targets = ar.targets || {};
+  const floor = Number(ar.floor) || 0;
+  const budget = Number(ar.budget) || 0;
+  const lines = [];
+  let spent = 0;
+  for(const gid in targets){
+    const want = Number(targets[gid]);
+    if(!want || want <= 0) continue;
+    const g = goodOf(gid);
+    if(!g || g.gift || !unlocked(g)) continue;   /* 礼品/未解锁/未选中不补 */
+    const have = stockOf(gid);
+    const need = want - have;
+    if(need <= 0) continue;
+    const unit = Math.round(g.cost * localBuyRate());
+    let n = need;
+    if(budget > 0){ const room = Math.max(0, budget - spent); n = Math.min(n, Math.floor(room / Math.max(1, unit))); }
+    const avail = S.cash - floor;               /* 不得低于最低周转银 */
+    const maxByCash = Math.max(0, Math.floor(avail / Math.max(1, unit)));
+    n = Math.min(n, maxByCash);
+    if(n <= 0) continue;
+    const total = unit * n;
+    if(S.cash < total) continue;
+    S.cash -= total;
+    addStock(gid, n);
+    spent += total;
+    lines.push(`${g.name} ×${n}（${fmt(total)}）`);
+  }
+  if(lines.length){
+    addLog(`伙计照常补货：${lines.join('、')}。`);
+    return lines;
+  }
+  return null;
+}
 /* 今日可售份数：等级上限 × 商誉加成 × 庙会 */
 function fameBonus(){
   return S.fame>=80?0.20 : S.fame>=60?0.15 : S.fame>=40?0.10 : S.fame>=20?0.05 : 0;
 }
 function sellCap(){
   const T = lvInfo(S.lv || 1);
-  return Math.round(T.cap * (1 + fameBonus()) * (S.fair>0 ? 1.6 : 1));
+  /* 反馈八：伙计销售能力加成——按手艺等级累加，每人 +2%，上限 15% */
+  const staffBonus = Math.min(0.15, (S.staff||[]).reduce((a,s)=>a + (s.skill||0)*0.02, 0));
+  return Math.round(T.cap * (1 + fameBonus()) * (1 + staffBonus) * (S.fair>0 ? 1.6 : 1));
 }
 function settle(){
   S.lv = shopLv();
   const T = lvInfo(S.lv);
   const pm = priceMode();
   const rep = {items:[], rev:0, units:0, flow:0, cap:0, cost:0, cogs:0, profit:0, notes:[], missing:0};
+  /* 反馈八 · 委托营业：营业前先自动补货（若开启），日结统一展示 */
+  const restocked = autoRestock();
+  if(restocked) rep.notes.push('伙计照常补货：' + restocked.join('、') + '。');
   const restFx = (S.rnd.fx||[]).find(f=>f.kind==='rest');
   if(restFx){ S.rnd.fx = S.rnd.fx.filter(f=>f!==restFx); rep.notes.push('今日歇业一日，免了总号固定开支。'); }
   if(feeSaving()) rep.notes.push(`裴叙宁精打细算，总号固定铺用省了 ${fmt(feeSaving())}。`);
@@ -2675,14 +2789,12 @@ function hire(idx){
   if(S.cash < fee){ toast('安家银子不够'); return; }
   S.cash -= fee;
   S.staff.push({name:c.name, skill:c.skill, wage:c.wage, note:c.note});
-  S.apMax = apMax();
   toast(`${c.name}进了铺子`);
   save(true); render();
 }
 function dismiss(i){
   const s = S.staff[i]; if(!s) return;
   S.staff.splice(i,1);
-  S.apMax = apMax(); S.ap = Math.min(S.ap, S.apMax);
   toast(`${s.name}收拾包袱走了`);
   save(true); render();
 }
@@ -3008,145 +3120,199 @@ const DAILY = {
     {id:'PD01', s:0, t:"晨间糕点", b:`<p class="dim">场景：恒泰行</p><p>你刚来到铺中，便闻见一阵桂花香。</p><p>裴叙宁将一包尚有余温的糕点放在账桌旁。</p><p class="say"><b>裴叙宁</b>：“方才路过糕点铺，想着你大约又没顾上用早膳，便买了些。”</p><p class="say"><b>裴叙宁</b>：“先吃吧。账册放在那里，又不会自己长腿跑了。”</p>`},
     {id:'PD02', s:0, t:"算盘声声", b:`<p>你见裴叙宁拨动算珠，手指快得几乎看不清。</p><p>他察觉你的目光，停下手中的动作。</p><p class="say"><b>裴叙宁</b>：“怎么，又想与我比算账？”</p><p class="say"><b>裴叙宁</b>：“小时候你输了便偷偷拨乱我的算盘，如今做了东家，可不能再耍赖了。”</p>`},
     {id:'PD03', s:0, t:"旧日称呼", b:`<p>裴叙宁正在整理货单，你随口唤了一声他的名字。</p><p>他抬起头，笑道：</p><p class="say"><b>裴叙宁</b>：“近来总听旁人唤你东家，倒是有些想念从前的称呼了。”</p>`,
-     o:[{t:"「私下相处，咱们还是像从前一样吧。」", h:"他轻轻点头：“好，在你面前，我也不必时时拘着规矩。”", fav:3}, {t:"「如今做生意，自然该有些规矩。」", h:"他欣然应道：“也好，公私分明确实重要。”", fav:1}, {t:"「你只管听东家的吩咐便是。」", h:"他微微一怔：“……好，东家。”", fav:-1}]},
+     o:[{t:"「私下相处，咱们还是像从前一样吧。」", h:"他轻轻点头：“好，在你面前，我也不必时时拘着规矩。”", fav:2}, {t:"「如今做生意，自然该有些规矩。」", h:"他欣然应道：“也好，公私分明确实重要。”", fav:1}, {t:"「你只管听东家的吩咐便是。」", h:"他微微一怔：“……好，东家。”", fav:-1}]},
     {id:'PD04', s:1, t:"掌柜的闲暇", b:`<p>你发现裴叙宁正在翻看一本游记。</p><p class="say"><b>裴叙宁</b>：“总不能整日只看账册。”</p><p>他指着书中描绘的北方山川。</p><p class="say"><b>裴叙宁</b>：“若有机会，倒想亲眼看看这些地方。不为进货，也不为谈生意，单纯去走一走。”</p>`},
     {id:'PD05', s:1, t:"一盏夜灯", b:`<p>夜深了，你发现账房仍亮着灯。</p><p>裴叙宁正在修改新拟定的账目记录方式。</p><p class="say"><b>裴叙宁</b>：“若能让各地掌柜都用同样的账册，日后查账便省事许多。”</p><p>他将一份整理好的样稿递给你。</p><p class="say"><b>裴叙宁</b>：“你看看，还有什么地方需要改？这是我自己琢磨出来的法子。”</p>`},
     {id:'PD06', s:1, t:"不必事事相托", b:`<p>裴叙宁提出想独自负责一项新的经营事务。</p><p class="say"><b>裴叙宁</b>：“这些年跟着老东家学了不少东西，如今也想试试，自己究竟能做到什么程度。”</p>`,
-     o:[{t:"「若遇到难处，记得回来与我商量。」", h:"他笑着应下：“自然，咱们本就是伙伴。”", fav:2}, {t:"「我相信你的能力，此事由你决定。」", h:"他神情明亮起来：“有你这句话，我便更有底气了。”", fav:3}, {t:"「何必折腾？你留在我身边管账就好。」", h:"他沉默片刻，低头继续整理账册。", fav:-1}]},
+     o:[{t:"「若遇到难处，记得回来与我商量。」", h:"他笑着应下：“自然，咱们本就是伙伴。”", fav:2}, {t:"「我相信你的能力，此事由你决定。」", h:"他神情明亮起来：“有你这句话，我便更有底气了。”", fav:2}, {t:"「何必折腾？你留在我身边管账就好。」", h:"他沉默片刻，低头继续整理账册。", fav:-1}]},
     {id:'PD07', s:2, t:"不觉春深", b:`<p>裴叙宁正在整理货单，见你走近，不慎将手中的笔放错了位置。</p><p>你提醒他墨汁险些染到袖口。</p><p>他连忙收回手。</p><p class="say"><b>裴叙宁</b>：“方才走神了。”</p><p>你问他在想什么。</p><p>他看了你一眼，低头笑道：“也没什么，不是什么账上的事。”</p>`},
     {id:'PD08', s:2, t:"留一份甜", b:`<p>裴叙宁递给你一块桂花糕。</p><p class="say"><b>裴叙宁</b>：“今日只剩最后一块，特意替你留着的。”</p><p>你将糕点分成两半，递回一半。</p><p>他接过，笑意渐深。</p><p class="say"><b>裴叙宁</b>：“看来以后买东西，倒不必再分谁的那一份了。”</p>`},
     {id:'PD09', s:2, t:"归家时分", b:`<p>天色渐晚，裴叙宁已经收拾好账册，却迟迟没有离开。</p><p class="say"><b>裴叙宁</b>：“今日可还要在铺里忙许久？”</p><p class="say"><b>裴叙宁</b>：“若是不急，我可以等你一同回去。”</p>`,
-     o:[{t:"「今日还有些事情，你先回去休息吧。」", h:"他点头：“好，那你也别忙得太晚。”", fav:1}, {t:"「不必等我，我自己能回去。」", h:"他将外衣搭在臂弯：“也好，路上小心。”", fav:0}, {t:"「正好，我也想与你一道走。」", h:"他笑着替你取来披风：“那我便等你。”", fav:3, td:1}]},
+     o:[{t:"「今日还有些事情，你先回去休息吧。」", h:"他点头：“好，那你也别忙得太晚。”", fav:1}, {t:"「不必等我，我自己能回去。」", h:"他将外衣搭在臂弯：“也好，路上小心。”", fav:0}, {t:"「正好，我也想与你一道走。」", h:"他笑着替你取来披风：“那我便等你。”", fav:2, td:1}]},
     {id:'PD10', s:3, t:"今日无账", b:`<p>裴叙宁将账册合上，放到桌角。</p><p class="say"><b>裴叙宁</b>：“今日的账已经理完了。”</p><p>你下意识伸手去拿，他却笑着将账册挪得更远。</p><p class="say"><b>裴叙宁</b>：“东家，给自己放半日假吧。”</p><p class="say"><b>裴叙宁</b>：“你的掌柜已经做完了分内之事，剩下的时间，想以另一种身份陪陪你。”</p>`},
     {id:'PD11', s:3, t:"枕边闲话", b:`<p>你随口说起今日遇到的一位难缠客商。</p><p>裴叙宁认真听完，却没有像往常一样分析经营策略。</p><p>他替你倒了一杯温水。</p><p class="say"><b>裴叙宁</b>：“既然事情已经解决，今夜便不必再想。”</p><p class="say"><b>裴叙宁</b>：“在我这里，你偶尔也可以只抱怨几句，不用事事都想着解决办法。”</p>`},
     {id:'PD12', s:3, t:"两人的账本", b:`<p>裴叙宁拿来一本新账册。</p><p>翻开一看，里面记录的竟然都是两人的日常花费：糕点、花灯、游船、茶水。</p><p class="say"><b>裴叙宁</b>：“这是我们自己的账，与恒泰行无关。”</p>`,
-     o:[{t:"「那也记上，今日欠你一个拥抱。」", h:"他忍着笑提笔：“这一笔，倒是想请东家即刻结清。”", fav:3}, {t:"「原来你连这样的事情也要记账。」", h:"他笑道：“记的不是银钱，是怕日后忘了这些小事。”", fav:1}, {t:"「往后也记下我们一起去过的地方吧。」", h:"他将账册翻至新的一页：“好，那便另开一栏。”", fav:2}]},
+     o:[{t:"「那也记上，今日欠你一个拥抱。」", h:"他忍着笑提笔：“这一笔，倒是想请东家即刻结清。”", fav:2}, {t:"「原来你连这样的事情也要记账。」", h:"他笑道：“记的不是银钱，是怕日后忘了这些小事。”", fav:1}, {t:"「往后也记下我们一起去过的地方吧。」", h:"他将账册翻至新的一页：“好，那便另开一栏。”", fav:2}]},
   ],
   su: [
     {id:'SD01', s:0, t:"不速之客", b:`<p>苏靖川摇着折扇出现在铺门前。</p><p class="say"><b>苏靖川</b>：“听闻东家近日生意不错，特意来看看。”</p><p>你问他是否打算购买商品。</p><p class="say"><b>苏靖川</b>：“买自然可以买。不过若能顺便探探竞争对手的虚实，岂不更加划算？”</p>`},
     {id:'SD02', s:0, t:"茶钱之争", b:`<p>茶楼掌柜将账单送来。</p><p>你正准备付钱，苏靖川已经先一步放下银钱。</p><p class="say"><b>苏靖川</b>：“今日我请。”</p><p>见你面露疑惑，他笑道：</p><p class="say"><b>苏靖川</b>：“放心，区区茶钱，还不至于记入两家商号的竞争账目。”</p>`},
     {id:'SD03', s:0, t:"生意经", b:`<p>苏靖川拿出一件价格不菲的工艺品。</p><p class="say"><b>苏靖川</b>：“若是你来卖这东西，会如何定价？”</p>`,
-     o:[{t:"「既然是苏少东家选的，价格自然由你说了算。」", h:"他兴致淡了几分：“东家今日倒是客气。”", fav:0}, {t:"「不妨先看看谁会买，再决定值多少银钱。」", h:"他合上折扇：“不错。看来咱们倒想到一处了。”", fav:3}, {t:"「定得比裕丰号便宜，总能抢些客人。」", h:"他笑道：“东家果然时时惦记着我的生意。”", fav:1}]},
+     o:[{t:"「既然是苏少东家选的，价格自然由你说了算。」", h:"他兴致淡了几分：“东家今日倒是客气。”", fav:0}, {t:"「不妨先看看谁会买，再决定值多少银钱。」", h:"他合上折扇：“不错。看来咱们倒想到一处了。”", fav:2}, {t:"「定得比裕丰号便宜，总能抢些客人。」", h:"他笑道：“东家果然时时惦记着我的生意。”", fav:1}]},
     {id:'SD04', s:1, t:"少东家的烦恼", b:`<p>苏靖川今日难得没有带折扇。</p><p>他将一叠家中送来的商函放在桌上。</p><p class="say"><b>苏靖川</b>：“在外面是少东家，回到家却仍是那个凡事都该听长辈安排的儿子。”</p><p>他轻轻揉了揉眉心。</p><p class="say"><b>苏靖川</b>：“有时候倒羡慕你，想做什么生意，至少可以自己决定。”</p>`},
     {id:'SD05', s:1, t:"失算一回", b:`<p>苏靖川主动提起自己早年做过的一笔亏本生意。</p><p class="say"><b>苏靖川</b>：“那时自以为什么都懂，买下一批所谓的珍品，结果在仓库里放了整整一年。”</p><p>你有些意外，他竟愿意讲出这种事情。</p><p class="say"><b>苏靖川</b>：“做生意哪有人从不失手？只不过这件事，可别让裕丰号那些掌柜知道。”</p>`},
     {id:'SD06', s:1, t:"另立字号", b:`<p>苏靖川在纸上写下几个商号名称，又逐一划去。</p><p class="say"><b>苏靖川</b>：“若有一日不再用裕丰号的招牌，倒想看看自己能将生意做到什么程度。”</p>`,
-     o:[{t:"「凭你的本事，即便从头开始也能立足。」", h:"他抬眼望向你：“东家倒是对我颇有信心。”", fav:3}, {t:"「裕丰号这么大的家业，舍了岂不可惜？」", h:"他轻叹：“旁人也都是这样说的。”", fav:0}, {t:"「届时可别忘了，我依旧会与你争生意。」", h:"他大笑：“自然，少了你这个对手，商场岂不无趣？”", fav:2}]},
+     o:[{t:"「凭你的本事，即便从头开始也能立足。」", h:"他抬眼望向你：“东家倒是对我颇有信心。”", fav:2}, {t:"「裕丰号这么大的家业，舍了岂不可惜？」", h:"他轻叹：“旁人也都是这样说的。”", fav:0}, {t:"「届时可别忘了，我依旧会与你争生意。」", h:"他大笑：“自然，少了你这个对手，商场岂不无趣？”", fav:2}]},
     {id:'SD07', s:2, t:"无事相寻", b:`<p>苏靖川又一次来到恒泰行。</p><p>你询问今日是否有订单需要商谈。</p><p class="say"><b>苏靖川</b>：“没有。”</p><p>你问他是否想来采购商品。</p><p class="say"><b>苏靖川</b>：“也没有。”</p><p>见你一脸疑惑，他笑着展开折扇。</p><p class="say"><b>苏靖川</b>：“怎么，非得让苏某赔一笔银钱，才有资格来见东家？”</p>`},
     {id:'SD08', s:2, t:"扇上题字", b:`<p>苏靖川带来一把新折扇，扇面却是空白的。</p><p class="say"><b>苏靖川</b>：“还未想好题些什么，不如东家替我写几个字？”</p><p>你提笔写下「愿赌服输」。</p><p>他看了片刻，竟笑着将扇子收好。</p><p class="say"><b>苏靖川</b>：“也罢。这几个字若是旁人写的，我未必喜欢。”</p>`},
     {id:'SD09', s:2, t:"不谈输赢", b:`<p>苏靖川发现你今日心情不佳，难得没有出言调侃。</p><p class="say"><b>苏靖川</b>：“若不想说生意上的事情，便陪我喝盏茶。”</p>`,
-     o:[{t:"「苏少东家莫非想趁我心情不好，多赢几笔订单？」", h:"他笑道：“今日便暂且饶你一回。”", fav:1}, {t:"「难得你如此体贴，我便领这份情了。」", h:"他轻轻推来茶盏：“东家可莫要习惯了，往后商场上照样不让。”", fav:2}, {t:"「其实今日只要见到你，心情便已经好了许多。」", h:"他执扇的手微微一顿：“这话，倒叫我不知该如何接了。”", fav:3, td:1}]},
+     o:[{t:"「苏少东家莫非想趁我心情不好，多赢几笔订单？」", h:"他笑道：“今日便暂且饶你一回。”", fav:1}, {t:"「难得你如此体贴，我便领这份情了。」", h:"他轻轻推来茶盏：“东家可莫要习惯了，往后商场上照样不让。”", fav:2}, {t:"「其实今日只要见到你，心情便已经好了许多。」", h:"他执扇的手微微一顿：“这话，倒叫我不知该如何接了。”", fav:2, td:1}]},
     {id:'SD10', s:3, t:"公私分明", b:`<p>你刚与苏靖川争完一笔商会订单。</p><p>他走出议事厅，神色颇为不甘。</p><p class="say"><b>苏靖川</b>：“今日这笔账，苏某记下了。”</p><p>你以为他还要继续争辩，他却忽然向你伸出手。</p><p class="say"><b>苏靖川</b>：“不过现在已经散会。走吧，今日还答应了陪你用膳。”</p>`},
     {id:'SD11', s:3, t:"一份彩头", b:`<p>苏靖川将一个小木盒放在你面前。</p><p>你打开后，发现里面是一件精巧的小饰物。</p><p class="say"><b>苏靖川</b>：“前些日子与你打赌输了，这是补上的彩头。”</p><p>你提醒他那场赌约早已结清。</p><p>他笑道：“是么？那便当作我今日想送你些东西。”</p>`},
     {id:'SD12', s:3, t:"谁来请客", b:`<p>苏靖川提议晚上去吃些好东西。</p><p class="say"><b>苏靖川</b>：“不过今日有个问题。这顿饭，究竟该由谁来请？”</p>`,
-     o:[{t:"「当然是你，苏少东家财大气粗。」", h:"他笑着应道：“好，看来这笔账又得记在苏某名下。”", fav:1}, {t:"「不如再打个赌，输的人请客。」", h:"他顿时来了兴致：“好！娘子今日可别想着让我手下留情。”", fav:3}, {t:"「今日我请，下回你再请我。」", h:"他欣然点头：“如此一来，倒是连下一次见面的理由也有了。”", fav:2}]},
+     o:[{t:"「当然是你，苏少东家财大气粗。」", h:"他笑着应道：“好，看来这笔账又得记在苏某名下。”", fav:1}, {t:"「不如再打个赌，输的人请客。」", h:"他顿时来了兴致：“好！娘子今日可别想着让我手下留情。”", fav:2}, {t:"「今日我请，下回你再请我。」", h:"他欣然点头：“如此一来，倒是连下一次见面的理由也有了。”", fav:2}]},
   ],
   lu: [
     {id:'LD01', s:0, t:"码头新鲜事", b:`<p>陆星辞正在码头指挥伙计卸货，见你过来，立即挥手招呼。</p><p class="say"><b>陆星辞</b>：“来得正好！今日有船从外地回来，带了些苏州不常见的吃食。”</p><p>他从货箱旁取来一小包果脯。</p><p class="say"><b>陆星辞</b>：“尝尝！好吃的话，下回替你多带些。”</p>`},
     {id:'LD02', s:0, t:"少主的账册", b:`<p>陆星辞面对一摞账册，愁得直挠头。</p><p>见你走近，他赶紧将账册推过来。</p><p class="say"><b>陆星辞</b>：“你们做生意的人，究竟是怎么做到看上一整日也不头疼的？”</p><p class="say"><b>陆星辞</b>：“让我搬几十箱货都成，偏偏这些账目看得我眼前发黑。”</p>`},
     {id:'LD03', s:0, t:"江湖传闻", b:`<p>陆星辞兴致勃勃地讲起自己少年时随船远行的经历。</p><p class="say"><b>陆星辞</b>：“那时候我才知道，原来江南之外还有那么多好玩的地方！”</p>`,
-     o:[{t:"「有机会也带我去见识见识。」", h:"他拍着胸脯：“包在我身上！”", fav:3}, {t:"「这些地方的货价如何？」", h:"他想了想：“这倒没仔细留意，下回替你问问。”", fav:1}, {t:"「听起来也没什么稀奇的。」", h:"他挠挠头：“看来你对这些事情不大感兴趣。”", fav:0}]},
+     o:[{t:"「有机会也带我去见识见识。」", h:"他拍着胸脯：“包在我身上！”", fav:2}, {t:"「这些地方的货价如何？」", h:"他想了想：“这倒没仔细留意，下回替你问问。”", fav:1}, {t:"「听起来也没什么稀奇的。」", h:"他挠挠头：“看来你对这些事情不大感兴趣。”", fav:0}]},
     {id:'LD04', s:1, t:"少主的责任", b:`<p>一名年轻船工前来询问家中遇到困难时该如何处理。</p><p>陆星辞耐心听完，替他联系了帮中管事。</p><p>待船工离去，他叹了口气。</p><p class="say"><b>陆星辞</b>：“从前只觉得当少主威风，如今才知道，兄弟们遇到什么事情，都得有人替他们想办法。”</p>`},
     {id:'LD05', s:1, t:"江边旧友", b:`<p>陆星辞指着码头一处不起眼的石阶。</p><p class="say"><b>陆星辞</b>：“小时候常与几个兄弟在这里玩，谁输了便替大家跑腿买吃的。”</p><p>他笑着摇头。</p><p class="say"><b>陆星辞</b>：“如今有人成了船主，有人娶妻生子，再想凑齐一群人玩闹，倒不容易了。”</p>`},
     {id:'LD06', s:1, t:"义气与规矩", b:`<p>陆星辞提起一名帮中兄弟违反了货运契约。</p><p class="say"><b>陆星辞</b>：“他家里确实有难处，可其他商户的损失也不能装作没看见。你说，这事情该怎么办？”</p>`,
-     o:[{t:"「既是自己的兄弟，便想办法瞒过去。」", h:"他皱眉：“那旁人受的损失，又该由谁承担？”", fav:-1}, {t:"「依照契约处理，再想办法帮他渡过难关。」", h:"他眼睛一亮：“这个法子好！两边都能有个交代。”", fav:3}, {t:"「先弄清楚事情经过，再决定如何处理。」", h:"他认真点头：“也是，不能只听一面之词。”", fav:2}]},
+     o:[{t:"「既是自己的兄弟，便想办法瞒过去。」", h:"他皱眉：“那旁人受的损失，又该由谁承担？”", fav:-1}, {t:"「依照契约处理，再想办法帮他渡过难关。」", h:"他眼睛一亮：“这个法子好！两边都能有个交代。”", fav:2}, {t:"「先弄清楚事情经过，再决定如何处理。」", h:"他认真点头：“也是，不能只听一面之词。”", fav:2}]},
     {id:'LD07', s:2, t:"多买的一份", b:`<p>陆星辞将两包街边买来的吃食放在你面前。</p><p class="say"><b>陆星辞</b>：“方才想着你或许喜欢，便多买了一份。”</p><p>你问他为何知道你的口味。</p><p>他得意地笑起来。</p><p class="say"><b>陆星辞</b>：“与你认识这么久了，总不能一点都记不住吧？”</p>`},
     {id:'LD08', s:2, t:"盼船归来", b:`<p>陆星辞刚从外地归来，衣服上还带着旅途的风尘。</p><p class="say"><b>陆星辞</b>：“原本想着先回漕帮歇一歇。”</p><p>他望着你，笑容灿烂。</p><p class="say"><b>陆星辞</b>：“结果走着走着，便到你这里来了。看来这双腿比我自己还明白，想先见谁。”</p>`},
     {id:'LD09', s:2, t:"兄弟的打趣", b:`<p>几名船工见你到来，笑着相互使眼色。</p><p>陆星辞赶紧将他们赶走，回头却有些不好意思。</p><p class="say"><b>陆星辞</b>：“他们近日总拿我与你开玩笑，你别放在心上。”</p>`,
-     o:[{t:"「他们倒是挺会看人的。」", h:"他愣了一下：“你这话……是什么意思？”随后忍不住笑了起来。", fav:3, td:1}, {t:"「你们漕帮平日果然热闹。」", h:"他松了口气：“他们就是闲不住嘴。”", fav:1}, {t:"「让他们少传些闲话，免得影响生意。」", h:"他认真应下：“好，我会与他们说清楚。”", fav:0}]},
+     o:[{t:"「他们倒是挺会看人的。」", h:"他愣了一下：“你这话……是什么意思？”随后忍不住笑了起来。", fav:2, td:1}, {t:"「你们漕帮平日果然热闹。」", h:"他松了口气：“他们就是闲不住嘴。”", fav:1}, {t:"「让他们少传些闲话，免得影响生意。」", h:"他认真应下：“好，我会与他们说清楚。”", fav:0}]},
     {id:'LD10', s:3, t:"归来第一件事", b:`<p>陆星辞风尘仆仆地来到你面前，双手背在身后。</p><p class="say"><b>陆星辞</b>：“猜猜我这回带了什么？”</p><p>他拿出一份外地特产，满脸期待。</p><p class="say"><b>陆星辞</b>：“这一路可都想着早点回来见你。”</p>`},
     {id:'LD11', s:3, t:"偷闲半日", b:`<p>你还在翻阅账册，陆星辞已经在门外等候许久。</p><p>他探进半个脑袋。</p><p class="say"><b>陆星辞</b>：“忙完了吗？”</p><p>见你摇头，他索性搬来一张椅子坐下。</p><p class="say"><b>陆星辞</b>：“那我等着。反正今日没旁的事情，能陪你坐会儿也挺好。”</p>`},
     {id:'LD12', s:3, t:"谁更厉害", b:`<p>陆星辞忽然提议与你比试掰手腕。</p><p class="say"><b>陆星辞</b>：“今日不比算账，咱们换个我擅长的！”</p>`,
-     o:[{t:"「好啊，不过赢了的人得负责买晚膳。」", h:"他立刻伸出手：“这有什么难的？输了我也请！”", fav:2}, {t:"「你也就只能在这件事上赢我了。」", h:"他哈哈大笑：“那不也算赢过天下第一的女商人？”", fav:1}, {t:"「不比了，今日只想让你牵着我的手。」", h:"他瞬间没了比试的心思，笑着将你的手握住。", fav:3}]},
+     o:[{t:"「好啊，不过赢了的人得负责买晚膳。」", h:"他立刻伸出手：“这有什么难的？输了我也请！”", fav:2}, {t:"「你也就只能在这件事上赢我了。」", h:"他哈哈大笑：“那不也算赢过天下第一的女商人？”", fav:1}, {t:"「不比了，今日只想让你牵着我的手。」", h:"他瞬间没了比试的心思，笑着将你的手握住。", fav:2}]},
   ],
   jiang: [
     {id:'JD01', s:0, t:"字迹工整", b:`<p>江砚白正在誊写一份商契。</p><p>你见他字迹清秀，忍不住多看了几眼。</p><p class="say"><b>江砚白</b>：“从前在官署中处理文书，落下一字都可能生出麻烦。”</p><p>他将写好的纸页递给你。</p><p class="say"><b>江砚白</b>：“久而久之，倒养成了这样的习惯。”</p>`},
     {id:'JD02', s:0, t:"茶中余味", b:`<p>江砚白为你倒了一盏清茶。</p><p class="say"><b>江砚白</b>：“这茶初入口时略有苦涩，回味却颇为甘甜。”</p><p>见你认真品尝，他微微一笑。</p><p class="say"><b>江砚白</b>：“许多事情倒也如此，急着下结论，反而容易错过其中滋味。”</p>`},
     {id:'JD03', s:0, t:"商契一问", b:`<p>江砚白指着一份写得十分复杂的契约。</p><p class="say"><b>江砚白</b>：“若这契书对你有利，却让对方难以看懂其中条件，你会如何处理？”</p>`,
-     o:[{t:"「既然对我有利，签了便是。」", h:"他轻轻摇头：“这样的买卖，未必做得长久。”", fav:-1}, {t:"「将重要条款说明白，再让双方决定。」", h:"他欣慰地点头：“商事之中，能做到这一点已十分难得。”", fav:3}, {t:"「请懂契约的人先替双方核验。」", h:"他赞同道：“如此也能避免日后生出争议。”", fav:2}]},
+     o:[{t:"「既然对我有利，签了便是。」", h:"他轻轻摇头：“这样的买卖，未必做得长久。”", fav:-1}, {t:"「将重要条款说明白，再让双方决定。」", h:"他欣慰地点头：“商事之中，能做到这一点已十分难得。”", fav:2}, {t:"「请懂契约的人先替双方核验。」", h:"他赞同道：“如此也能避免日后生出争议。”", fav:2}]},
     {id:'JD04', s:1, t:"书中批注", b:`<p>江砚白借给你一本旧书。</p><p>其中不少纸页都写着密密麻麻的批注，甚至还有他年轻时写下的不同见解。</p><p class="say"><b>江砚白</b>：“如今再看，有些想法倒是颇为天真。”</p><p>他笑着翻过书页。</p><p class="say"><b>江砚白</b>：“不过若没有当初的那些困惑，大约也不会有今日的我。”</p>`},
     {id:'JD05', s:1, t:"昔日官署", b:`<p>江砚白偶然提起在京中任职的旧事。</p><p class="say"><b>江砚白</b>：“有时一份看似寻常的文书，背后却关系许多人的生计。”</p><p class="say"><b>江砚白</b>：“当年总觉得自己能够改变很多事情。后来才知道，能真正做好一件事，也并不容易。”</p><p>他望向窗外，神情平静了许多。</p>`},
     {id:'JD06', s:1, t:"各有其道", b:`<p>江砚白与你讨论一项新的商业制度。</p><p class="say"><b>江砚白</b>：“你方才所说的经营方式，与我的想法颇有不同。”</p><p>他将文书放在你面前，示意你继续解释。</p>`,
-     o:[{t:"「先生读过那么多书，自然是你的见解更好。」", h:"他笑道：“倒不必如此，书中也并非事事都说得明白。”", fav:0}, {t:"「我仍有不同看法，不妨将各自的理由说清楚。」", h:"他眼中浮现笑意：“正有此意。”", fav:3}, {t:"「或许两种方式都有适用之处。」", h:"他点头：“若能取长补短，倒是更好的结果。”", fav:2}]},
+     o:[{t:"「先生读过那么多书，自然是你的见解更好。」", h:"他笑道：“倒不必如此，书中也并非事事都说得明白。”", fav:0}, {t:"「我仍有不同看法，不妨将各自的理由说清楚。」", h:"他眼中浮现笑意：“正有此意。”", fav:2}, {t:"「或许两种方式都有适用之处。」", h:"他点头：“若能取长补短，倒是更好的结果。”", fav:2}]},
     {id:'JD07', s:2, t:"书笺小字", b:`<p>江砚白递给你一张新写的书笺。</p><p>上面只有寥寥几字：</p><p>「商途劳碌，亦惜自身。」</p><p>你笑他连关心人也写得像书中箴言。</p><p>江砚白略显无奈。</p><p class="say"><b>江砚白</b>：“原本想写得更直白一些，倒怕唐突了你。”</p>`},
     {id:'JD08', s:2, t:"久候不厌", b:`<p>你因商事耽搁，比约定的时间迟到了许久。</p><p>江砚白依然坐在茶楼中，面前的书已经读去大半。</p><p>你连忙向他致歉。</p><p class="say"><b>江砚白</b>：“无妨。原本便是闲暇时光，读书也好，等你也好，皆不算虚度。”</p>`},
     {id:'JD09', s:2, t:"书斋余座", b:`<p>江砚白在书案旁添了一张新的椅子。</p><p class="say"><b>江砚白</b>：“从前书斋少有客人，倒未曾觉得只有一张椅子有什么不妥。”</p><p class="say"><b>江砚白</b>：“近来却觉得，还是多备一张为好。”</p>`,
-     o:[{t:"「先生往后若有客人，也方便一些。」", h:"他轻轻一笑：“确实如此。”", fav:1}, {t:"「既然如此，我便常来与你一同读书。」", h:"他替你取来一本闲书：“随时欢迎。”", fav:2}, {t:"「这张椅子，是不是特意留给我的？」", h:"他微微垂眸：“若你愿意认领，自然便是你的。”", fav:3, td:1}]},
+     o:[{t:"「先生往后若有客人，也方便一些。」", h:"他轻轻一笑：“确实如此。”", fav:1}, {t:"「既然如此，我便常来与你一同读书。」", h:"他替你取来一本闲书：“随时欢迎。”", fav:2}, {t:"「这张椅子，是不是特意留给我的？」", h:"他微微垂眸：“若你愿意认领，自然便是你的。”", fav:2, td:1}]},
     {id:'JD10', s:3, t:"共读一页", b:`<p>你在书斋中读书，不知不觉伏在案上睡着了。</p><p>醒来时，肩上已经多了一件薄衣。</p><p>江砚白正在一旁安静地看书。</p><p class="say"><b>江砚白</b>：“醒了？”</p><p class="say"><b>江砚白</b>：“方才见你睡得安稳，便没有唤你。书可以明日再读，不必急于这一时。”</p>`},
     {id:'JD11', s:3, t:"一纸闲书", b:`<p>江砚白在书册中夹入一张小小的纸笺。</p><p>你打开后，发现上面写着：</p><p>「今日无甚大事，唯念卿甚。」</p><p>你举着纸笺看向他。</p><p>他略有些不自在，却没有收回。</p><p class="say"><b>江砚白</b>：“既然已经是伴侣，有些话倒也不必再藏着了。”</p>`},
     {id:'JD12', s:3, t:"相伴无言", b:`<p>江砚白放下书册，询问你今日想做些什么。</p><p>你看见案上备好的两盏茶，忽然生出几分闲适之意。</p>`,
-     o:[{t:"「不如各自读书，偶尔抬头看看对方。」", h:"他微笑道：“如此，倒是极好的日常。”", fav:3}, {t:"「来替我看看今日的商契吧。」", h:"他接过文书：“好，待看完之后，再陪你闲坐一会儿。”", fav:1}, {t:"「今日想听你讲讲从前读过的故事。」", h:"他将书册合上：“那便从一个很久以前的故事说起。”", fav:2}]},
+     o:[{t:"「不如各自读书，偶尔抬头看看对方。」", h:"他微笑道：“如此，倒是极好的日常。”", fav:2}, {t:"「来替我看看今日的商契吧。」", h:"他接过文书：“好，待看完之后，再陪你闲坐一会儿。”", fav:1}, {t:"「今日想听你讲讲从前读过的故事。」", h:"他将书册合上：“那便从一个很久以前的故事说起。”", fav:2}]},
   ],
   xie: [
     {id:'XD01', s:0, t:"南洋奇货", b:`<p>谢澜舟从货箱中取出一只颜色奇异的琉璃杯。</p><p class="say"><b>谢澜舟</b>：“这样的东西，在南洋倒算不得稀奇，在江南却能卖个不错的价钱。”</p><p>他笑着将杯子举到阳光下。</p><p class="say"><b>谢澜舟</b>：“怎么样，小东家，可有兴趣与我做笔生意？”</p>`},
     {id:'XD02', s:0, t:"海商的口味", b:`<p>谢澜舟带来几样异域吃食。</p><p>其中一种香料辛辣异常，你尝过之后忍不住皱眉。</p><p>他在旁边笑得十分开心，赶紧递来清水。</p><p class="say"><b>谢澜舟</b>：“初次尝试，难免如此。”</p><p class="say"><b>谢澜舟</b>：“在海上待得久了，倒觉得什么奇怪味道都能习惯。”</p>`},
     {id:'XD03', s:0, t:"远航见闻", b:`<p>谢澜舟说起自己在海外见过的一处热闹市集。</p><p class="say"><b>谢澜舟</b>：“那里的人说着不同的话，卖着不同的东西。初来乍到时，连如何买一顿饭都得重新学。”</p>`,
-     o:[{t:"「既然如此麻烦，何必去那么远的地方？」", h:"他耸耸肩：“看来小东家更喜欢熟悉的生意。”", fav:0}, {t:"「不同地方有不同的规矩，倒是很值得了解。」", h:"他笑道：“不错，愿意了解旁人，才容易把生意做长。”", fav:3}, {t:"「听起来商机不少，下次替我留意些货物。」", h:"他欣然应下：“好，果然是个闲不住的东家。”", fav:1}]},
+     o:[{t:"「既然如此麻烦，何必去那么远的地方？」", h:"他耸耸肩：“看来小东家更喜欢熟悉的生意。”", fav:0}, {t:"「不同地方有不同的规矩，倒是很值得了解。」", h:"他笑道：“不错，愿意了解旁人，才容易把生意做长。”", fav:2}, {t:"「听起来商机不少，下次替我留意些货物。」", h:"他欣然应下：“好，果然是个闲不住的东家。”", fav:1}]},
     {id:'XD04', s:1, t:"旧日海图", b:`<p>谢澜舟正在整理几张已经磨损的旧海图。</p><p>其中有些地方标着不同颜色的记号。</p><p class="say"><b>谢澜舟</b>：“这些年走过的地方，大多都在这里了。”</p><p>他指着其中一处不起眼的港口。</p><p class="say"><b>谢澜舟</b>：“当年第一次独自经营远洋贸易，便是在这儿亏得险些连返程船费都付不起。”</p>`},
     {id:'XD05', s:1, t:"船上的年节", b:`<p>谢澜舟提起自己曾在海上度过许多个年节。</p><p class="say"><b>谢澜舟</b>：“船员们从各地带来些吃食，凑在一起，也能摆出一桌年夜饭。”</p><p class="say"><b>谢澜舟</b>：“只是到了夜深时，大家便都不怎么说话了。”</p><p>他笑着晃了晃酒盏。</p><p class="say"><b>谢澜舟</b>：“毕竟再热闹的船，也不是每个人的故乡。”</p>`},
     {id:'XD06', s:1, t:"未寄的家书", b:`<p>你发现谢澜舟手边放着一封没有署名的旧信。</p><p>察觉你的目光，他将信纸重新折好。</p><p class="say"><b>谢澜舟</b>：“一些很久以前的事情罢了，倒没什么值得提起的。”</p>`,
-     o:[{t:"「若有一日想说，我愿意听。」", h:"他望着你，认真点头：“好，或许真会有那么一日。”", fav:3}, {t:"「既是旧事，便不必再想了。」", h:"他轻笑：“若真能如此简单，倒也不错。”", fav:1}, {t:"「既然与我相熟，为何还要藏着掖着？」", h:"他收起书信：“东家，有些事情还是留些分寸为好。”", fav:-1}]},
+     o:[{t:"「若有一日想说，我愿意听。」", h:"他望着你，认真点头：“好，或许真会有那么一日。”", fav:2}, {t:"「既是旧事，便不必再想了。」", h:"他轻笑：“若真能如此简单，倒也不错。”", fav:1}, {t:"「既然与我相熟，为何还要藏着掖着？」", h:"他收起书信：“东家，有些事情还是留些分寸为好。”", fav:-1}]},
     {id:'XD07', s:2, t:"顺手带回", b:`<p>谢澜舟取出一件小巧的海外饰物，随手递给你。</p><p class="say"><b>谢澜舟</b>：“方才清点货物时发现的，瞧着还算有趣。”</p><p>你注意到饰物的颜色恰好是自己喜欢的。</p><p>他却若无其事地转开视线。</p><p class="say"><b>谢澜舟</b>：“别多想，不过是顺手买来的。”</p>`},
     {id:'XD08', s:2, t:"改日归航", b:`<p>谢澜舟正在安排下一次海贸。</p><p>你随口问起他何时回来。</p><p>他原本轻松的神情忽然认真起来。</p><p class="say"><b>谢澜舟</b>：“若是顺利，应当用不了太久。”</p><p class="say"><b>谢澜舟</b>：“从前倒没多少人问我归期。如今有人问起，便觉得还是该早点回来。”</p>`},
     {id:'XD09', s:2, t:"最好的港湾", b:`<p>谢澜舟与你谈起沿途经过的各个港口。</p><p class="say"><b>谢澜舟</b>：“若让小东家挑一个最喜欢的港湾，你会选哪里？”</p>`,
-     o:[{t:"「自然是哪处生意最好，便选哪处。」", h:"他笑道：“这话听着倒有几分像从前的我。”", fav:1}, {t:"「各有各的风景，何必只喜欢一处？」", h:"他赞同地点头：“说得不错，天下原本便大得很。”", fav:2}, {t:"「若你在苏州，我便更喜欢苏州一些。」", h:"他微微一怔，随后轻声道：“那我往后，可得多留在这里了。”", fav:3, td:1}]},
+     o:[{t:"「自然是哪处生意最好，便选哪处。」", h:"他笑道：“这话听着倒有几分像从前的我。”", fav:1}, {t:"「各有各的风景，何必只喜欢一处？」", h:"他赞同地点头：“说得不错，天下原本便大得很。”", fav:2}, {t:"「若你在苏州，我便更喜欢苏州一些。」", h:"他微微一怔，随后轻声道：“那我往后，可得多留在这里了。”", fav:2, td:1}]},
     {id:'XD10', s:3, t:"归航的拥抱", b:`<p>谢澜舟刚回到苏州，便径直来找你。</p><p class="say"><b>谢澜舟</b>：“货物交给伙计了，账目也让掌柜去整理。”</p><p>他张开双臂，笑着望向你。</p><p class="say"><b>谢澜舟</b>：“如今谢某两手空空，只有自己一个人。东家可还愿意收下？”</p>`},
     {id:'XD11', s:3, t:"不值钱的珍宝", b:`<p>谢澜舟拿出一只普通的小贝壳。</p><p class="say"><b>谢澜舟</b>：“这东西不稀有，也不值多少银钱。”</p><p>他将贝壳放在窗边。</p><p class="say"><b>谢澜舟</b>：“只是捡到它的时候，正巧想起了你。”</p><p class="say"><b>谢澜舟</b>：“如今倒觉得，有些东西若真拿去估价，反而可惜了。”</p>`},
     {id:'XD12', s:3, t:"下一站何处", b:`<p>谢澜舟展开一幅海图，询问你下一次想去哪里。</p><p class="say"><b>谢澜舟</b>：“是去看看新鲜风物，还是干脆找个地方住上些时日？”</p>`,
-     o:[{t:"「去一个我们都没有去过的地方。」", h:"他眼中兴致渐浓：“好，难得有一趟谁也不知道会遇见什么的旅程。”", fav:3}, {t:"「先把手头的生意处理好，再决定吧。」", h:"他点头：“自然，不能为了远游让掌柜们跟着遭殃。”", fav:1}, {t:"「不妨就留在苏州，陪我过几日寻常生活。」", h:"他轻笑：“也好，归处原本便是用来好好生活的。”", fav:2}]},
+     o:[{t:"「去一个我们都没有去过的地方。」", h:"他眼中兴致渐浓：“好，难得有一趟谁也不知道会遇见什么的旅程。”", fav:2}, {t:"「先把手头的生意处理好，再决定吧。」", h:"他点头：“自然，不能为了远游让掌柜们跟着遭殃。”", fav:1}, {t:"「不妨就留在苏州，陪我过几日寻常生活。」", h:"他轻笑：“也好，归处原本便是用来好好生活的。”", fav:2}]},
   ],
   yuan: [
     {id:'YD01', s:0, t:"棋盘余局", b:`<p>萧景渊独自坐在茶楼雅间，面前摆着一局棋。</p><p>见你到来，他随手落下一子。</p><p class="say"><b>萧景渊</b>：“今日倒来得巧。”</p><p class="say"><b>萧景渊</b>：“不知东家除了擅长经营商号，是否也懂得几分棋道？”</p>`},
     {id:'YD02', s:0, t:"识人之术", b:`<p>萧景渊望着茶楼下往来的客商。</p><p class="say"><b>萧景渊</b>：“你每日与这么多人打交道，如何判断谁值得合作？”</p><p>你简单说起自己的经营经验。</p><p>他若有所思。</p><p class="say"><b>萧景渊</b>：“有意思。看来东家看人的法子，与我倒有些不同。”</p>`},
     {id:'YD03', s:0, t:"何为好棋", b:`<p>萧景渊指向棋盘上一处看似并无用途的落子。</p><p class="say"><b>萧景渊</b>：“若是你，会如何评价这一手？”</p>`,
-     o:[{t:"「既然是你所下，自然有你的道理。」", h:"他神情平淡：“我问的是你的看法。”", fav:0}, {t:"「眼下看似无用，但或许是在为之后布局。」", h:"他微微颔首：“看来东家也颇懂得谋算。”", fav:2}, {t:"「尚未看清全局，贸然评价并不妥当。」", h:"他重新打量你：“不急着给出答案，倒是难得。”", fav:3}]},
+     o:[{t:"「既然是你所下，自然有你的道理。」", h:"他神情平淡：“我问的是你的看法。”", fav:0}, {t:"「眼下看似无用，但或许是在为之后布局。」", h:"他微微颔首：“看来东家也颇懂得谋算。”", fav:2}, {t:"「尚未看清全局，贸然评价并不妥当。」", h:"他重新打量你：“不急着给出答案，倒是难得。”", fav:2}]},
     {id:'YD04', s:1, t:"难得独处", b:`<p>萧景渊遣退随从，独自坐在窗边。</p><p>你发现桌上并无需要商谈的文书。</p><p class="say"><b>萧景渊</b>：“偶尔也有不愿见人的时候。”</p><p>他看了你一眼。</p><p class="say"><b>萧景渊</b>：“不过既然是你来了，坐下便是。”</p>`},
     {id:'YD05', s:1, t:"儿时一局", b:`<p>萧景渊提起自己幼时学习棋艺的经历。</p><p class="say"><b>萧景渊</b>：“那时教我下棋的人说，落子无悔，任何一处失误都可能影响最终胜负。”</p><p>他将棋子在指间轻轻转动。</p><p class="say"><b>萧景渊</b>：“后来才发现，棋盘上的规矩，有时并不适合用来对待身边的人。”</p>`},
     {id:'YD06', s:1, t:"执掌与信任", b:`<p>萧景渊询问你，若发现一名能力出众的掌柜与你意见相左，将如何处理。</p><p class="say"><b>萧景渊</b>：“既然是自己的商号，自然该由自己说了算。不是么？”</p>`,
-     o:[{t:"「东家负责最终决定，但也该听听掌柜的理由。」", h:"他沉思片刻：“确实，能做事的人未必只会顺从。”", fav:3}, {t:"「意见不同很正常，可以先行商议。」", h:"他点头：“若仍能达成一致，倒也无妨。”", fav:2}, {t:"「不听话的人，换掉便是。」", h:"他看了你一眼：“若只求听话，又何必费心寻找有本事的人？”", fav:-1}]},
+     o:[{t:"「东家负责最终决定，但也该听听掌柜的理由。」", h:"他沉思片刻：“确实，能做事的人未必只会顺从。”", fav:2}, {t:"「意见不同很正常，可以先行商议。」", h:"他点头：“若仍能达成一致，倒也无妨。”", fav:2}, {t:"「不听话的人，换掉便是。」", h:"他看了你一眼：“若只求听话，又何必费心寻找有本事的人？”", fav:-1}]},
     {id:'YD07', s:2, t:"不必通禀", b:`<p>萧景渊见你在行馆门外等候通禀，亲自走了出来。</p><p class="say"><b>萧景渊</b>：“既已约好，何必在这里久候？”</p><p>他示意侍从引你入内。</p><p class="say"><b>萧景渊</b>：“往后若是私人邀约，不必拘泥于这些繁文缛节。”</p>`},
     {id:'YD08', s:2, t:"难得分神", b:`<p>萧景渊正在翻阅文书，你坐在一旁喝茶。</p><p>过了许久，你发现他始终没有翻过下一页。</p><p>你问他是否遇到了难解之事。</p><p>他将文书合上。</p><p class="say"><b>萧景渊</b>：“倒也不是。”</p><p class="say"><b>萧景渊</b>：“只是今日，有些不大想看这些东西了。”</p>`},
     {id:'YD09', s:2, t:"所求何物", b:`<p>萧景渊忽然询问你，若有一日不必再为恒泰行奔波，最希望得到什么。</p><p class="say"><b>萧景渊</b>：“财富、地位，还是旁人求之不得的权势？”</p>`,
-     o:[{t:"「无非是能够自己决定往后的日子。」", h:"他认真望向你：“这倒是比许多人所求的更加难得。”", fav:3}, {t:"「若有足够的银钱，便去看看天下山河。」", h:"他若有所思：“也算一种自在的活法。”", fav:2}, {t:"「若有人陪伴，寻常日子也很好。」", h:"他静静看着你：“那你心中，可已有这样的人？”", fav:2, td:1}]},
+     o:[{t:"「无非是能够自己决定往后的日子。」", h:"他认真望向你：“这倒是比许多人所求的更加难得。”", fav:2}, {t:"「若有足够的银钱，便去看看天下山河。」", h:"他若有所思：“也算一种自在的活法。”", fav:2}, {t:"「若有人陪伴，寻常日子也很好。」", h:"他静静看着你：“那你心中，可已有这样的人？”", fav:2, td:1}]},
     {id:'YD10', s:3, t:"棋局暂歇", b:`<p>萧景渊正在与自己对弈。</p><p>你来到棋亭后，他却主动将棋子收起。</p><p class="say"><b>萧景渊</b>：“今日不下了。”</p><p>你有些意外。</p><p>他示意你坐到身边。</p><p class="say"><b>萧景渊</b>：“棋局何时都能继续。难得你今日有空，不妨陪我坐一会儿。”</p>`},
     {id:'YD11', s:3, t:"一事相问", b:`<p>萧景渊准备了一份私人出游安排。</p><p>不同于从前，他并未直接命人准备车马，而是先将安排交给你。</p><p class="say"><b>萧景渊</b>：“我想着去城外走走。”</p><p class="say"><b>萧景渊</b>：“不过若你另有想去的地方，便由你决定。此行只有你我，自然该两人一同商议。”</p>`},
     {id:'YD12', s:3, t:"无需理由", b:`<p>萧景渊问起你今日前来是否有事相商。</p><p>你笑着摇头。</p><p>他望着你，神情逐渐柔和。</p><p class="say"><b>萧景渊</b>：“既然无事，为何专程来此？”</p>`,
-     o:[{t:"「来看看你近日有没有好好休息。」", h:"他轻轻笑道：“看来如今，也有人要管起我的作息了。”", fav:2}, {t:"「想见你而已，难道一定要有理由？」", h:"他放下文书，向你伸出手：“自然不必。过来，陪我坐坐。”", fav:3}, {t:"「刚好路过，便进来看看。」", h:"他替你倒了盏茶：“既然来了，也不必急着走。”", fav:1}]},
+     o:[{t:"「来看看你近日有没有好好休息。」", h:"他轻轻笑道：“看来如今，也有人要管起我的作息了。”", fav:2}, {t:"「想见你而已，难道一定要有理由？」", h:"他放下文书，向你伸出手：“自然不必。过来，陪我坐坐。”", fav:2}, {t:"「刚好路过，便进来看看。」", h:"他替你倒了盏茶：“既然来了，也不必急着走。”", fav:1}]},
   ],
   heng: [
     {id:'HD01', s:0, t:"长街所见", b:`<p>萧景珩正在翻阅一份苏州商事文书。</p><p>见你到来，他将文书收好，笑着询问近日市集的情况。</p><p class="say"><b>萧景珩</b>：“前些日子路过城南，见那里又开了几间新铺。”</p><p class="say"><b>萧景珩</b>：“案上的账目只能看见商税增减，倒不如听东家讲讲，那些铺子究竟如何经营。”</p>`},
     {id:'HD02', s:0, t:"一盏新茶", b:`<p>萧景珩带来一包临川新茶。</p><p class="say"><b>萧景珩</b>：“近日刚送到苏州，想起东家平日也喜欢品茶，便带了些过来。”</p><p>他替你斟好茶水。</p><p class="say"><b>萧景珩</b>：“今日不妨替本王品鉴一番，看看这茶若在江南售卖，能否讨得客人喜欢。”</p>`},
     {id:'HD03', s:0, t:"商税之问", b:`<p>萧景珩与你谈及近日的商业政策。</p><p class="say"><b>萧景珩</b>：“若能减少部分商户的经营负担，却会使朝廷短期税收有所下降，你认为这是否值得？”</p>`,
-     o:[{t:"「自然应该减税，毕竟我也是做生意的人。」", h:"他笑道：“东家倒是十分坦诚。”", fav:1}, {t:"「殿下如此英明，想必怎样决定都是对的。」", h:"他轻轻摇头：“本王今日想听的，可不是这些客套话。”", fav:0}, {t:"「还要看减税能否使更多商户参与经营，带来长远收益。」", h:"他眼中浮现兴致：“不错，东家果然不只看眼前的盈亏。”", fav:3}]},
+     o:[{t:"「自然应该减税，毕竟我也是做生意的人。」", h:"他笑道：“东家倒是十分坦诚。”", fav:1}, {t:"「殿下如此英明，想必怎样决定都是对的。」", h:"他轻轻摇头：“本王今日想听的，可不是这些客套话。”", fav:0}, {t:"「还要看减税能否使更多商户参与经营，带来长远收益。」", h:"他眼中浮现兴致：“不错，东家果然不只看眼前的盈亏。”", fav:2}]},
     {id:'HD04', s:1, t:"寻常公子", b:`<p>萧景珩今日穿着寻常衣裳，手中提着一包刚买来的糕点。</p><p class="say"><b>萧景珩</b>：“方才亲自去市集转了一圈。”</p><p>他笑着将糕点打开。</p><p class="say"><b>萧景珩</b>：“从前总有人替本王采买东西，倒不知道亲自挑选也颇有趣味。”</p>`},
     {id:'HD05', s:1, t:"难尽人意", b:`<p>萧景珩正在修改一份政策草案。</p><p>你发现其中几处已经被反复涂改。</p><p class="say"><b>萧景珩</b>：“想让新商户有更多经营机会，又不能使原有商户失去生计，实在不容易。”</p><p>他轻轻揉了揉眉心。</p><p class="say"><b>萧景珩</b>：“有些事情即便出发点是好的，也未必能让所有人都得到想要的结果。”</p>`},
     {id:'HD06', s:1, t:"不必迎合", b:`<p>萧景珩发现你对他提出的一项商业安排似乎并不赞同。</p><p class="say"><b>萧景珩</b>：“东家若有不同看法，直说便是。”</p>`,
-     o:[{t:"「殿下既已决定，我自然没有意见。」", h:"他轻叹：“如此，倒不知道今日邀你来究竟有何意义了。”", fav:-1}, {t:"「我担心这项安排会将太多风险转移给商户。」", h:"他认真听完：“此事确实值得重新商议。”", fav:3}, {t:"「不妨先找少量商户试行，再看看实际效果。」", h:"他欣然点头：“稳妥些，也未尝不可。”", fav:2}]},
+     o:[{t:"「殿下既已决定，我自然没有意见。」", h:"他轻叹：“如此，倒不知道今日邀你来究竟有何意义了。”", fav:-1}, {t:"「我担心这项安排会将太多风险转移给商户。」", h:"他认真听完：“此事确实值得重新商议。”", fav:2}, {t:"「不妨先找少量商户试行，再看看实际效果。」", h:"他欣然点头：“稳妥些，也未尝不可。”", fav:2}]},
     {id:'HD07', s:2, t:"多余的商函", b:`<p>萧景珩遣人送来口信，说有新的商事安排需要商议。</p><p>你到达别院后，却发现所谓的商事不过是询问一款茶叶的行情。</p><p>女主：“这般小事，何必让我亲自来一趟？”</p><p>萧景珩笑而不语，片刻后才说道：</p><p class="say"><b>萧景珩</b>：“看来下次，得找个更像样的理由才是。”</p>`},
     {id:'HD08', s:2, t:"今日不称王", b:`<p>你正要依照往日习惯向萧景珩行礼，他却伸手拦住。</p><p class="say"><b>萧景珩</b>：“今日又不是正式议事。”</p><p>他微笑着看向你。</p><p class="say"><b>萧景珩</b>：“若私下相处也要时时讲究身份，倒显得你我过于生分了。”</p>`},
     {id:'HD09', s:2, t:"临川闲居", b:`<p>萧景珩与你谈起自己的临川别院。</p><p class="say"><b>萧景珩</b>：“那里虽不及苏州繁华，却也有不少值得一看的风景。”</p><p class="say"><b>萧景珩</b>：“若有机会，倒想邀你前去小住些时日。”</p>`,
-     o:[{t:"「临川的商贸情况如何？正好可以考察一番。」", h:"他笑道：“东家果然到哪里都忘不了生意。”", fav:1}, {t:"「若能暂时放下手中的事务，去看看也不错。」", h:"他欣然应道：“好，届时定替你安排一处清静住所。”", fav:2}, {t:"「若是与你同去，想必哪里都不会觉得无趣。」", h:"他眼底笑意渐浓：“如此，本王倒要更加期待那一日了。”", fav:3, td:1}]},
+     o:[{t:"「临川的商贸情况如何？正好可以考察一番。」", h:"他笑道：“东家果然到哪里都忘不了生意。”", fav:1}, {t:"「若能暂时放下手中的事务，去看看也不错。」", h:"他欣然应道：“好，届时定替你安排一处清静住所。”", fav:2}, {t:"「若是与你同去，想必哪里都不会觉得无趣。」", h:"他眼底笑意渐浓：“如此，本王倒要更加期待那一日了。”", fav:2, td:1}]},
     {id:'HD10', s:3, t:"无需商议", b:`<p>萧景珩来到恒泰行。</p><p>你习惯性地取出几份商事文书，他却笑着将它们推到一旁。</p><p class="say"><b>萧景珩</b>：“今日没有公事。”</p><p>他将带来的糕点放在你面前。</p><p class="say"><b>萧景珩</b>：“从前总想着寻些理由来见你，如今既然不必了，自然该多来几次。”</p>`},
     {id:'HD11', s:3, t:"人间小事", b:`<p>萧景珩与你分享今日遇见的一件趣事。</p><p>一位卖糕小贩没有认出他的身份，还嫌他挑选糕点太慢。</p><p>萧景珩非但没有介意，反而笑得十分开心。</p><p class="say"><b>萧景珩</b>：“从前总觉得能被人恭敬相待是件寻常事，如今才觉得，偶尔这样被人嫌弃几句，也颇有意思。”</p>`},
     {id:'HD12', s:3, t:"今日谁作主", b:`<p>萧景珩难得空闲，询问你今日想如何度过。</p><p class="say"><b>萧景珩</b>：“没有朝堂议事，也没有商会邀约。今日的安排，便全听你的。”</p>`,
-     o:[{t:"「不如一同去市集，做两个寻常客人。」", h:"他笑着起身：“好，今日可得再试试讨价还价的本事。”", fav:2}, {t:"「殿下平日已经够忙了，今日不妨好好歇息。」", h:"他轻声道：“有你陪着，歇息也不会觉得无趣。”", fav:1}, {t:"「今日不分王爷与东家，只做我们自己。」", h:"他握住你的手：“这正是我如今最喜欢的日子。”", fav:3}]},
+     o:[{t:"「不如一同去市集，做两个寻常客人。」", h:"他笑着起身：“好，今日可得再试试讨价还价的本事。”", fav:2}, {t:"「殿下平日已经够忙了，今日不妨好好歇息。」", h:"他轻声道：“有你陪着，歇息也不会觉得无趣。”", fav:1}, {t:"「今日不分王爷与东家，只做我们自己。」", h:"他握住你的手：“这正是我如今最喜欢的日子。”", fav:2}]},
   ],
   wen: [
     {id:'WD01', s:0, t:"新制花样", b:`<p>温素问将几张新绘制的绣样铺在桌上。</p><p class="say"><b>温素问</b>：“这些都是近日琢磨出来的新花样，还未决定用在哪种绣品上。”</p><p>她笑着望向你。</p><p class="say"><b>温素问</b>：“你也来替我看看？做生意的人与做绣品的人，眼光有时倒不太一样。”</p>`},
     {id:'WD02', s:0, t:"针线之间", b:`<p>你见温素问正在修补一件绣品。</p><p>她低头细细整理针脚，动作十分熟练。</p><p class="say"><b>温素问</b>：“越是细小的地方，越容易被人忽略。”</p><p class="say"><b>温素问</b>：“可一件真正做得好的东西，即便客人看不见的地方，也不该随意敷衍。”</p>`},
     {id:'WD03', s:0, t:"花样与价格", b:`<p>温素问拿出两只香囊。</p><p>其中一只做工简单，另一只却用了十分费时的针法。</p><p class="say"><b>温素问</b>：“若由你来经营，会如何安排这两种商品？”</p>`,
-     o:[{t:"「不妨分别面向不同客人，让好手艺也能卖出应有的价格。」", h:"她眼睛一亮：“我也是这样想的！”", fav:3}, {t:"「做工简单的可以多做些，卖起来也方便。」", h:"她点头：“若能有稳定客源，倒也是个不错的方向。”", fav:1}, {t:"「反正客人未必看得懂针法，何必费这么多工夫？」", h:"她轻轻皱眉：“客人不懂，并不意味着我们可以敷衍。”", fav:-1}]},
+     o:[{t:"「不妨分别面向不同客人，让好手艺也能卖出应有的价格。」", h:"她眼睛一亮：“我也是这样想的！”", fav:2}, {t:"「做工简单的可以多做些，卖起来也方便。」", h:"她点头：“若能有稳定客源，倒也是个不错的方向。”", fav:1}, {t:"「反正客人未必看得懂针法，何必费这么多工夫？」", h:"她轻轻皱眉：“客人不懂，并不意味着我们可以敷衍。”", fav:-1}]},
     {id:'WD04', s:1, t:"初掌绣坊", b:`<p>温素问说起自己刚开始经营素纹阁时的经历。</p><p class="say"><b>温素问</b>：“那时连掌柜们都不大愿意听我的安排，觉得一个年轻姑娘能懂多少生意。”</p><p>她笑着整理手中的绣布。</p><p class="say"><b>温素问</b>：“后来想想，幸好当初没有因为他们的话便放弃。”</p>`},
     {id:'WD05', s:1, t:"绣娘的心愿", b:`<p>温素问正在整理工坊中年轻绣娘的作品。</p><p class="say"><b>温素问</b>：“这几个姑娘都很有天分，只是从前没有机会好好学手艺。”</p><p>她挑出其中一幅绣样。</p><p class="say"><b>温素问</b>：“若能多培养一些独当一面的工匠，往后即便我不在素纹阁，她们也能凭自己的本事立足。”</p>`},
     {id:'WD06', s:1, t:"各自的事业", b:`<p>温素问提起一名绣娘婚后被家人要求放弃工作的事情。</p><p class="say"><b>温素问</b>：“她明明很喜欢这门手艺，却不知道该如何说服家里人。”</p>`,
-     o:[{t:"「既然成了婚，自然还是家中事务更加重要。」", h:"她神情略显失落：“可她自己的愿望，也应当有人认真听一听才是。”", fav:-1}, {t:"「若她还想继续做绣品，不妨先听听她自己的打算。」", h:"温素问认真点头：“对，最重要的本就是她自己的选择。”", fav:3}, {t:"「或许可以调整工作安排，让她有更多选择。」", h:"她若有所思：“若工坊能够提供帮助，倒可以试试。”", fav:2}]},
+     o:[{t:"「既然成了婚，自然还是家中事务更加重要。」", h:"她神情略显失落：“可她自己的愿望，也应当有人认真听一听才是。”", fav:-1}, {t:"「若她还想继续做绣品，不妨先听听她自己的打算。」", h:"温素问认真点头：“对，最重要的本就是她自己的选择。”", fav:2}, {t:"「或许可以调整工作安排，让她有更多选择。」", h:"她若有所思：“若工坊能够提供帮助，倒可以试试。”", fav:2}]},
     {id:'WD07', s:2, t:"特意留下", b:`<p>温素问将一只新做的花簪递给你。</p><p class="say"><b>温素问</b>：“这批花簪原本都是准备出售的。”</p><p>她略有些不好意思地笑了笑。</p><p class="say"><b>温素问</b>：“只是做出这一支时，总觉得很适合你，便没有舍得拿去卖。”</p>`},
     {id:'WD08', s:2, t:"等候故人", b:`<p>你来到素纹阁时，发现桌上已经摆好了两盏茶。</p><p>温素问见你进门，笑着招呼你坐下。</p><p class="say"><b>温素问</b>：“原本也不知道你今日会不会来。”</p><p class="say"><b>温素问</b>：“只是近来总习惯多备一盏，万一你来了，也不必再让伙计去忙。”</p>`},
     {id:'WD09', s:2, t:"并蒂花样", b:`<p>温素问正在绘制新的花样。</p><p>你发现纸上是一对并蒂莲，枝叶相依，花色却各有不同。</p><p class="say"><b>温素问</b>：“这样的花样，你觉得好看么？”</p>`,
-     o:[{t:"「好看，做成锦帕应该会很受客人欢迎。」", h:"她笑道：“你果然还是最先想到生意。”", fav:1}, {t:"「两朵花各有姿态，却又彼此相伴，我很喜欢。」", h:"她认真望向花样：“这也正是我最喜欢的地方。”", fav:2}, {t:"「瞧着倒像你与我。不如只为我们留一份？」", h:"她脸颊微红，将画纸轻轻收好：“好，这一幅便不卖了。”", fav:3, td:1}]},
+     o:[{t:"「好看，做成锦帕应该会很受客人欢迎。」", h:"她笑道：“你果然还是最先想到生意。”", fav:1}, {t:"「两朵花各有姿态，却又彼此相伴，我很喜欢。」", h:"她认真望向花样：“这也正是我最喜欢的地方。”", fav:2}, {t:"「瞧着倒像你与我。不如只为我们留一份？」", h:"她脸颊微红，将画纸轻轻收好：“好，这一幅便不卖了。”", fav:2, td:1}]},
     {id:'WD10', s:3, t:"灯下相候", b:`<p>你忙完恒泰行的事务，来到温素问身边。</p><p>她正在灯下整理针线，见你回来，便立刻放下手中的活计。</p><p class="say"><b>温素问</b>：“今日辛苦了。”</p><p>她将温好的茶水递到你手中。</p><p class="say"><b>温素问</b>：“不必急着告诉我今日赚了多少银钱。先说说，今日过得可还开心？”</p>`},
     {id:'WD11', s:3, t:"两位东家", b:`<p>你与温素问刚刚讨论完一笔共同订单。</p><p>两人在商品设计上各有不同意见，争论了许久才终于达成一致。</p><p>温素问将契书收好，忍不住笑道：</p><p class="say"><b>温素问</b>：“好了，方才是两位东家谈生意。”</p><p>她轻轻挽住你的手。</p><p class="say"><b>温素问</b>：“如今生意谈完了，便该轮到我们自己的事情了。”</p>`},
     {id:'WD12', s:3, t:"共度寻常", b:`<p>温素问正在挑选两人日常使用的茶具。</p><p>她拿起两只颜色不同、花纹却相互呼应的杯子。</p><p class="say"><b>温素问</b>：“这两只倒像是一对，你觉得如何？”</p>`,
-     o:[{t:"「很好看，摆在一起正合适。」", h:"她笑着将杯子放好：“那便选这一对吧。”", fav:2}, {t:"「不如各自挑自己最喜欢的，不必一模一样。」", h:"她笑道：“也好，成双之物，本就未必事事相同。”", fav:3}, {t:"「你喜欢便好，家中的小事由你决定。」", h:"她挽住你的手：“偶尔也该陪我一起挑呀。”", fav:1}]},
+     o:[{t:"「很好看，摆在一起正合适。」", h:"她笑着将杯子放好：“那便选这一对吧。”", fav:2}, {t:"「不如各自挑自己最喜欢的，不必一模一样。」", h:"她笑道：“也好，成双之物，本就未必事事相同。”", fav:2}, {t:"「你喜欢便好，家中的小事由你决定。」", h:"她挽住你的手：“偶尔也该陪我一起挑呀。”", fav:1}]},
+  ],
+};
+
+/* 反馈七 · 中后期互动（16 段，每人 2 段：一段性格生活 + 一段经营理念）
+   minChap：章节门槛（中后期才出现）；need：可选额外门槛（函数）。
+   融入现有拜访系统，满好感后仍可触发；部分含选择，给信任/合作/契合收益。 */
+const DAILY_EXTRA = {
+  pei: [
+    {id:'PDE1', minChap:8, t:"偷得半日闲", b:`<p>连着忙了数日，裴叙宁难得没有抱着账册。</p><p>他提议关了半扇铺门，去河边走走。</p><p class="say"><b>裴叙宁</b>：“生意是赚不完的。若把日子都熬成了账页，那这商号开着，又有什么意思？”</p><p>河风拂过，他忽然说起小时候你们一起放过的纸鸢。</p>`,
+     o:[{t:"「那便听你的，今日只做两个闲人。」", h:"他眉眼舒展：“难得。走，我知道城南有一家桂花糖最好。”", trust:1}, {t:"「账还没算完，等我把手头的事忙完。」", h:"他笑了笑，也不催：“那我备好茶等你。别太晚。”", fit:1}, {t:"「你今日怎么突然说起这些？」", h:"他望着河面：“大约是想起来，有些日子不该只用来还债。”", fav:1}]},
+    {id:'PDE2', minChap:12, t:"账房之外", b:`<p>裴叙宁将一本新拟的《铺面则例》放到你面前。</p><p class="say"><b>裴叙宁</b>：“我想把恒泰行这些年的规矩写成条文，日后无论谁管哪间分号，都照一个法子来。”</p><p>他顿了顿，望向你的眼睛。</p><p class="say"><b>裴叙宁</b>：“我想的从来不是做一辈子的账房，而是和你一起，把这家商号做成能传下去的样子。”</p>`,
+     o:[{t:"「这规矩该由我们一同定，才算得上恒泰行的章法。」", h:"他重重点头：“正是这个意思。”", coop:2}, {t:"「传下去？你已经在想那么远的事了。」", h:"他轻声道：“和你有关的事，我总想得远些。”", fav:1, trust:1}, {t:"「先不急，等生意再稳些再说。」", h:"他并不气馁，将册子收好：“那我先改着，等你点头。”", trust:1}]},
+  ],
+  su: [
+    {id:'SDE1', minChap:8, t:"折扇之外", b:`<p>苏靖川难得没有与你针锋相对，只邀你在茶楼听了一下午的曲。</p><p class="say"><b>苏靖川</b>：“外人都道裕丰号少东家只会算计。可这折扇一合，我也只想过几日不与人争的寻常日子。”</p><p>他忽然笑了。</p><p class="say"><b>苏靖川</b>：“不过这话，大约也只有你会信几分。”</p>`,
+     o:[{t:"「原来你也有不想争的时候。」", h:"他轻摇折扇：“争是给外人看的。在你面前，倒不必时时端着。”", fav:1}, {t:"「既然难得清闲，今日便只谈风月，不谈生意。」", h:"他举盏相敬：“求之不得。”", fit:1}, {t:"「你这样的人，真能安于寻常么？」", h:"他沉默一瞬，道：“安不安于，得看与谁一起。”", fav:1, trust:1}]},
+    {id:'SDE2', minChap:12, t:"另立招牌", b:`<p>苏靖川摊开一叠地契与商函，神情少见地郑重。</p><p class="say"><b>苏靖川</b>：“裕丰号的招牌太大，压得我喘不过气。我在想，是不是该另起一块自己的字号。”</p><p>他抬眼看你。</p><p class="say"><b>苏靖川</b>：“若真有那一日，江南商场上，你我怕是要从对手，变成同行了。”</p>`,
+     o:[{t:"「凭你的本事，自立门户也站得住。」", h:"他微微一笑：“有你这句，比家里那些掌柜的奉承受用多了。”", trust:1, coop:1}, {t:"「裕丰号那么大的家业，你舍得下？」", h:"他道：“正因为是家业，才更想看看，抛开它我还能不能成事。”", fit:1}, {t:"「同行也好，对手也罢，我自会奉陪到底。」", h:"他大笑：“好！这话我记下了，来日方长。”", coop:1, fav:1}]},
+  ],
+  lu: [
+    {id:'LDE1', minChap:8, t:"归航夜话", b:`<p>陆星辞刚带队走了一趟远货回来，风尘仆仆地找到你。</p><p class="say"><b>陆星辞</b>：“这一路遇见不少新鲜事，等货卸完了，我一件一件讲给你听。”</p><p>他说起外乡的江湖客、码头的规矩，还有海上见到的成片渔火。</p><p class="say"><b>陆星辞</b>：“可说来也怪，走得越远，就越惦记苏州这一口桂花糖。”</p>`,
+     o:[{t:"「那就慢慢讲，我今日有的是空。」", h:"他眼睛一亮：“那可得先沏上茶，故事长着呢。”", fav:1}, {t:"「你这一趟，又给商号添了什么好货？」", h:"他挠头：“这个……我光顾着看热闹，货都让掌柜们点了。”", fit:1}, {t:"「惦记桂花糖，还是惦记别的什么？」", h:"他脸一红：“都、都惦记。”", fav:1, trust:1}]},
+    {id:'LDE2', minChap:12, t:"码头的账", b:`<p>陆星辞难得严肃地与你商量起漕帮与恒泰行的长期货运。</p><p class="say"><b>陆星辞</b>：“我想把两家的货运定成长契，价钱公道，风雨不改期。码头上的兄弟信我，我也想让你信得过我。”</p><p>他顿了顿。</p><p class="say"><b>陆星辞</b>：“做生意，我或许不如你。但护这一路货，我还算有几分把握。”</p>`,
+     o:[{t:"「你肯立长契，我自然信你这一路。」", h:"他重重点头：“好！这一路货，我陆星辞保了。”", coop:2}, {t:"「漕帮与恒泰行，本就不该分得太清。」", h:"他笑道：“我也是这么想。”", coop:1, trust:1}, {t:"「立契前，还是把条款都议清楚为好。」", h:"他认真道：“该的。你尽管说，我听着。”", trust:1, fit:1}]},
+  ],
+  jiang: [
+    {id:'JDE1', minChap:8, t:"砚边闲话", b:`<p>江砚白在案前研墨，见你来了，示意你坐。</p><p class="say"><b>江砚白</b>：“今日不写契书，也不谈律条。只想听你说说，这一路走来，最觉不易的是哪一段。”</p><p>他搁下笔，神情专注。</p><p class="say"><b>江砚白</b>：“商道与仕途，其实有几分相像。走久了，人容易忘了当初为何出发。”</p>`,
+     o:[{t:"「最不易的，大约是从一间小铺重新站起来的时候。」", h:"他颔首：“白手再起，比守成更难。你做得很好。”", trust:1}, {t:"「先生怎么突然问起这个？」", h:"他轻笑：“因为我想知道，你更看重什么。”", fit:1}, {t:"「都过去了，人总要往前看。」", h:"他道：“能放得下，也是难得的本事。”", fit:1, fav:1}]},
+    {id:'JDE2', minChap:12, t:"法理人情", b:`<p>江砚白与你谈起一桩棘手商事：某商户为救急，在契书上动了手脚，虽情有可原，却终究违了约。</p><p class="say"><b>江砚白</b>：“若依律，该罚；若依情，他确有苦衷。你是东家，会如何裁断？”</p>`,
+     o:[{t:"「律条不可轻废，但可在偿清后网开一面。」", h:"他赞许道：“恩威并施，方是长久之道。”", fit:1, trust:1}, {t:"「既有苦衷，便从轻发落。」", h:"他提醒：“宽厚固然好，可若开了口子，旁人便有样学样。”", fit:1}, {t:"「先查清他是否惯犯，再定轻重。」", h:"他点头：“不错，裁断之前，先要明辨。”", trust:1, coop:1}]},
+  ],
+  xie: [
+    {id:'XDE1', minChap:9, t:"海图一角", b:`<p>谢澜舟展开一幅旧海图，指着一处你未见过的岛屿。</p><p class="say"><b>谢澜舟</b>：“这里的人以物易物，一柄小刀能换一筐上好的香料。可惜船队绕不过那片暗礁，去的人不多。”</p><p>他笑着把海图卷起。</p><p class="say"><b>谢澜舟</b>：“做海贸的人，命一半押在风浪里。剩下的一半，就看舍不舍得赌这一趟。”</p>`,
+     o:[{t:"「听你这么说，我反倒更想去看看了。」", h:"他挑眉：“小东家好胆色，改日带你走一遭近海。”", fav:1}, {t:"「这么远的地方，风险未免太大。」", h:"他道：“风险大，利也大。这生意本就是赌。”", fit:1}, {t:"「你走过这么多地方，最想回的是哪里？」", h:"他沉默片刻：“苏州。这里有人等，也有酒。”", fav:1, trust:1}]},
+    {id:'XDE2', minChap:14, t:"远航之约", b:`<p>谢澜舟与你谈起下一季的远洋商路。</p><p class="say"><b>谢澜舟</b>：“我想把恒泰行的货，做到南洋再往南的港去。只是这一趟久，少说也得两三个月。”</p><p>他认真看着你。</p><p class="say"><b>谢澜舟</b>：“货交给我，你信得过么？”</p>`,
+     o:[{t:"「信。只是出门在外，务必平安归来。」", h:"他笑道：“有这句话，风浪也不敢欺我。”", trust:1, coop:1}, {t:"「这一路，算我一个如何？」", h:"他眼中一亮：“成！有东家同行，这趟货我更放心。”", coop:2}, {t:"「先看看这一季的行情再定。」", h:"他点头：“稳当。那我先把路探一探。”", trust:1}]},
+  ],
+  yuan: [
+    {id:'YDE1', minChap:14, t:"身份之外", b:`<p>萧景渊难得放下案头文书，只与你对坐饮茶。</p><p class="say"><b>萧景渊</b>：“旁人都道我算无遗策，却少有人问，我是否也想过些不必算计的日子。”</p><p>他替自己斟茶，动作闲适。</p><p class="say"><b>萧景渊</b>：“在你面前，我偶尔会忘了自己是谁。”</p>`,
+     o:[{t:"「忘了便忘了，这里没人要你时时端着身份。」", h:"他轻笑：“这话，也只有你敢对我说。”", fav:1, trust:1}, {t:"「权力在身，本就没多少能忘的时候。」", h:"他淡淡道：“正因如此，才更珍惜这一时半刻。”", fit:1}, {t:"「那你想要的，究竟是什么？」", h:"他望着茶烟：“一个不必处处设防的归处。”", fav:1, fit:1}]},
+    {id:'YDE2', minChap:18, t:"自主之选", b:`<p>萧景渊忽然认真道，若你愿意，他可为你引一条直通京城的商路，只是日后难免受他庇护，也受他掣肘。</p><p class="say"><b>萧景渊</b>：“以你的本事，这条路能走得很快。但走不走，由你自己选。”</p><p class="say"><b>萧景渊</b>：“我从不强求一个不情愿的伙伴。”</p>`,
+     o:[{t:"「我愿与你同行，但恒泰行的路，我想自己走。」", h:"他眼中闪过一丝欣赏：“如此，才配与我并肩。”", fit:1, trust:1}, {t:"「有捷径，为何不走？」", h:"他淡淡道：“捷径走多了，腿脚便离不了人扶。”", fit:1}, {t:"「先谢过。只是这份人情，我怕还不起。」", h:"他道：“我说过，条件可以谈清，从不做亏本的买卖。”", coop:1}]},
+  ],
+  heng: [
+    {id:'HDE1', minChap:16, t:"市井之乐", b:`<p>萧景珩微服与你逛了半日市集，在面摊前吃出一身汗，却笑得开怀。</p><p class="say"><b>萧景珩</b>：“从前只听人报账，今日亲自问问柴米油盐，才知道‘民生’二字有多重。”</p><p>他指着一处新开的小铺。</p><p class="say"><b>萧景珩</b>：“多几家这样的铺子，江南才算真的活了。”</p>`,
+     o:[{t:"「殿下若常来走走，新政便更贴百姓。」", h:"他点头：“正有此意。闭门造不出好章法。”", trust:1, fit:1}, {t:"「市井虽小，却最见真章。」", h:"他深以为然：“这一趟，比看十卷奏疏都有用。”", fit:1}, {t:"「跟着殿下，连面都吃得格外香。」", h:"他笑道：“那往后常来，本王请客。”", fav:1}]},
+    {id:'HDE2', minChap:20, t:"未来之景", b:`<p>萧景珩与你谈起江南商业的未来，语气渐重。</p><p class="say"><b>萧景珩</b>：“我想让商户少受盘剥，让手艺人有口饭吃。可这样的路，走起来最慢，也最容易得罪人。”</p><p>他看向你。</p><p class="say"><b>萧景珩</b>：“若你是我，会不会为了一件对的事，去冒天下之大不韪？”</p>`,
+     o:[{t:"「若真能惠及民生，便值得一试。」", h:"他郑重道：“有你这句话，我更有底气。”", trust:1, fit:1}, {t:"「也得先保全自身，方能成事。」", h:"他点头：“急不得，但也等不得。”", fit:1}, {t:"「殿下既已决定，我愿助一臂之力。」", h:"他眼中一亮：“好！来日新政，恒泰行当有一席。”", coop:2}]},
+  ],
+  wen: [
+    {id:'WDE1', minChap:8, t:"绣架之间", b:`<p>温素问正为一幅新绣样配色，见你来了，拉着你一起挑丝线。</p><p class="say"><b>温素问</b>：“生意做得再大，若自己都不碰一碰这些线，日子便少了些滋味。”</p><p>她将一束湖青丝线放进你手心。</p><p class="say"><b>温素问</b>：“这颜色，衬你。”</p>`,
+     o:[{t:"「那你也教我配几色，日后好懂你的活计。」", h:"她眼睛一亮：“求之不得！我正愁没人同我说这些。”", fav:1, fit:1}, {t:"「我手拙，别糟蹋了好线。」", h:"她笑着摇头：“线是用来配人的，没有糟蹋一说。”", fav:1}, {t:"「绣坊和商号，往后一起多做几件好事吧。」", h:"她认真点头：“我也是这样盼着。”", coop:1}]},
+    {id:'WDE2', minChap:12, t:"工坊之志", b:`<p>温素问带你看她新建的工坊，说到想让更多贫家女子学一门手艺、凭本事立身。</p><p class="say"><b>温素问</b>：“我想把素纹阁做成不只为赚钱的地方。你说，会不会太痴心妄想了？”</p>`,
+     o:[{t:"「这不是痴心，是值得做成的事。我与你一起。」", h:"她眼眶微热：“能听你这样说，我做什么都值了。”", trust:1, coop:2}, {t:"「先顾好生意，再谈济世也不迟。」", h:"她点头：“也是。站得稳，才能帮到更多人。”", fit:1}, {t:"「你的手艺，本就该传下去。」", h:"她笑道：“我也盼着，能有更多人接过这根针。”", fit:1, trust:1}]},
   ],
 };
 
@@ -3184,15 +3350,32 @@ function maskCast(cid, h){
   }
   return x;
 }
+/* 反馈七 · 中后期互动是否开放：章节门槛 + 已相识 + 无未解心结 */
+function extraOpen(cid, e){
+  const c = S.chars[cid];
+  if(!c || !c.met) return false;
+  if(e.minChap && S.chap < e.minChap) return false;
+  if(hasCrisis(cid)) return false;
+  /* 身份未揭破的萧景渊，中后期涉及真实身份的互动暂不开放 */
+  if(cid === 'yuan' && !S.flags.yuanKnown && e.minChap >= 14) return false;
+  if(e.need && !e.need()) return false;
+  return true;
+}
 function dailyPool(cid){
   const st = dailyStage(cid);
-  return (DAILY[cid] || []).filter(x => x.s === st);
+  const base = (DAILY[cid] || []).filter(x => x.s === st);
+  const extra = (DAILY_EXTRA[cid] || []).filter(e => extraOpen(cid, e));
+  return base.concat(extra);
 }
-/* 先放没看过的，看完再随机，且不接在同一段后面 */
+/* 先放没看过的中后期互动，再放没看过的日常；看完再随机，且不接在同一段后面 */
 function dailyPick(cid){
   const pool = dailyPool(cid);
   if(!pool.length) return null;
   const seen = S.dailySeen || {};
+  /* 中后期互动优先：只要还有没看过的，就优先演新内容（满好感后也有得聊） */
+  const extras = pool.filter(x => x.minChap);
+  const unseenExtra = extras.filter(x => !seen[x.id]);
+  if(unseenExtra.length) return pick(unseenExtra);
   let cand = pool.filter(x => !seen[x.id]);
   if(!cand.length){
     const last = (S.dailyLast || {})[cid];
@@ -3202,6 +3385,15 @@ function dailyPick(cid){
   return pick(cand);
 }
 const DAILY_STAGE_NAME = ['初识相熟', '知己', '情愫', '伴侣'];
+/* 反馈三：区分「今日已领奖 / 好感达上限 / 无好感奖励 / 实际增加」，
+   不得用好感无变化直接推断今日已拜访。 */
+function visitGainHint(cid, first, add, f0){
+  const c = S.chars[cid];
+  if(!first) return '今日已叙过话，好感不再增';
+  if(f0 >= 100) return '好感已满，无可再增';
+  if(add > 0) return '好感 +' + add;
+  return '此番闲谈未增好感';
+}
 function dailyPlay(cid){
   const meta = CHARS.find(x => x.id === cid), c = S.chars[cid];
   if(!meta || !c) return;
@@ -3214,7 +3406,7 @@ function dailyPlay(cid){
   S.dailyLast = S.dailyLast || {};
   S.dailyLast[cid] = d.id;
   let html = `<h3>${d.t}</h3>
-    <div class="dim mb8">${dailyName(cid, meta)} · ${DAILY_STAGE_NAME[d.s]} · ${d.o ? '可以答一句' : '闲话几句'} · 耗精力 1</div>
+    <div class="dim mb8">${dailyName(cid, meta)} · ${d.minChap ? '相谈' : DAILY_STAGE_NAME[d.s]} · ${d.o ? '可以答一句' : '闲话几句'} · 耗精力 1</div>
     <div class="narr">${markSpk(maskCast(cid, d.b))}</div>`;
   if(d.o){
     html += `<div class="choices">${d.o.map((o, k) => {
@@ -3224,9 +3416,16 @@ function dailyPlay(cid){
         <span class="t">${o.t}</span>${off ? `<span class="h">${why}</span>` : ''}</button>`;
     }).join('')}</div>`;
   }else{
+    /* 反馈四：无选项普通拜访不固定增加好感——当日首次约半数加 1 */
     let add = 0;
-    if(first){ const f0 = c.fav; c.fav = clamp(c.fav + 1, 0, 100); c.dailyDay = S.stats.days; add = c.fav - f0; }
-    html += `<div class="gainline" id="dlg">${add ? '好感 +' + add : '今日已叙过话，好感不再增'}</div>
+    if(first){
+      const f0 = c.fav;
+      if(c.fav < 100 && Math.random() < 0.5) c.fav = clamp(c.fav + 1, 0, 100);
+      c.dailyDay = S.stats.days;
+      add = c.fav - f0;
+    }
+    const hint = visitGainHint(cid, first, add, c.fav - add);
+    html += `<div class="gainline" id="dlg">${hint}</div>
       <div class="btnrow"><button class="b p" onclick="dailyEnd()">告辞</button></div>`;
   }
   openModal(html);
@@ -3234,17 +3433,20 @@ function dailyPlay(cid){
 }
 function dailyOpt(k){
   const st = window.__daily; if(!st || st.done) return;
-  const d = (DAILY[st.cid] || []).find(x => x.id === st.id);
+  const d = (DAILY[st.cid] || []).concat(DAILY_EXTRA[st.cid] || []).find(x => x.id === st.id);
   const o = d && d.o && d.o[k]; if(!o) return;
   if(o.td && hasCrisis(st.cid)){ toast('心结未解，这话说不出口'); return; }
   if(o.td && S.partner && S.partner !== st.cid){ toast('你已与人定下心意'); return; }
   st.done = true;
   const c = S.chars[st.cid], meta = CHARS.find(x => x.id === st.cid);
-  let add = 0, tdAdd = 0;
+  let add = 0, tdAdd = 0, f0 = c.fav;
+  const gains = [];
   if(st.first){
-    const f0 = c.fav;
-    c.fav = clamp(c.fav + o.fav, 0, 100);
-    add = c.fav - f0;
+    f0 = c.fav;
+    if(o.fav){ c.fav = clamp(c.fav + o.fav, 0, 100); add = c.fav - f0; }
+    if(o.trust){ c.trust = clamp(c.trust + o.trust, 0, 100); gains.push('信任 +' + o.trust); }
+    if(o.coop){ c.coop = clamp(c.coop + o.coop, 0, 100); gains.push('合作 +' + o.coop); }
+    if(o.fit){ c.fit = clamp(c.fit + o.fit, 0, 100); gains.push('契合 +' + o.fit); }
     c.dailyDay = S.stats.days;
     if(o.td){
       S.tender = S.tender || {};
@@ -3252,9 +3454,16 @@ function dailyOpt(k){
       if(!t['d:' + d.id]){ t['d:' + d.id] = 1; tdAdd = 1; }
     }
   }
-  const gain = st.first
-    ? (add ? `好感 ${add > 0 ? '+' : ''}${add}` : '好感未变')
-    : '今日已叙过话，好感不再增';
+  let gain;
+  if(!st.first) gain = '今日已叙过话，好感不再增';
+  else if(f0 >= 100 && !gains.length) gain = '好感已满，无可再增';
+  else {
+    const parts = [];
+    if(add > 0) parts.push('好感 +' + add);
+    else if(o.fav === 0) parts.push('此番闲谈未增好感');
+    parts.push.apply(parts, gains);
+    gain = parts.length ? parts.join(' · ') : '此番闲谈未增好感';
+  }
   openModal(`<h3>${d.t}</h3>
     <div class="narr">${markSpk(maskCast(st.cid, d.b))}<p>${maskCast(st.cid, o.h)}</p></div>
     <div class="gainline">${gain}${tdAdd ? ' · 心意记下' : ''}</div>
@@ -3277,13 +3486,14 @@ function visit(cid){
   if(!(DAILY[cid] || []).length){                                   /* 三、日常 */
     const first = c.dailyDay !== S.stats.days;
     const f0 = c.fav;
-    if(first){ c.fav = clamp(c.fav + 1, 0, 100); c.dailyDay = S.stats.days; }
+    if(first){ if(c.fav < 100 && Math.random() < 0.5) c.fav = clamp(c.fav + 1, 0, 100); c.dailyDay = S.stats.days; }
     const add = c.fav - f0;
     const isP = S.partner === cid;
     const line = isP && PARTNER_LINES[cid] ? PARTNER_LINES[cid] : pick(VISIT_LINES[cid] || ['……']);
+    const hint = visitGainHint(cid, first, add, f0);
     openModal(`<h3>${meta.name}</h3>
       <div class="narr"><p class="say"><b class="sp ${nameColor(meta.name)}">${meta.name}</b>：“${line.replace(/[“”]/g,'')}”</p></div>
-      <div class="dim">${add ? '好感 +'+add : '今日已叙过话，好感不再增'} · 耗精力 1</div>
+      <div class="dim">${hint} · 耗精力 1</div>
       <div class="btnrow"><button class="b p" onclick="visitEnd()">告辞</button></div>`);
     save(true);
     return;
@@ -3346,7 +3556,8 @@ function gift(cid, gid){
   const g = goodOf(gid);
   if(!g || stockOf(gid) < 1){ toast('仓中没有这件'); return; }
   const t = giftTier(cid, gid);
-  const add = t==='love'?8 : t==='like'?5 : t==='hate'?0 : 2;
+  /* 反馈四：最喜欢的礼物 +3，喜欢 +2，普通 +1，不喜欢 0 */
+  const add = t==='love'?3 : t==='like'?2 : t==='hate'?0 : 1;
   const fresh = !(c.giftHist || {})[gid];
   const f0 = c.fav;
   addStock(gid, -1);
@@ -3363,9 +3574,11 @@ function gift(cid, gid){
     plain: '礼貌收下，道了声谢。',
     hate: '接过看了看，放到一边，只说「有心了」。',
   };
+  const gainHint = t==='hate' ? '好感未变'
+    : (f0 >= 100 ? '好感已满，无可再增' : (real > 0 ? '好感 +'+real : '此番送礼未增好感'));
   openModal(`<h3>${g.name}</h3>
     <div class="narr"><p>${words[t]}</p>${fresh?`<p class="dim">这一回，你算是摸清了${meta.name}的口味。</p>`:''}</div>
-    <div class="center ${real?'hl2':'dim'}">好感 ${real?'+'+real:'未变'} · 耗精力 0</div>
+    <div class="center ${real?'hl2':'dim'}">${gainHint} · 耗精力 0</div>
     <div class="btnrow"><button class="b p" onclick="closeModal();render()">收起</button></div>`);
   save(true);
 }
@@ -4141,7 +4354,7 @@ const STORY = [
       <p class="say"><b>萧先生</b>：“东家倒是个有意思的人。”</p>
       <p>散席后，他递来一张私人拜帖。而你还不知道，这位看似寻常的京城客商，正是裕丰号背后的重要人物。</p>
     `, [
-      C('收下拜帖，改日登门', '开启京城客商线', ()=>{ S.chars.yuan.met=true; gain({flag:{yuanContact:1}, route:{guan:2}}); }),
+      C('收下拜帖，改日登门', '开启京城客商线', ()=>{ S.chars.yuan.met=true; gain({fav:{yuan:5}, trust:{yuan:8}, coop:{yuan:5}, fit:{yuan:6}, flag:{yuanContact:1}, route:{guan:2}}); }),
       C('客气收下，暂不深交', '保持距离', ()=>{ S.chars.yuan.met=true; gain({credit:3}); }),
       C('暗中打听这位“萧先生”的底细', '情报 · 好感略降', ()=>{ S.chars.yuan.met=true; gain({days:1, flag:{yuanSpy:1}, credit:3}); }),
     ]),
@@ -4241,14 +4454,19 @@ const STORY = [
       <p class="say"><b>${'你'}</b>：“可以付代价，但总得知道代价的边界在哪里。”</p>
     `, [
       C('接受官方采购合作', '订单丰厚 · 契约义务重', ()=>{ gain({cash:400000, fame:8, route:{guan:5}, flag:{official:1}, credit:-3}); }),
-      C('重新谈判，争取合理条件', '声望与认可', ()=>{ gain({fame:9, credit:5, route:{guan:3}, coop:{yuan:3}, flag:{official:1}}); }),
+      C('重新谈判，争取合理条件', '声望与认可', ()=>{ gain({fav:{yuan:6}, trust:{yuan:12}, coop:{yuan:12}, fit:{yuan:12}, fame:9, credit:5, route:{guan:3}, flag:{official:1}}); }),
       C('只接受短期采购协议', '保持自主', ()=>{ gain({cash:180000, credit:4, route:{guan:2}}); }),
       C('拒绝附带过多限制的合作', '独立立场', ()=>{ gain({fame:5, credit:6, coop:{yuan:2}}); }),
       C('暂不决定，先查对方底细', '开启情报', ()=>{ gain({days:2, flag:{yuanSpy2:1}, credit:3}); }),
     ]),
 
     SC('临川新议', ()=>`
-      <p>临川王萧景珩邀你到临时驻所。他不谈订单，先问起各地商户在运输、采购、纳税上的难处。</p>
+      ${S.chars.heng.met ? '' : `<p>这一日，商会里有人登门传话，说是南下考察商税的三皇子临川王萧景珩，听闻恒泰行近来名声渐起，想见一见你。</p>
+      <p>你依约来到他在苏州的临时驻所。廊下候着的人说，王爷性子温和，最不喜人摆场面。</p>
+      <p>不多时，一名身着素色锦袍的年轻男子缓步而出。他未着王服，只在袖口绣着不起眼的暗纹，若非早有人通报，旁人只当是位气度不凡的富家公子。</p>
+      <p class="say"><b>萧景珩</b>：“本王南下，是为看一看江南商税到底是怎么收、又收得如何。恒泰行的名号，这一路听了不少。”</p>
+      <p>他示意你落座，先不问订单，倒先问起各地商户在运输、采购、纳税上的难处。</p>`}
+      ${S.chars.heng.met ? `<p>临川王萧景珩邀你到临时驻所。他不谈订单，先问起各地商户在运输、采购、纳税上的难处。</p>` : ''}
       <p>你说，重复征收的商税看似多收，实则抑制流通，日子久了税源反而更薄。</p>
       <p>他没有立刻表态，只细细问你的经营数据。</p>
       <p class="say"><b>萧景珩</b>：“本王不需要恒泰行成为第二个裕丰号。”</p>
@@ -4258,7 +4476,7 @@ const STORY = [
       C('参与新商政策试行', '政策便利 · 有政治义务', ()=>{ S.chars.heng.met=true; gain({fame:8, route:{guan:4}, flag:{policy:1}}); }),
       C('提供商业数据，保留立场', '温和合作', ()=>{ S.chars.heng.met=true; gain({credit:5, coop:{heng:6}, route:{guan:2}}); }),
       C('建立商户联盟，共同议事', '联盟路线', ()=>{ S.chars.heng.met=true; gain({social:8, route:{lian:4}, coop:{heng:4}}); }),
-      C('只保持普通商业往来', '不涉政治', ()=>{ gain({credit:4}); }),
+      C('只保持普通商业往来', '不涉政治', ()=>{ S.chars.heng.met=true; gain({credit:4}); }),
     ]),
 
     SC('商道与法', ()=>`
@@ -4693,7 +4911,7 @@ const STORY = [
       <p class="say"><b>${'你'}</b>：“如今呢？”</p>
       <p>他望着你，没有立刻回答。</p>
     `, [
-      C('要他公开认责，交出证据', '清算', ()=>{ gain({evid:['e8'], flag:{yuanConfess:1}, fame:6}); }),
+      C('要他公开认责，交出证据', '清算', ()=>{ gain({trust:{yuan:18}, fit:{yuan:10}, evid:['e8'], flag:{yuanConfess:1}, fame:6}); }),
       C('终止合作，公开站在他的对立面', '对抗', ()=>{ gain({fame:8, flag:{yuanEnemy:1}, coop:{yuan:-30}}); }),
       C('暂留普通往来，换取调查空间', '周旋', ()=>{ gain({credit:4, flag:{yuanNeutral:1}}); }),
       C('借他内部矛盾，多取情报', '权谋', ()=>{ gain({days:2, evid:['e8'], flag:{yuanSpy3:1}}); }),
@@ -4755,7 +4973,7 @@ const STORY = [
       <p>你把契书推回去。</p>
       <p class="say"><b>${'你'}</b>：“一笔只许一方全身而退的生意，不能称作平等合作。”</p>
     `, [
-      C('要求双方共担政策与经营责任', '平等盟约', ()=>{ gain({fame:6, credit:6, coop:{heng:10}, fit:{heng:8}, flag:{hengFair:1}}); }),
+      C('要求双方共担政策与经营责任', '平等盟约', ()=>{ gain({fav:{heng:4}, trust:{heng:12}, coop:{heng:10}, fit:{heng:10}, fame:6, credit:6, flag:{hengFair:1}}); }),
       C('缩小合作范围，只做低风险事务', '稳妥', ()=>{ gain({credit:4, coop:{heng:3}}); }),
       C('拒绝特许产业，继续独立商贸', '自立', ()=>{ gain({fame:5, credit:6, flag:{noFranchise:1}}); }),
       C('接受原条件，承担政治依赖', '重利 · 有后患', ()=>{ gain({cash:300000, route:{guan:5}, flag:{dependHeng:1}}); }),
@@ -4767,8 +4985,8 @@ const STORY = [
       <p>三方各有打算，也都可能借江南的商势。而恒泰行，已经不是谁随手可以夺走的财源了。</p>
       <p>这一步站到哪里，往后便再难回头。</p>
     `, [
-      C('支持靖王', '官商合流 · 直面旧案清算', ()=>{ S.flags.pol='yuan'; gain({route:{guan:5}, fame:5, flag:{polYuan:1}}); }),
-      C('支持临川王', '新商政策 · 盟约责任', ()=>{ S.flags.pol='heng'; gain({route:{guan:4}, social:6, flag:{polHeng:1}}); }),
+      C('支持靖王', '官商合流 · 直面旧案清算', ()=>{ S.flags.pol='yuan'; gain({fav:{yuan:2}, coop:{yuan:14}, fit:{yuan:8}, route:{guan:5}, fame:5, flag:{polYuan:1}}); }),
+      C('支持临川王', '新商政策 · 盟约责任', ()=>{ S.flags.pol='heng'; gain({coop:{heng:4}, fit:{heng:4}, route:{guan:4}, social:6, flag:{polHeng:1}}); }),
       C('保持政治中立', '独立产业与商契', ()=>{ S.flags.pol='neutral'; gain({credit:8, fame:4, flag:{polNeutral:1}}); }),
       C('疏远朝堂，重心转向海外', '海贸路线', ()=>{ S.flags.pol='far'; gain({route:{hai:5}, credit:4, flag:{polFar:1}}); }),
     ]),
@@ -4781,7 +4999,7 @@ const STORY = [
       <p class="say"><b>萧景珩</b>：“从前本王总觉得，凡事留有退路，方能立于不败。”</p>
       <p class="say"><b>萧景珩</b>：“可若每一次遇到风雨，都想着如何先将自己摘出去，便永远不会有人真正愿意与我同行。”</p>
     `, [
-      C('恢复合作，签下平等盟约', '政治盟约', ()=>{ gain({coop:{heng:12}, trust:{heng:10}, fav:{heng:6}, fame:6, route:{guan:4}, flag:{hengPact:1}}); }),
+      C('恢复合作，签下平等盟约', '政治盟约', ()=>{ gain({fav:{heng:6}, trust:{heng:28}, coop:{heng:12}, fit:{heng:8}, fame:6, route:{guan:4}, flag:{hengPact:1}}); }),
       C('收下新契，保持独立立场', '合作而不依附', ()=>{ gain({credit:6, coop:{heng:6}, fame:4}); }),
       C('借此事公开主张改革', '声望大涨', ()=>{ gain({fame:10, social:8, route:{lian:3}}); }),
     ]),
@@ -4990,7 +5208,7 @@ const STORY = [
     `, [
       C('扩大自有产业，做综合商号', '重资产', ()=>{ gain({cash:-200000, route:{shi:4}, fame:5}); }),
       C('联合独立商户，建新联盟', '联盟', ()=>{ gain({social:10, route:{lian:4}, credit:6}); }),
-      C('推动商会定公开的交易规则', '制度', ()=>{ gain({fame:8, credit:8, coop:{jiang:6}, flag:{guildRule:1}}); }),
+      C('推动商会定公开的交易规则', '制度', ()=>{ gain({fav:{heng:2}, coop:{heng:6, jiang:6}, fit:{heng:4}, fame:8, credit:8, flag:{guildRule:1}}); }),
       C('争取重开的皇商资格', '官商', ()=>{ gain({route:{guan:4}, flag:{royalBid:1}}); }),
       C('把主要资本投向海外', '海贸', ()=>{ gain({route:{hai:4}, flag:{seaFirst:1}}); }),
       C('逐步交掌柜打理，自己退居其后', '隐退准备', ()=>{ gain({credit:8, flag:{retirePrep:1}}); }),
@@ -5003,12 +5221,19 @@ const STORY = [
       <p class="say"><b>萧景渊</b>：“过去我以为，只有握在自己手中的东西，才不会失去。”</p>
       <p class="say"><b>萧景渊</b>：“可你偏偏是我越想掌控，便离我越远的人。”</p>`;
     }, [
-      C('维持平等盟约，不涉私情', '权商盟友', ()=>{ gain({coop:{yuan:10}, credit:6, flag:{yuanAlly:1}}); }),
+      C('维持平等盟约，不涉私情', '权商盟友', ()=>{
+        /* 反馈要求：重大信任修复须在其实际认责后结算 */
+        const hold = (S.flags.yuanTruth || S.flags.yuanConfess) ? 37 : 10;
+        gain({fav:{yuan:8}, trust:{yuan:hold}, coop:{yuan:16}, fit:{yuan:22}, credit:6, flag:{yuanAlly:1}});
+      }),
       C('责任清算之后，接受他的感情', '需高好感与信任', ()=>{
         if(S.chars.yuan.fav>=50 && !S.flags.yuanNoLove){ gain({fav:{yuan:10}, flag:{yuanLove:1}}); }
         else { toast('旧债未清，这一步走不过去'); }
       }),
-      C('劝他退出争储，远离旧局', '退隐路线', ()=>{ gain({flag:{yuanQuit:1}, coop:{yuan:8}}); }),
+      C('劝他退出争储，远离旧局', '退隐路线', ()=>{
+        const hold = (S.flags.yuanTruth || S.flags.yuanConfess) ? 37 : 10;
+        gain({fav:{yuan:8}, trust:{yuan:hold}, coop:{yuan:8}, fit:{yuan:22}, flag:{yuanQuit:1}});
+      }),
       C('拒绝原谅，结束特殊合作', '不复相见', ()=>{ gain({flag:{yuanEnd:1}, fame:3}); }),
       C('保持中立，不问他往后', '各走各路', ()=>{ gain({credit:4}); }),
     ]),
@@ -5019,8 +5244,8 @@ const STORY = [
       <p class="say"><b>萧景珩</b>：“昔日与你谈生意时，本王总想着，这份契书能够换来多少利益。”</p>
       <p class="say"><b>萧景珩</b>：“如今倒更想知道，若有一日我不再是临川王，你是否仍愿意与我坐在这里喝茶？”</p>`;
     }, [
-      C('继续支持他的政治理想', '政治盟约', ()=>{ gain({coop:{heng:10}, route:{guan:3}, flag:{hengSupport:1}}); }),
-      C('劝他另寻不必依赖储位的人生', '退隐路线', ()=>{ gain({flag:{hengQuit:1}, coop:{heng:8}}); }),
+      C('继续支持他的政治理想', '政治盟约', ()=>{ gain({fav:{heng:2}, trust:{heng:2}, coop:{heng:12}, fit:{heng:12}, route:{guan:3}, flag:{hengSupport:1}}); }),
+      C('劝他另寻不必依赖储位的人生', '退隐路线', ()=>{ gain({fav:{heng:2}, trust:{heng:2}, coop:{heng:8}, fit:{heng:12}, flag:{hengQuit:1}}); }),
       C('确认感情，不论他将来身份', '需高好感', ()=>{
         if(S.chars.heng.fav>=50){ gain({fav:{heng:8}, flag:{hengLove:1}}); }
         else { toast('交情尚浅，这一句说不出口'); }
@@ -5094,6 +5319,38 @@ const BIZ = {
       <p>你不是败于商海，而是在拥有足够选择之后，选择了自己想要的生活。</p>`},
 };
 
+/* ---------- 结局门槛工具（两位王爷） ---------- */
+/* 四属性门槛：未给出的项不作要求 */
+function statOK(cid, o){
+  const c = S.chars && S.chars[cid];
+  if(!c) return false;
+  if(o.fav   !== undefined && c.fav   < o.fav)   return false;
+  if(o.trust !== undefined && c.trust < o.trust) return false;
+  if(o.coop  !== undefined && c.coop  < o.coop)  return false;
+  if(o.fit   !== undefined && c.fit   < o.fit)   return false;
+  return true;
+}
+/* 皇后结局的公共附加条件：只判「政治/责任/旧案」，不判伴侣（伴侣由 LOVE_END_IDS 统一判） */
+function queenClause(cid){
+  const c = S.chars && S.chars[cid];
+  if(!c) return false;
+  if(cid === 'yuan' && S.flags.yuanNoLove) return false;   /* 曾明言断绝感情线 */
+  if(!coreDone(cid)) return false;                          /* 完成必要核心人物事件 */
+  if(hasCrisis(cid)) return false;                          /* 重大信任危机已解决 */
+  if(S.flags.retrial !== 'ok') return false;                /* 恒泰行旧案昭雪 */
+  if(S.flags.pol !== cid) return false;                     /* 支持对应王爷的政治路线 */
+  if(cid === 'yuan' && S.flags.yuanQuit) return false;      /* 靖王未退出储位竞争 */
+  if(cid === 'heng' && S.flags.hengQuit) return false;      /* 临川王未退出储位竞争 */
+  if(S.flags.dependHeng || S.flags.sellControl) return false; /* 无控制权/政治依附问题 */
+  return true;
+}
+/* 平等商业盟约：有任一「对等契/盟约」旗标即可（不要求爱情） */
+function pactOK(cid){
+  if(cid === 'yuan') return !!(S.flags.yuanAlly || S.flags.yuanEqual);
+  if(cid === 'heng') return !!(S.flags.hengPact || S.flags.hengFair || S.flags.hengFairDeal || S.flags.hengEqual);
+  return false;
+}
+
 const CHAR_ENDS = [
   {id:'pei', name:'裴叙宁', list:[
     {id:'pei1', name:'同心同契', with:['he1','he2','he3'], need:()=>S.chars.pei.fav>=50,
@@ -5151,29 +5408,29 @@ const CHAR_ENDS = [
       <p class="center quote">千帆归处，阅尽沧海，方知此心归处是你。</p>`},
   ]},
   {id:'yuan', name:'萧景渊', list:[
-    {id:'yuan1', name:'山河为盟', with:['he1'], need:()=>S.chars.yuan.fav>=55 && S.flags.retrial==='ok' && !S.flags.yuanNoLove,
+    {id:'yuan1', name:'山河为盟', with:['he1'], need:()=>statOK('yuan',{fav:90,trust:70,coop:40,fit:50}) && queenClause('yuan'),
      text:`<p>萧景渊完成旧案责任处理与政治重组，最终赢得储位之争。</p>
       <p>你成为皇后，却通过事先确立的特殊安排保留恒泰行的产业所有权，由职业掌柜处理日常经营。你并非以放弃事业为代价走进那座宫城。</p>
       <p class="center quote">山河共契，日月同辉，与你共绘万里锦绣。</p>`},
-    {id:'yuan2', name:'不羡九重', with:['he1','he3','he4'], need:()=>S.chars.yuan.fav>=50,
+    {id:'yuan2', name:'不羡九重', with:['he1','he3','he4'], need:()=>statOK('yuan',{fav:80,trust:60,fit:35}) && !hasCrisis('yuan') && !!S.flags.yuanQuit,
      text:`<p>萧景渊退出储位竞争，达成政治和解后远离京城。</p>
       <p>他不再试图掌控天下的每一个决定，也终于学会与你过一种不以争夺权力为中心的生活。</p>
       <p class="center quote">不羡九重，烟雨江南，不争天下事，只守眼前人。</p>`},
-    {id:'yuan3', name:'各掌乾坤', with:['he1','he2','he3'], need:()=>S.chars.yuan.fav>=45,
+    {id:'yuan3', name:'各掌乾坤', with:['he1','he2','he3'], need:()=>statOK('yuan',{trust:60,coop:40,fit:40}) && pactOK('yuan'),
      text:`<p>萧景渊最终登基，你拒绝入宫，继续执掌恒泰行。</p>
       <p>两人以明确的合作边界维持长期盟约。你不做皇室的专属财源，他也不再以权力限制你的商业选择。</p>
       <p class="center quote">各掌乾坤，山河为盟，君守九重阙，我掌万里商。</p>`},
   ]},
   {id:'heng', name:'萧景珩', list:[
-    {id:'heng1', name:'明月相知', with:['he1','he2','he3'], need:()=>S.chars.heng.fav>=50,
+    {id:'heng1', name:'明月相知', with:['he1','he2','he3'], need:()=>statOK('heng',{trust:60,coop:50,fit:40}) && pactOK('heng'),
      text:`<p>萧景珩登基后继续推动商业制度改革，你以独立商首身份参与相关议事。</p>
       <p>两人并非每次都意见相同，却能够通过平等商议解决分歧。</p>
       <p class="center quote">山河相望，明月相知，此心相契不负流年。</p>`},
-    {id:'heng2', name:'闲云同栖', with:['he1','he3','he4'], need:()=>S.chars.heng.fav>=50,
+    {id:'heng2', name:'闲云同栖', with:['he1','he3','he4'], need:()=>statOK('heng',{fav:80,trust:60,fit:35}) && !hasCrisis('heng') && !!S.flags.hengQuit,
      text:`<p>萧景珩退出储位竞争，获准返回临川封地。</p>
       <p>你依旧拥有自己的产业，闲暇时便前往临川，两人品茶、游山、闲谈天下商事。</p>
       <p class="center quote">闲云同栖，清风为伴，无须争万里，且共一川春。</p>`},
-    {id:'heng3', name:'江山共许', with:['he1'], need:()=>S.chars.heng.fav>=55 && S.flags.retrial==='ok',
+    {id:'heng3', name:'江山共许', with:['he1'], need:()=>statOK('heng',{fav:90,trust:65,coop:50,fit:50}) && queenClause('heng'),
      text:`<p>萧景珩最终登基，你成为皇后并保留原有产业权益。</p>
       <p>两人共同推动更稳定的商业秩序，却仍各有自己的判断与立场。</p>
       <p class="center quote">江山共许，琴瑟相和，昔日一纸契，今朝共此生。</p>`},
@@ -5200,9 +5457,9 @@ const CHAR_ENDS = [
   ]},
 ];
 
-/* 爱情向结局：必须与当前正式伴侣一致；同业/友情向结局不要求伴侣。
-   曾经是伴侣、满好感、核心事件全通，都不能代替「此刻正是伴侣」这一条。 */
-const LOVE_END_IDS = ['pei1','pei2','su1','lu1','lu2','jiang1','xie2','yuan1','yuan2','heng1','heng2','heng3','wen2'];
+/* 爱情向结局：必须与当前正式伴侣一致；同业/友情/政治合作向结局不要求伴侣。
+   「明月相知」(heng1) 与「各掌乾坤」(yuan3) 属政治合作结局，不要求爱情关系，故不在此列。 */
+const LOVE_END_IDS = ['pei1','pei2','su1','lu1','lu2','jiang1','xie2','yuan1','yuan2','heng2','heng3','wen2'];
 CHAR_ENDS.forEach(c=>c.list.forEach(e=>{
   const base = e.need;
   if(LOVE_END_IDS.indexOf(e.id) >= 0){
@@ -5304,6 +5561,7 @@ function nextScene(){
   S.scene = Math.min(S.scene + 1, ch.scenes.length);
   save(true); render(); window.scrollTo({top:0, behavior:'smooth'});
 }
+/* 历法只由经营日推进（passDay），不因章节或剧情开放而改动月日。 */
 function nextChapter(){
   const ch = currentChapter(); if(!ch) return;
   const gs = chapterGoals(ch);
@@ -5335,10 +5593,10 @@ function gateHTML(gate, act){
 function chDaysNeed(){ return Math.min(8, 2 + S.chap); }
 function chDaysDone(){ return (S.flags.openDays||0) - (S.flags.chOpenAt||0); }
 function chapterGoals(ch){
-  const base = ch.goal || [];
-  if(S.chap === 0) return base;
-  const need = chDaysNeed(), done = chDaysDone();
-  return [{t:'本章营业满 ' + need + ' 日（' + done + '/' + need + '）', ok:()=>chDaysDone()>=need}].concat(base);
+  /* 反馈九：取消每章强制营业天数。只保留章节本身有实际意义的经营目标
+     （购买分号、研发、贸易等，均以真实状态判断，已完成即自动满足）。
+     需要等待数日的剧情（货物归来、调查结果、约定日期）由场景级 gate 保留。 */
+  return ch.goal || [];
 }
 function goalHTML(ch){
   const gs = chapterGoals(ch);
@@ -5473,6 +5731,49 @@ function priceRow(g){
   </tr>`;
 }
 
+/* 反馈九 · 主线可继续提示：已满足全部章节条件时，轻量提示，不强制跳转 */
+function mainlineHint(){
+  const ch = currentChapter();
+  if(!ch) return '';
+  if(S.scene < ch.scenes.length) return '';      /* 剧情还没读完 */
+  const gs = chapterGoals(ch);
+  if(gs.length && !gs.every(g=>g.ok())) return ''; /* 还有待办 */
+  return `<button class="mainline-hint" onclick="go('story')">
+    <span class="mh-t">主线可继续</span>
+    <span class="mh-h">「${ch.name}」条件已齐，可前往剧情推进（不强制）。</span>
+  </button>`;
+}
+
+/* 反馈二 · 商号要事：贸易临期/归来结算、订单临期提醒，可点击跳转 */
+function businessMatters(){
+  const rows = [];
+  /* 在途贸易：剩余 1 日提示即将归来；已到归期提示可结算 */
+  tradeList().forEach(t=>{
+    if(t.done) return;
+    const rr = routeOf(t.dest) || TRADE_ROUTES[0];
+    const left = Math.max(0, (t.due||0) - S.stats.days);
+    if(t.ready){
+      rows.push({kind:'trade', cls:'hl2', t:'贸易归来', h:`${rr.name}${t.mode==='sell'?'商队':'船队'}已到，去贸易页结算货款。`, click:"go('trade')"});
+    }else if(left === 1){
+      const desc = t.mode==='sell' ? `预计回款 ${fmt((t.expect||0)+(t.adj||0)+(t.bonus||0))}` : `预计带回 ${tradeGoodsDesc(t)}`;
+      rows.push({kind:'trade', cls:'y', t:'贸易将归', h:`${rr.name}${t.mode==='sell'?'商队':'船队'}明日归来 · ${desc}。`, click:"go('trade')"});
+    }
+  });
+  /* 在手订单：剩余 1 日临期提醒（区别于贸易，不称违约） */
+  (S.orders||[]).forEach(o=>{
+    if(o.left === 1){
+      const g = goodOf(o.good);
+      rows.push({kind:'order', cls:'r', t:'订单临期', h:`${o.who}的「${g?g.name:'?'}」订单明日到期，去贸易页交付。`, click:"go('trade')"});
+    }
+  });
+  if(!rows.length) return '';
+  return `<div class="matters">
+    ${rows.map(r=>`<button class="matter ${r.cls}" onclick="${r.click}">
+      <span class="mt-t">${r.t}</span><span class="mt-h">${r.h}</span>
+    </button>`).join('')}
+  </div>`;
+}
+
 function shopHTML(){
   S.lv = shopLv();
   const T = lvInfo(S.lv);
@@ -5486,6 +5787,9 @@ function shopHTML(){
       <div class="chapter-title">${S.shop || '城南杂货铺'}</div>
       <div class="chapter-sub">${dateStr()} · 第 ${S.stats.days} 日 · Lv.${T.lv} ${T.name}</div>
     </div>
+
+    ${mainlineHint()}
+    ${businessMatters()}
 
     ${reportHTML(S.last)}
 
@@ -5596,8 +5900,24 @@ function shopHTML(){
 
     ${S.staff.length ? `<div class="card">
       <h3>伙计</h3>
-      ${S.staff.map((s,i)=>`<div class="kv"><span>${s.name} · 手艺 ${s.skill} · 月钱 ${fmt(s.wage)}</span>
+      <div class="dim mb8">伙计替你招呼客人、照看货架，每人都能提升铺子的可售份数（按手艺累加，最多 +15%）。工钱按日结算，每日随铺用一并扣除。</div>
+      ${S.staff.map((s,i)=>`<div class="kv"><span>${s.name} · 手艺 ${s.skill} · 日钱 ${fmt(s.wage)}</span>
         <b><button class="b sm" onclick="dismiss(${i})">辞退</button></b></div>`).join('')}
+      <div class="dim mt8">当前伙计合计可售加成 <b class="hl2">+${Math.round(Math.min(0.15, S.staff.reduce((a,s)=>a+s.skill*0.02,0))*100)}%</b>。</div>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="between"><h3>委托经营</h3>
+        <button class="b sm ${S.autoManage?'p':''}" onclick="toggleAutoManage()" ${S.staff.length?'':'disabled'}>${S.autoManage?'已委托':'开启委托'}</button>
+      </div>
+      ${S.staff.length
+        ? `<div class="dim mt8">开启后，每日「开门营业」时伙计会替你照常补货、结算，不必你再逐件操心。${S.autoManage?'<span class="hl2">当前已委托伙计打点。</span>':'尚未委托。'}</div>`
+        : `<div class="dim mt8">须先招募伙计，方能委托经营。</div>`}
+    </div>
+
+    ${shopLv() >= 3 ? `<div class="card">
+      <div class="between"><h3>自动补货</h3><span class="chip y">商号 Lv.3</span></div>
+      ${S.staff.length ? autoRestockHTML() : `<div class="dim mt8">自动补货需至少一名伙计执行，招募人手后方可启用。</div>`}
     </div>` : ''}
 
     <div class="card">
@@ -5605,7 +5925,7 @@ function shopHTML(){
       <div class="notes mt14">
         ${STAFF_POOL.slice(0,3).map((c,i)=>`<div class="note">
           <div class="note-h">${c.name}</div>
-          <div class="note-b">${c.note}<br>手艺 ${c.skill} · 月钱 ${fmt(c.wage)}</div>
+          <div class="note-b">${c.note}<br>手艺 ${c.skill} · 日钱 ${fmt(c.wage)}</div>
           <div class="note-f"><button class="b sm" onclick="hire(${i})" ${S.cash>=c.wage*2?'':'disabled'}>请进来（${fmt(c.wage*2)}）</button></div>
         </div>`).join('')}
       </div>
@@ -5613,6 +5933,52 @@ function shopHTML(){
   </div>`;
 }
 function chg(){ /* 定价已改为三档策略，保留空实现兼容旧存档 */ }
+
+/* 反馈八 · 委托经营与自动补货交互 */
+function toggleAutoManage(){
+  if(!S.staff.length){ toast('须先招募伙计'); return; }
+  S.autoManage = !S.autoManage;
+  toast(S.autoManage ? '已委托伙计打点日常' : '已收回，改由你亲手掌柜');
+  save(true); render();
+}
+function toggleAutoRestock(){
+  const ar = S.autoRestock = S.autoRestock || {on:false, targets:{}, floor:0, budget:0};
+  if(shopLv() < 3){ toast('商号 Lv.3 才可自动补货'); return; }
+  if(!S.staff.length){ toast('须先招募伙计'); return; }
+  ar.on = !ar.on;
+  toast(ar.on ? '已开启自动补货' : '已关闭自动补货');
+  save(true); render();
+}
+function setRestockTarget(gid, val){
+  const ar = S.autoRestock = S.autoRestock || {on:false, targets:{}, floor:0, budget:0};
+  const v = parseInt(val, 10);
+  if(!Number.isInteger(v) || v < 0){ delete ar.targets[gid]; }
+  else ar.targets[gid] = v;
+  save(true);
+}
+function setRestockNum(field, val){
+  const ar = S.autoRestock = S.autoRestock || {on:false, targets:{}, floor:0, budget:0};
+  const v = parseInt(val, 10);
+  ar[field] = Number.isInteger(v) && v >= 0 ? v : 0;
+  save(true);
+}
+function autoRestockHTML(){
+  const ar = S.autoRestock = S.autoRestock || {on:false, targets:{}, floor:0, budget:0};
+  const goods = allGoods().filter(g=>unlocked(g) && !g.gift);
+  const rows = goods.map(g=>{
+    const cur = (ar.targets || {})[g.id] || 0;
+    return `<label class="tr-good"><span class="gi">${ART.goods(g.tag)}</span>
+      <span class="gn"><b>${g.name}</b><i>现有 ${stockOf(g.id)} · 进价 ${fmt(Math.round(g.cost*localBuyRate()))}</i></span>
+      <input type="number" min="0" step="1" value="${cur}" data-ar="${g.id}" onchange="setRestockTarget('${g.id}', this.value)"></label>`;
+  }).join('');
+  return `<div class="dim mb8">勾选需要补充的商品并填目标库存，营业前伙计会补到该数。礼品、未解锁商品与未填写的商品不会采购，也不会替你借贷。</div>
+    <div class="tr-goods">${rows}</div>
+    <div class="kv-row mt8">
+      <div class="kv"><span>最低周转银</span><b><input type="number" min="0" step="100" value="${ar.floor||0}" style="width:90px" onchange="setRestockNum('floor', this.value)"></b></div>
+      <div class="kv"><span>每日采购预算（0＝不限）</span><b><input type="number" min="0" step="100" value="${ar.budget||0}" style="width:90px" onchange="setRestockNum('budget', this.value)"></b></div>
+    </div>
+    <div class="btnrow mt8"><button class="b sm ${ar.on?'p':''}" onclick="toggleAutoRestock()">${ar.on?'自动补货已开启':'开启自动补货'}</button></div>`;
+}
 
 /* ============================================================
    产业页
@@ -6001,6 +6367,29 @@ function charTitle(cid){
   const m = CHARS.find(x=>x.id===cid);
   return (cid === 'yuan' && !S.flags.yuanKnown) ? '京城客商' : (m ? m.title : '');
 }
+/* 反馈六：合作 / 契合用阶段描述（数字可通过提示查看） */
+function coopStage(v){
+  if(v >= 75) return '休戚与共';
+  if(v >= 55) return '深度合作';
+  if(v >= 35) return '往来密切';
+  if(v >= 15) return '渐有往来';
+  if(v > 0)   return '略有交集';
+  return '尚无往来';
+}
+function fitStage(v){
+  if(v >= 75) return '志同道合';
+  if(v >= 55) return '理念相合';
+  if(v >= 35) return '多有共鸣';
+  if(v >= 15) return '渐能理解';
+  if(v > 0)   return '偶有分歧';
+  return '尚未深谈';
+}
+const ATTR_HINTS = {
+  fav:   {name:'好感',  hint:'私交与亲近。送礼、叙话、邀约与感情剧情可得；不代表商业关系自动建立。'},
+  trust: {name:'信任',  hint:'对你能力与品格的认可。核心剧情、履行承诺、担责解怨可得；不靠反复送礼。'},
+  coop:  {name:'合作',  hint:'商业往来的深度。真实共同经营、完成订单与关键约定可得；同一交易不可反复刷取。'},
+  fit:   {name:'契合',  hint:'理念与价值观的理解。有实质的选项、理念之谈与重大抉择可得；坚持己见亦可得。'},
+};
 function pplStage(meta){
   const c = S.chars[meta.id];
   const nm = meta.id==='yuan' && !S.flags.yuanKnown ? '萧先生' : meta.name;
@@ -6020,6 +6409,17 @@ function pplStage(meta){
   </div>`;
 }
 
+/* 该人物此刻是否有尚未赴的节令之约（返回节名，否则空串） */
+function festOpenFor(cid){
+  const st = S.chars[cid]; if(!st || !st.met) return '';
+  const list = (DATES[cid]||{}).list || [];
+  const done = (S.dates||{})[cid] || {};
+  const hit = list.find(d=>d.need && d.need.fest && !done[d.id] && !dateLock(d, cid));
+  if(!hit) return '';
+  if(festMakeup(hit.need)) return '节后可补约';
+  const f = hit.need.fest === 'any' ? '节令' : (FESTS[hit.need.fest]||{}).name;
+  return (f || '节令') + '可约';
+}
 function pplInfo(meta){
   const c = S.chars[meta.id];
   if(!c.met){
@@ -6030,7 +6430,7 @@ function pplInfo(meta){
       <div class="dim">已识之人，会在这一页留下名帖。</div>
     </div>`;
   }
-  const attrs = [['好感','fav','red'],['信任','trust','jade'],['合作','coop',''],['契合','fit','jade']];
+  const attrs = [['好感','fav','red','num'],['信任','trust','jade','num'],['合作','coop','','stage'],['契合','fit','jade','stage']];
   const dDone = dateDoneN(meta.id);
   const dTotal = (DATES[meta.id] || {list:[]}).list.length;
   const isP = S.partner === meta.id;
@@ -6044,14 +6444,21 @@ function pplInfo(meta){
   const showMiss = !isP && mode !== 'none' && !manualReady && miss.length;
   const sp = SPECIALTIES[meta.id], sps = specState(meta.id);
   const spOn = sps.state.indexOf('生效')>=0;
+  const stageText = {coop:coopStage(c.coop||0), fit:fitStage(c.fit||0)};
   return `<div class="info-panel">
     <div class="info-h">${charTitle(meta.id)}<span class="info-rel ${isP?'is-p':''}">${relOf(meta.id)}</span></div>
     <div class="info-line">${meta.line}</div>
     ${isP ? `<div class="partner-tag">${c.confName || '定下心意'}${c.memo ? ` · 「${c.memo}」` : ''}${S.partnerDay?` · ${S.partnerDay}`:''}</div>` : ''}
     ${(!isP && hist) ? `<div class="partner-tag past">曾有旧约 · ${hist.name || ''}</div>` : ''}
     <div class="attr-grid">
-      ${attrs.map(([n,k,cls])=>`<div class="attr"><span class="lb">${n}</span><div class="bar ${cls}"><i style="width:${c[k]}%"></i></div><b class="av">${c[k]}</b></div>`).join('')}
+      ${attrs.map(([n,k,cls,mode])=>{
+        if(mode === 'stage'){
+          return `<div class="attr" title="${ATTR_HINTS[k].hint}"><span class="lb">${n}</span><div class="bar ${cls}"><i style="width:${c[k]}%"></i></div><b class="av">${stageText[k]}<i class="av-num">${c[k]}</i></b></div>`;
+        }
+        return `<div class="attr" title="${ATTR_HINTS[k].hint}"><span class="lb">${n}</span><div class="bar ${cls}"><i style="width:${c[k]}%"></i></div><b class="av">${c[k]}</b></div>`;
+      }).join('')}
     </div>
+    <div class="attr-hint">${ATTR_HINTS.fav.hint}<br>${ATTR_HINTS.trust.hint}<br>${ATTR_HINTS.coop.hint}<br>${ATTR_HINTS.fit.hint}</div>
     ${sp?`<div class="spec-box ${spOn?'on':''}">
       <div class="sp-h">${sp.name}<span class="sp-st ${spOn?'on':''}">${sps.state}</span></div>
       <div class="sp-d">${sps.desc}${sps.note?`<span class="sp-note">${sps.note}</span>`:(spOn?'':'<span class="sp-note">解锁：'+sp.req+'</span>')}</div>
@@ -6060,6 +6467,7 @@ function pplInfo(meta){
     <div class="bond-bar">
       <div class="bb-l">
         <span class="bb-t">邀约</span><span class="bb-n">${dDone} / ${dTotal}</span>
+        ${festOpenFor(meta.id)?`<span class="bb-fest">${festOpenFor(meta.id)}</span>`:''}
         ${autoReady?`<span class="bb-open">有些话该说了</span>`:''}
         ${waiting?`<span class="bb-wait">心意未决</span>`:''}
       </div>
@@ -6072,7 +6480,18 @@ function pplInfo(meta){
       <button class="b sm" onclick="visit('${meta.id}')" ${S.ap>=1?'':'disabled'}>拜访 · 1 精力</button>
       <button class="b sm" onclick="giftPick('${meta.id}')">送礼</button>
     </div>
+    ${extraNewBadge(meta.id)}
   </div>`;
+}
+
+/* 反馈七 · 低调提示：存在尚未体验的中后期交流内容 */
+function extraNewBadge(cid){
+  const c = S.chars[cid];
+  if(!c || !c.met) return '';
+  const seen = S.dailySeen || {};
+  const newExtra = (DAILY_EXTRA[cid] || []).filter(e => extraOpen(cid, e) && !seen[e.id]);
+  if(!newExtra.length) return '';
+  return `<div class="extra-new">有新的交流可谈</div>`;
 }
 
 /* 已知喜好：只读 giftHist，未送过的礼物不公开具体喜好（紧凑单行流） */
@@ -6123,7 +6542,7 @@ function peopleHTML(){
       <section class="ppl-stage">${pplStage(meta)}</section>
       <aside class="ppl-info">${pplInfo(meta)}</aside>
     </div>
-    <div class="hintbox mt20">好感决定私交，信任决定他肯不肯把底牌给你，合作值只由剧情与真实交易累积、不能反复空谈，契合决定你们看事情的方式像不像。相邀要挑时候——灯会只在节令开市，泛舟要等到知己，专属的那两段得交情深了才提得起。攻略不是通关的钥匙，不靠他们，主线一样能走。</div>
+    <div class="hintbox mt20">好感决定私交，信任决定他肯不肯把底牌给你，合作值只由剧情与真实交易累积、不能反复空谈，契合决定你们看事情的方式像不像。相邀要挑时候——七夕与中秋的节令之约只在节期开市（七夕 七月初五至初九，中秋 八月十三至十七），错过了也还能补约，只是说辞会换作节后的光景；泛舟要等到知己，专属的那两段得交情深了才提得起。攻略不是通关的钥匙，不靠他们，主线一样能走。</div>
   </div>`;
 }
 
@@ -6300,8 +6719,8 @@ const RANDOM_OPEN = {
   E18: s=>!!tradeEventTarget('E18'),
   E19: s=>!!tradeEventTarget('E19'),
   E20: s=>s.month===1 || s.month===12,
-  E21: s=>s.month===7 && s.day===7,
-  E22: s=>s.month===8 && s.day===15,
+  E21: s=>inWin(s,'qi'),
+  E22: s=>inWin(s,'zhong'),
   E23: s=>(s.flags.vol||1)>=2,
   E24: s=>(s.flags.vol||1)>=2,
   E25: s=>randHarem(['pei','su'],12),
@@ -6474,6 +6893,7 @@ function randHint(id,i){
 }
 /* E21 同游：是否存在此刻真能同游的七夕之约（已识 · 有七夕专属邀约 · 未体验 · 无锁定） */
 function hasQiDate(){
+  if(festPhase('qi') !== 'in') return false;          /* 只在七夕节期内 */
   return CHARS.some(c=>{
     if(!S.chars[c.id] || !S.chars[c.id].met) return false;
     return ((DATES[c.id]||{}).list||[]).some(d=>{
@@ -6928,17 +7348,34 @@ function finishEnding(){
 function showGallery(){
   const g = gallery();
   const all = [];
-  Object.keys(BIZ).forEach(k=>all.push({id:BIZ[k].code, name:BIZ[k].name, kind:'事业'}));
-  CHAR_ENDS.forEach(c=>c.list.forEach(x=>all.push({id:x.id, name:`${c.name} · ${x.name}`, kind:'人物'})));
-  Object.keys(BADS).forEach(k=>all.push({id:BADS[k].code, name:BADS[k].name, kind:'遗憾'}));
+  Object.keys(BIZ).forEach(k=>all.push({id:BIZ[k].code, name:BIZ[k].name, kind:'事业', scene:'market', cid:''}));
+  /* 人物结局：按人物 cid 关联立绘（id 前缀即人物 id） */
+  CHAR_ENDS.forEach(c=>c.list.forEach(x=>all.push({id:x.id, name:`${c.name} · ${x.name}`, kind:'人物', cid:c.id, scene:''})));
+  Object.keys(BADS).forEach(k=>all.push({id:BADS[k].code, name:BADS[k].name, kind:'遗憾', cid:'', scene:'market'}));
   const got = all.filter(x=>g[x.id]).length;
+  /* 场景映射：事业/遗憾结局用合适场景；人物结局用立绘 */
+  const bizScene = {HE01:'market', HE02:'wharf', HE03:'market', HE04:'river'};
+  const badScene = {BE01:'market', BE02:'mansion', BE03:'market', BE04:'wharf', BE05:'wharf', BE06:'mansion', BE07:'market', BE08:'yamen'};
   openModal(`<h3>结局图鉴</h3>
-    <div class="dim mb14">已收 ${got} / ${all.length}（另有十八种人物结局按人物归并显示）</div>
-    <div class="grid g2">
-      ${all.map(x=>`<div class="asset ${g[x.id]?'on':''}">
-        <div class="between"><div class="nm" style="font-size:14px">${g[x.id]?x.name:'？？？'}</div><span class="chip">${x.kind}</span></div>
-        <div class="dim">${g[x.id]?'已收录':x.id.startsWith('BE')?'失败与遗憾':'尚未抵达'}</div>
-      </div>`).join('')}
+    <div class="dim mb14">已收 ${got} / ${all.length}。未抵达的结局不会泄露其名号与画影。</div>
+    <div class="gallery-grid">
+      ${all.map(x=>{
+        const has = !!g[x.id];
+        let art = '';
+        if(has){
+          if(x.cid && x.cid !== 'none') art = ART.portrait(x.cid);
+          else if(x.kind === '事业') art = ART.scene(bizScene[x.id] || 'market');
+          else if(x.kind === '遗憾') art = ART.scene(badScene[x.id] || 'market');
+          else art = ART.scene('market');
+        }
+        return `<div class="gal-card ${has?'on':''}">
+          <div class="gal-img">${has ? art : `<div class="gal-lock">${ART.portrait()}</div>`}</div>
+          <div class="gal-meta">
+            <div class="gal-name">${has ? x.name : '？？？'}</div>
+            <div class="gal-sub"><span class="chip">${x.kind}</span><span class="gal-st ${has?'hl2':'dim'}">${has?'已收录':'尚未抵达'}</span></div>
+          </div>
+        </div>`;
+      }).join('')}
     </div>
     <div class="btnrow"><button class="b p" onclick="closeModal()">合上</button></div>`);
 }
@@ -6951,6 +7388,12 @@ function updateHeader(){
   $('#h-shop').textContent = S.shop || '城南杂货铺';
   $('#h-date').textContent = dateStr();
   $('#h-lv').textContent = `Lv.${S.lv} ${lvInfo(S.lv).name}`;
+  const fe = $('#h-fest');
+  if(fe){
+    const hint = (S.ending || S.chap < 1) ? '' : festHintNow();
+    fe.hidden = !hint;
+    fe.textContent = hint ? '◆ ' + hint : '';
+  }
   $('#h-stats').innerHTML = `
     <span class="st">${ART.ui.cash}<i>财力</i><b>${fmt(S.cash)}</b></span>
     <span class="st">${ART.ui.fame}<i>商誉</i><b>${S.fame}</b></span>
@@ -7167,6 +7610,18 @@ if(S.bizRisk.seaLoss){
 S.bizRisk.seaLossTotal = Number(S.bizRisk.seaLossTotal) || 0;
 syncSpecials();
   S.lv = shopLv();
+  /* 反馈十二 · 自动经营设置：旧档默认关闭，避免未经确认就支出银钱。
+     不补造未发生的共同经历，不追溯降低已有属性。 */
+  if(typeof S.autoManage !== 'boolean') S.autoManage = false;
+  if(!S.autoRestock || typeof S.autoRestock !== 'object'){
+    S.autoRestock = {on:false, targets:{}, floor:0, budget:0};
+  }else{
+    S.autoRestock.on = !!S.autoRestock.on;
+    S.autoRestock.targets = (S.autoRestock.targets && typeof S.autoRestock.targets === 'object') ? S.autoRestock.targets : {};
+    S.autoRestock.floor = Number(S.autoRestock.floor) || 0;
+    S.autoRestock.budget = Number(S.autoRestock.budget) || 0;
+  }
+  if(typeof S.settleDone !== 'number') S.settleDone = 0;
 }
 function resume(){
   const raw = loadRaw();
@@ -7228,24 +7683,35 @@ function importSave(ev){
    ============================================================ */
 /* 约会数据 · 第一册：裴叙宁、苏靖川
    k: 'c' 通用邀约 / 's' 专属邀约
-   need: {fav, vol, fest}  fest: yuan 上元 / qi 七夕 / zhong 中秋
+   need: {fav, vol, fest}  fest: qi 七夕 / zhong 中秋 / any 任一节期
    o[].f 好感变化，o[].td 感情倾向 */
 const DATES_1 = {
 pei:{
   motto:'竹马故人 · 细水长流',
   tip:'珍惜他的付出，尊重他的能力，关心他本人的愿望，而不是将他视为理所当然的照顾者。',
   list:[
-  {id:'P01', n:'长街灯会', sc:'苏州长街·夜', k:'c', need:{fest:'yuan'},
-   b:`<p>街上灯火如昼，裴叙宁陪你穿过熙熙攘攘的人群。</p>
-      <p>路过一处花灯摊时，他忽然停下，挑起一盏兔子灯。</p>
-      <p class="say"><b>裴叙宁</b>：“还记得吗？小时候你非要买一盏这样的灯，老东家不许，最后还是我用攒了许久的零花钱替你买的。”</p>
-      <p>他笑着将兔子灯递到你面前。</p>`,
-   o:[{t:'「那今日换我送你一盏，你自己挑。」', f:5,
-       r:'裴叙宁微微一怔，随后认真挑了一盏与你手中相配的花灯：“好，今日便沾沾东家的光。”'},
+  {id:'P01', n:'月满旧庭', sc:'恒泰行旧宅·院中', k:'c', need:{fest:'zhong'},
+   b:`<p>月色落进旧宅的院子，裴叙宁在廊下摆开一张小桌，月饼与茶都已备好。</p>
+      <p>他从屋里取出一只落了灰的竹架，糊上新纸，竟还是一盏兔子灯的模样。</p>
+      <p class="say"><b>裴叙宁</b>：“还记得吗？小时候中秋，你非要一盏这样的灯，老东家不许，最后还是我用攒了许久的零花钱替你买的。这架子我一直留着。”</p>
+      <p>他将灯点上，推到你面前。</p>`,
+   o:[{t:'「这只灯留了这些年，往后换我替你添灯。」', f:5,
+       r:'裴叙宁微微一怔，随后把灯往你这边又推了推：“好。往后每一年，都由东家替我添。”'},
       {t:'「原来你从小便这么好欺负。」', f:1,
        r:'裴叙宁无奈地笑道：“谁让你总知道该如何使唤我。”'},
-      {t:'「往后的灯会，你也陪我来，好不好？」', f:3, td:1,
-       r:'他眉眼柔和下来：“只要你愿意，我自然乐意。”'}]},
+      {t:'「往后的中秋，你也陪我来，好不好？」', f:3, td:1,
+       r:'他眉眼柔和下来：“只要你愿意，我自然乐意。”'}],
+   mk:{n:'旧庭闲坐', sc:'恒泰行旧宅·院中',
+   b:`<p>节令过了几日，裴叙宁仍把那张小桌摆在廊下，茶与点心一样没少。</p>
+      <p>他从屋里取出一只落了灰的竹架，糊上新纸，竟还是一盏兔子灯的模样。</p>
+      <p class="say"><b>裴叙宁</b>：“还记得吗？小时候过节，你非要一盏这样的灯，老东家不许，最后还是我用攒了许久的零花钱替你买的。这架子我一直留着。”</p>
+      <p>他把灯点上，推到你面前：“节是过了，灯还留着。”</p>`,
+   o:[{t:'「这只灯留了这些年，往后换我替你添灯。」',
+       r:'裴叙宁微微一怔，随后把灯往你这边又推了推：“好。往后的每一盏，都由东家替我添。”'},
+      {t:'「原来你从小便这么好欺负。」',
+       r:'裴叙宁无奈地笑道：“谁让你总知道该如何使唤我。”'},
+      {t:'「往后的日子，你也陪我来，好不好？」',
+       r:'他眉眼柔和下来：“只要你愿意，我自然乐意。”'}]}},
 
   {id:'P02', n:'茶楼闲叙', sc:'临水茶楼', k:'c', need:{fav:35},
    b:`<p>裴叙宁熟练地点好你喜欢的茶水与糕点，还特意嘱咐茶博士少放些糖。</p>
@@ -7298,7 +7764,7 @@ pei:{
       <p class="say"><b>裴叙宁</b>：“慢些，又不是赶着交货。”</p>
       <p>一番忙碌后，父亲和裴仲安也受邀前来。一桌寻常饭菜，竟吃出了久违的热闹。</p>
       <p>待众人散去，你们一同收拾厨房。</p>`,
-   o:[{t:'「往后每一年的家宴，我都希望有你。」', f:8, td:1,
+   o:[{t:'「往后每一年的家宴，我都希望有你。」', f:6, td:1,
        r:'他停下手中的动作，望着你许久：“这句话，我可会记一辈子的。”'},
       {t:'「原来你还会做饭，那以后便都交给你了。」', f:0,
        r:'裴叙宁笑容略淡：“偶尔做些倒也无妨，只是东家也不能什么都交给我啊。”'},
@@ -7311,7 +7777,7 @@ pei:{
       <p>他笑着望向树干上已经模糊的旧日刻痕。</p>`,
    o:[{t:'「你倒是从小便适合做我的账房。」', f:2,
        r:'他笑意淡了些：“账房也好，掌柜也罢，只是如今，我也想做些属于自己的事情。”'},
-      {t:'「如今你也该有属于自己的志向，我愿意支持你。」', f:8,
+      {t:'「如今你也该有属于自己的志向，我愿意支持你。」', f:6,
        r:'裴叙宁静静望着你：“能听你这样说，比什么都好。”'},
       {t:'「不论以后走多远，都不要忘了我们一起长大的地方。」', f:5, td:1,
        r:'他将手覆在旧日刻痕上：“不会忘的。从前不会，往后也不会。”'}]},
@@ -7321,17 +7787,28 @@ su:{
   motto:'商界宿敌 · 欢喜冤家',
   tip:'自信、聪明、有自己的判断。苏靖川喜欢有来有往的较量，不喜欢刻意奉承与毫无原则的退让。',
   list:[
-  {id:'S01', n:'长街灯会', sc:'苏州长街·夜', k:'c', need:{fest:'yuan'},
-   b:`<p>苏靖川指着灯谜摊上最精致的一盏走马灯，提出与你比试。</p>
-      <p>几轮猜谜之后，你率先猜中最后一道谜题。</p>
-      <p>他愿赌服输，将花灯递给你。</p>
+  {id:'S01', n:'月下争巧', sc:'苏州长街·灯谜摊', k:'c', need:{fest:'zhong'},
+   b:`<p>中秋夜，长街的灯谜摊前围了不少人。苏靖川指着最末一道题，提出与你比试。</p>
+      <p>几轮下来，你抢先猜中。</p>
+      <p>他愿赌服输，把摊上那盒描金的月饼推到你面前。</p>
       <p class="say"><b>苏靖川</b>：“今日算你赢。东家可想好了要什么彩头？”</p>`,
    o:[{t:'「不过是个灯谜，苏少东家不必放在心上。」', f:1,
        r:'他摇了摇折扇：“也是，不过是一场消遣罢了。”'},
-      {t:'「今日赢你一盏灯，明日还要赢你一笔生意。」', f:5,
+      {t:'「今日赢你一盒月饼，明日还要赢你一笔生意。」', f:5,
        r:'苏靖川大笑：“好大的口气！那苏某便拭目以待。”'},
-      {t:'「彩头便是陪我走完这条街。」', f:3, td:1,
-       r:'他合上折扇：“这个要求，倒是比花灯贵重得多。准了。”'}]},
+      {t:'「彩头便是陪我沿河走完这条街，看看月亮。」', f:3, td:1,
+       r:'他合上折扇：“这个要求，倒是比月饼贵重得多。准了。”'}],
+   mk:{n:'灯谜摊前', sc:'苏州长街·灯谜摊',
+   b:`<p>节后的长街撤了灯棚，只剩灯谜摊还支着，摊主懒得收，谜面也没换。</p>
+      <p>苏靖川指着最末一道题，提出与你比试。几轮下来，你抢先猜中。</p>
+      <p>他愿赌服输，把摊上剩的一盒描金月饼推到你面前：“节前的存货，再放就坏了。”</p>
+      <p class="say"><b>苏靖川</b>：“今日算你赢。东家可想好了要什么彩头？”</p>`,
+   o:[{t:'「不过是个灯谜，苏少东家不必放在心上。」',
+       r:'他摇了摇折扇：“也是，不过是一场消遣罢了。”'},
+      {t:'「今日赢你一盒月饼，明日还要赢你一笔生意。」',
+       r:'苏靖川大笑：“好大的口气！那苏某便拭目以待。”'},
+      {t:'「彩头便是陪我沿河走完这条街。」',
+       r:'他合上折扇：“这个要求，倒是比月饼贵重得多。准了。”'}]}},
 
   {id:'S02', n:'茶楼闲叙', sc:'临水茶楼', k:'c', need:{fav:35},
    b:`<p>苏靖川点了一壶价值不菲的名茶，又让茶博士取来一壶普通茶叶，与你蒙盏品茶。</p>
@@ -7384,7 +7861,7 @@ su:{
       <p>苏靖川饶有兴致地看着你。</p>`,
    o:[{t:'「苏少东家见多识广，我听你的便是。」', f:0,
        r:'他将玉杯放回原处：“原本还以为能与你好好比试一场呢。”'},
-      {t:'「真正值得买的东西，未必是最贵的。要不要一起看看这木雕的商机？」', f:8,
+      {t:'「真正值得买的东西，未必是最贵的。要不要一起看看这木雕的商机？」', f:6,
        r:'他眼中兴致愈浓：“旁人来雅集是为了花银子，只有你能在这里找到生意。”'},
       {t:'「方才那枚玉坠与你很相配，不如由我送你。」', f:5, td:1,
        r:'他将玉坠拿起来端详：“既是你挑的，我便收下。不过，也该让我替你挑一件才是。”'}]},
@@ -7395,7 +7872,7 @@ su:{
       <p>最终，你以略高的价格成交。</p>
       <p>苏靖川笑着收起折扇。</p>
       <p class="say"><b>苏靖川</b>：“今日又让你赢了。想要什么彩头？”</p>`,
-   o:[{t:'「彩头便是下次还要陪我出来。」', f:8, td:1,
+   o:[{t:'「彩头便是下次还要陪我出来。」', f:6, td:1,
        r:'他怔了片刻，随即笑道：“这笔买卖，苏某求之不得。”'},
       {t:'「今日输得这样难看，看来苏家少东家也不过如此。」', f:-5,
        r:'他敛去笑容：“输一场赌约而已，东家倒不必如此轻视旁人。”'},
@@ -7410,17 +7887,26 @@ lu:{
   motto:'漕运少主 · 直球热烈',
   tip:'真诚坦率、重视情义、愿意尝试新鲜事物。不喜欢过多算计，更不喜欢旁人轻视他的兄弟和责任。',
   list:[
-  {id:'L01', n:'长街灯会', sc:'苏州灯市', k:'c', need:{fest:'yuan'},
-   b:`<p>陆星辞兴冲冲地拉你来到投壶摊前，扬言今日一定要替你赢下最大的花灯。</p>
-      <p>谁知第一支箭便投偏了。</p>
-      <p>几番尝试后，他终于赢下一盏硕大的鱼灯，得意地递到你面前。</p>
-      <p class="say"><b>陆星辞</b>：“怎么样？我说能赢便一定能赢！”</p>`,
-   o:[{t:'「花了这么久才赢到，直接买一盏不是更省事？」', f:0,
-       r:'他挠挠头：“买来的与自己赢来的，总归不一样嘛。”'},
-      {t:'「灯这么大，咱们一起提着逛街吧。」', f:3,
-       r:'他立即接过另一侧：“成！今日咱们便抬着它逛完整条街。”'},
-      {t:'「我喜欢的不是灯，是替我赢灯的人。」', f:5, td:1,
-       r:'他愣了愣，随即笑得格外灿烂：“早说啊！那我还费这么大劲投什么壶！”'}]},
+  {id:'L01', n:'江舟望月', sc:'江心小舟·月夜', k:'c', need:{fest:'zhong'},
+   b:`<p>陆星辞撑着小舟，一路划到江心才肯停下，说这里离月亮最近。</p>
+      <p>他把带来的月饼掰成两半，大的那半塞进你手里。</p>
+      <p class="say"><b>陆星辞</b>：“我算过了，今夜月亮最圆就在这会儿，错过可就没有了！”</p>`,
+   o:[{t:'「月饼掰得这么歪，还不如直接买一盒整的。」', f:0,
+       r:'他挠挠头：“买来的与自己掰开的，总归不一样嘛。”'},
+      {t:'「江上风凉，坐过来些。」', f:3,
+       r:'他立刻挪过来，肩膀抵着你的肩：“这样就不冷了。”'},
+      {t:'「我喜欢的不是月亮，是陪我看月的人。」', f:5, td:1,
+       r:'他愣了愣，随即笑得格外灿烂：“早说啊！那我年年都陪你来看！”'}],
+   mk:{n:'江舟晚坐', sc:'江心小舟',
+   b:`<p>陆星辞撑着小舟，一路划到江心才肯停下，说这里风最静。</p>
+      <p>他从舱里翻出一包节前没吃完的月饼，掰成两半，大的那半塞进你手里。</p>
+      <p class="say"><b>陆星辞</b>：“那天没能来找你，饼都放硬了。不过江上这会儿最好看，也不算亏。”</p>`,
+   o:[{t:'「月饼掰得这么歪，还不如直接买一盒整的。」',
+       r:'他挠挠头：“买来的与自己掰开的，总归不一样嘛。”'},
+      {t:'「江上风凉，坐过来些。」',
+       r:'他立刻挪过来，肩膀抵着你的肩：“这样就不冷了。”'},
+      {t:'「我喜欢的不是风景，是陪我坐在这儿的人。」',
+       r:'他愣了愣，随即笑得格外灿烂：“早说啊！那我天天都陪你过来！”'}]}},
 
   {id:'L02', n:'茶楼闲叙', sc:'临水茶楼', k:'c', need:{fav:35},
    b:`<p>陆星辞学着旁人的模样细细品茶，却没坚持多久，便忍不住放下茶盏。</p>
@@ -7475,7 +7961,7 @@ lu:{
       <p>他将小鱼重新放回水里，笑得十分畅快。</p>`,
    o:[{t:'「你这钓鱼本事也太差了，下回再比！」', f:5,
        r:'他不服气地握紧鱼竿：“好！下回定让你见识见识我的本事。”'},
-      {t:'「其实钓不钓得到鱼都不重要，与你待在一起就很开心。」', f:8, td:1,
+      {t:'「其实钓不钓得到鱼都不重要，与你待在一起就很开心。」', f:6, td:1,
        r:'他望着你笑道：“那往后想出来了，随时叫我。”'},
       {t:'「看来今晚是吃不到鱼了，还是回去吧。」', f:2,
        r:'他收拾鱼竿：“也行，下回再来试试。”'}]},
@@ -7487,7 +7973,7 @@ lu:{
       <p class="say"><b>陆星辞</b>：“你现在这样，才像是真正放松下来了。”</p>`,
    o:[{t:'「往后也该多给自己留些这样的闲暇。」', f:5,
        r:'他赞同地点头：“这才对嘛，生意是做不完的。”'},
-      {t:'「星辞，若往后的路都这样自在便好了。」', f:8, td:1,
+      {t:'「星辞，若往后的路都这样自在便好了。」', f:6, td:1,
        r:'他与你并肩慢行，认真说道：“那便一起去找这样的日子。”'},
       {t:'「骑马倒也算一门本事，往后跑商或许能用得上。」', f:2,
        r:'他忍不住笑道：“咱们东家果然到哪里都忘不了生意。”'}]},
@@ -7497,16 +7983,26 @@ jiang:{
   motto:'温润谋士 · 知己相许',
   tip:'尊重他的理想，愿意深入交流，有独立思考的能力。不喜欢将知识、规则和原则全部视为逐利工具。',
   list:[
-  {id:'J01', n:'长街灯会', sc:'苏州长街', k:'c', need:{fest:'yuan'},
-   b:`<p>你在灯谜摊前遇到一道颇难的谜题。</p>
-      <p>江砚白知道答案，却只给了你些许提示，直至你自行猜出谜底。</p>
-      <p class="say"><b>江砚白</b>：“若由我直接说出，猜中谜底的乐趣，岂不是被我夺去了？”</p>`,
+  {id:'J01', n:'清辉共酌', sc:'江砚白书斋·庭前', k:'c', need:{fest:'zhong'},
+   b:`<p>中秋夜，江砚白在庭前备下一壶酒与两张矮凳，月色正好落在他衣袖上。</p>
+      <p>他出了一道与月有关的谜，明知你猜得出，却只肯给些许提示，直至你自行说出谜底。</p>
+      <p class="say"><b>江砚白</b>：“若由我直接说出，猜中的乐趣，岂不是被我夺去了？”</p>`,
    o:[{t:'「我喜欢自己找到答案的感觉。」', f:5,
        r:'他微笑道：“这大约也是你能从一间小铺走到今日的缘故。”'},
       {t:'「下次直接告诉我吧，能省不少工夫。」', f:1,
        r:'江砚白失笑：“若东家赶时间，江某自然知无不言。”'},
       {t:'「与你一起猜谜，比猜中谜底更有意思。」', f:3, td:1,
-       r:'他眉眼柔和下来：“如此说来，今夜倒不必急着猜完了。”'}]},
+       r:'他眉眼柔和下来：“如此说来，今夜倒不必急着猜完了。”'}],
+   mk:{n:'庭前共酌', sc:'江砚白书斋·庭前',
+   b:`<p>节后几日，江砚白仍在庭前备下一壶酒与两张矮凳，月色淡了些，风也凉了些。</p>
+      <p>他出了一道与月有关的谜，明知你猜得出，却只肯给些许提示，直至你自行说出谜底。</p>
+      <p class="say"><b>江砚白</b>：“若由我直接说出，猜中的乐趣，岂不是被我夺去了？”</p>`,
+   o:[{t:'「我喜欢自己找到答案的感觉。」',
+       r:'他微笑道：“这大约也是你能从一间小铺走到今日的缘故。”'},
+      {t:'「下次直接告诉我吧，能省不少工夫。」',
+       r:'江砚白失笑：“若东家赶时间，江某自然知无不言。”'},
+      {t:'「与你一起猜谜，比猜中谜底更有意思。」',
+       r:'他眉眼柔和下来：“如此说来，今夜倒不必急着猜完了。”'}]}},
 
   {id:'J02', n:'茶楼闲叙', sc:'临水茶楼·雨后', k:'c', need:{fav:35},
    b:`<p>江砚白带来一本记录各地风土人情的游记。</p>
@@ -7556,7 +8052,7 @@ jiang:{
       <p>他没有急着反驳，而是与你一同查找相关记载。</p>
       <p>不知不觉，日影已经西斜。</p>
       <p class="say"><b>江砚白</b>：“与你讨论这些事情，倒比独自读书更加有趣。”</p>`,
-   o:[{t:'「不如日后将这些商事经验整理成书，留给更多商户。」', f:8,
+   o:[{t:'「不如日后将这些商事经验整理成书，留给更多商户。」', f:6,
        r:'他眼中一亮：“若你愿意参与，这倒是件极有意义的事情。”'},
       {t:'「读这些书又赚不了多少银子，何必如此认真？」', f:-5,
        r:'他缓缓合上书册：“有些东西的价值，并不能只用银钱衡量。”'},
@@ -7572,7 +8068,7 @@ jiang:{
        r:'他忍俊不禁：“东家倒是将隐居的成本也算进去了。”'},
       {t:'「若有一日想来这里小住，记得也邀上我。」', f:5, td:1,
        r:'他望着你，轻声道：“若你同行，山中岁月应当会比想象中更加有趣。”'},
-      {t:'「无论留在商界还是重新入仕，都希望你能得偿所愿。」', f:8,
+      {t:'「无论留在商界还是重新入仕，都希望你能得偿所愿。」', f:6,
        r:'他郑重回应：“承你此言，我也愿你始终走在自己选择的路上。”'}]},
   ]},
 };
@@ -7583,16 +8079,26 @@ xie:{
   motto:'异域海商 · 浪漫冒险',
   tip:'尊重他的自由和私人空间，欣赏他本身而非财富。不要强行追问往事，也不要将他的漂泊经历视为无关紧要。',
   list:[
-  {id:'X01', n:'长街灯会', sc:'苏州长街·夜', k:'c', need:{fest:'yuan'},
-   b:`<p>谢澜舟在花灯摊前挑中一盏绘有商船的花灯。</p>
-      <p>他笑着将花灯递给你。</p>
-      <p class="say"><b>谢澜舟</b>：“从前看灯会，总想着下一次出海是什么时候。今夜却有些舍不得走。”</p>`,
+  {id:'X01', n:'千里同月', sc:'港口海船·甲板', k:'c', need:{fest:'zhong'},
+   b:`<p>谢澜舟把你带上停泊的海船，说中秋的月亮要在甲板上看才够亮。</p>
+      <p>他将一盏旧船灯挂在桅下，笑着推到你面前。</p>
+      <p class="say"><b>谢澜舟</b>：“从前在海上过中秋，总想着下一次靠岸是什么时候。今夜却有些舍不得走。”</p>`,
    o:[{t:'「谢东家是舍不得这里的好生意吧？」', f:1,
        r:'他笑道：“小东家真懂我，不过今日倒未必全是为了生意。”'},
-      {t:'「既然舍不得，今夜便再陪我走一会儿。」', f:5, td:1,
-       r:'他接过你手中的花灯：“那便听你的，今夜不谈归期。”'},
-      {t:'「下回出海归来，咱们再一同看灯。」', f:3,
-       r:'谢澜舟：“好，若还能赶上灯会，便来寻你。”'}]},
+      {t:'「既然舍不得，今夜便在岸上多留几日。」', f:5, td:1,
+       r:'他接过你手中的船灯：“那便听你的，今夜不谈归期。”'},
+      {t:'「下回出海归来，咱们再一同看月。」', f:3,
+       r:'谢澜舟：“好，若还能赶上月圆，便来寻你。”'}],
+   mk:{n:'桅下旧灯', sc:'港口海船·甲板',
+   b:`<p>节后船还没开，谢澜舟把你带上甲板，将一盏旧船灯挂在桅下。</p>
+      <p>“节前备下的，那几日没赶上点。”他笑着把灯推到你面前。</p>
+      <p class="say"><b>谢澜舟</b>：“从前在海上过节，总想着下一次靠岸是什么时候。这回在岸上多留了几日，倒有些舍不得走了。”</p>`,
+   o:[{t:'「谢东家是舍不得这里的好生意吧？」',
+       r:'他笑道：“小东家真懂我，不过今日倒未必全是为了生意。”'},
+      {t:'「既然舍不得，便在岸上多留几日。」',
+       r:'他接过你手中的船灯：“那便听你的，今夜不谈归期。”'},
+      {t:'「下回出海归来，咱们再一同看灯。」',
+       r:'谢澜舟：“好，灯我留着，等你来点。”'}]}},
 
   {id:'X02', n:'茶楼闲叙', sc:'临水茶楼', k:'c', need:{fav:35},
    b:`<p>谢澜舟带来一种你从未见过的南洋香料，亲手泡了一壶异域风味的茶。</p>
@@ -7648,7 +8154,7 @@ xie:{
        r:'他大笑：“看来这趟生意，是教会徒弟、饿着师父了。”'},
       {t:'「难怪海上的人如此依赖星辰，在什么都不确定的时候，仍有可以相信的东西。」', f:5,
        r:'他望向星空：“你倒是比我想象中更加明白海上的日子。”'},
-      {t:'「若以后累了、倦了，想回来的时候便回来。我会在这里。」', f:8, td:1,
+      {t:'「若以后累了、倦了，想回来的时候便回来。我会在这里。」', f:6, td:1,
        r:'他沉默许久，轻声道：“可要说话算话。海上的人，最怕有人许了归期，却不再等他回来。”'}]},
 
   {id:'X07', n:'异宝夜市', sc:'东南港口·异域市集', k:'s', need:{fav:50, vol:1},
@@ -7656,7 +8162,7 @@ xie:{
       <p>摊主将它吹嘘成价值连城的珍宝，谢澜舟却悄悄告诉你，这种贝壳在南洋十分常见。</p>
       <p>你仍然将它买了下来。</p>
       <p class="say"><b>谢澜舟</b>：“明知它不稀有，还愿意买？”</p>`,
-   o:[{t:'「喜欢便是喜欢，何必事事考虑值多少银子？」', f:8,
+   o:[{t:'「喜欢便是喜欢，何必事事考虑值多少银子？」', f:6,
        r:'他怔了片刻，随后笑道：“是我在商场待得太久，倒忘了还有这般简单的道理。”'},
       {t:'「既然这样便宜，你为何不替我寻些更值钱的珍宝？」', f:-5,
        r:'他收起笑容：“若东家只想要贵重东西，港口倒有不少商人能满足你。”'},
@@ -7668,16 +8174,26 @@ yuan:{
   tip:'独立、自信、言之有物。敢于表达不同意见，不因其身份一味迎合。感情发展必须建立在旧案责任得到处理的基础上。',
   aliasSwap:1,
   list:[
-  {id:'Y01', n:'长街灯会', sc:'苏州灯市', k:'c', need:{fest:'yuan'},
-   b:`<p>萧景渊让随从远远跟着，与你一同逛灯市。</p>
-      <p>你挑中了一盏做工寻常的莲花灯，他却觉得旁边那盏更为精致。</p>
-      <p class="say"><b>萧景渊</b>：“既然喜欢花灯，为何不选最好的？”</p>`,
+  {id:'Y01', n:'宫墙之外', sc:'城外长堤·月下', k:'c', need:{fest:'zhong'},
+   b:`<p>萧景渊让随从远远跟着，与你出了城，在宫墙外的一段长堤上停下看月。</p>
+      <p>堤边有卖莲花灯的摊子，你挑中一盏做工寻常的，他却觉得旁边那盏更为精致。</p>
+      <p class="say"><b>萧景渊</b>：“既然要放灯，为何不选最好的？”</p>`,
    o:[{t:'「既然是我喜欢的，自然由我自己挑。」', f:5,
        r:'他望了你片刻，最终买下你选中的莲花灯：“好，依你。”'},
       {t:'「你眼光更好，替我决定便是。」', f:0,
        r:'他略显兴致缺缺：“不过是一盏灯罢了，东家随意便好。”'},
       {t:'「若是你亲手挑的，哪一盏我都喜欢。」', f:3, td:1,
-       r:'他目光微动：“此话当真？那下一盏便由我替你挑。”'}]},
+       r:'他目光微动：“此话当真？那下一盏便由我替你挑。”'}],
+   mk:{n:'长堤晚步', sc:'城外长堤',
+   b:`<p>萧景渊让随从远远跟着，与你出了城，在宫墙外的一段长堤上慢慢走。</p>
+      <p>堤边的灯摊还没收，你挑中一盏做工寻常的莲花灯，他却觉得旁边那盏更为精致。</p>
+      <p class="say"><b>萧景渊</b>：“既然要放灯，为何不选最好的？”</p>`,
+   o:[{t:'「既然是我喜欢的，自然由我自己挑。」',
+       r:'他望了你片刻，最终买下你选中的莲花灯：“好，依你。”'},
+      {t:'「你眼光更好，替我决定便是。」',
+       r:'他略显兴致缺缺：“不过是一盏灯罢了，东家随意便好。”'},
+      {t:'「若是你亲手挑的，哪一盏我都喜欢。」',
+       r:'他目光微动：“此话当真？那下一盏便由我替你挑。”'}]}},
 
   {id:'Y02', n:'茶楼闲叙', sc:'临水茶楼', k:'c', need:{fav:35},
    b:`<p>你主动替萧景渊点了一壶寻常茶叶。</p>
@@ -7731,7 +8247,7 @@ yuan:{
        r:'他将棋子放回棋盒：“若只为听这些恭维，倒不必特意邀你来。”'},
       {t:'「今日不争输赢，只想与你多坐一会儿。」', f:5, td:1,
        r:'他重新摆好棋盘：“既如此，再陪你下一局。”'},
-      {t:'「并非所有东西都值得争。若执着于眼前得失，反而容易看不清全局。」', f:8,
+      {t:'「并非所有东西都值得争。若执着于眼前得失，反而容易看不清全局。」', f:6,
        r:'他认真思索片刻，忽然笑道：“有意思。再来一局，这次我可不会让你。”'}]},
 
   {id:'Y07', n:'高楼观城', sc:'苏州高楼·黄昏', k:'s', need:{fav:50, vol:1},
@@ -7739,7 +8255,7 @@ yuan:{
       <p>远处商船往来，工坊灯火渐起，街边小贩正在收拾货摊。</p>
       <p>你向他讲起那些寻常商户的生计。</p>
       <p class="say"><b>萧景渊</b>：“你看见的江南，与我从前看见的，果然不同。”</p>`,
-   o:[{t:'「站得再高，也别忘了天下由这些寻常人的日子组成。」', f:8,
+   o:[{t:'「站得再高，也别忘了天下由这些寻常人的日子组成。」', f:6,
        r:'他顺着你的目光望去，认真说道：“我会记住。日后若有机会，也该多去看看。”'},
       {t:'「这些寻常商户，又何必劳烦殿下放在心上？」', f:-5,
        r:'他缓缓收回视线：“原以为你比旁人更懂这些事情，看来是我想错了。”'},
@@ -7754,17 +8270,28 @@ heng:{
   motto:'临川王 · 温柔腹黑',
   tip:'理解他的志向，同时保持自己的判断。比起一味顺从，他更欣赏能够与自己坦诚交流、看穿试探并提出不同见解的人。',
   list:[
-  {id:'H01', n:'长街灯会', sc:'苏州灯市', k:'c', need:{fest:'yuan'},
-   b:`<p>萧景珩换了一身寻常公子的衣裳，与你穿行于灯市之间。</p>
-      <p>他原本还在留意街边商贩的经营情况，被你提醒后，笑着向你赔礼。</p>
-      <p class="say"><b>萧景珩</b>：“是我疏忽了。今日既然是陪东家游玩，自然不该再谈那些公事。”</p>
-      <p>他买下两盏绘有江南山水的花灯。</p>`,
-   o:[{t:'「殿下连买花灯都如此讲究，果然不同于寻常人。」', f:1,
+  {id:'H01', n:'人间月圆', sc:'苏州长街·市井', k:'c', need:{fest:'zhong'},
+   b:`<p>萧景珩换了一身寻常公子的衣裳，与你挤在市井里看人过中秋。</p>
+      <p>他原本还在留意街边商贩的生意，被你提醒后，笑着向你赔礼。</p>
+      <p class="say"><b>萧景珩</b>：“是我疏忽了。今日既然是陪东家过节，自然不该再谈那些公事。”</p>
+      <p>他在摊上买下两盏绘着江南山水的灯。</p>`,
+   o:[{t:'「殿下连买盏灯都如此讲究，果然不同于寻常人。」', f:1,
        r:'他笑道：“不过是两盏灯，东家倒是说得郑重。”'},
       {t:'「今日便做一回寻常百姓，好好逛逛。」', f:3,
        r:'他欣然点头：“好，今日不论身份，不谈朝堂。”'},
       {t:'「两盏灯，一盏归我，一盏归你，权当今日的纪念。」', f:5, td:1,
-       r:'他眉眼含笑：“如此，回去以后也能记得今日与你同行的人。”'}]},
+       r:'他眉眼含笑：“如此，回去以后也能记得今日与你同行的人。”'}],
+   mk:{n:'市井闲行', sc:'苏州长街·市井',
+   b:`<p>萧景珩换了一身寻常公子的衣裳，与你挤在节后的市井里闲走。摊子散了大半，人气还没散。</p>
+      <p>他原本还在留意街边商贩的生意，被你提醒后，笑着向你赔礼。</p>
+      <p class="say"><b>萧景珩</b>：“是我疏忽了。今日既然是陪东家闲走，自然不该再谈那些公事。”</p>
+      <p>他在摊上买下两盏没卖完的、绘着江南山水的灯。</p>`,
+   o:[{t:'「殿下连买盏灯都如此讲究，果然不同于寻常人。」',
+       r:'他笑道：“不过是两盏灯，东家倒是说得郑重。”'},
+      {t:'「今日便做一回寻常百姓，好好逛逛。」',
+       r:'他欣然点头：“好，今日不论身份，不谈朝堂。”'},
+      {t:'「两盏灯，一盏归我，一盏归你，权当今日的纪念。」',
+       r:'他眉眼含笑：“如此，回去以后也能记得今日与你同行的人。”'}]}},
 
   {id:'H02', n:'茶楼闲叙', sc:'临水茶楼', k:'c', need:{fav:35},
    b:`<p>萧景珩带来一壶临川的茶。</p>
@@ -7820,7 +8347,7 @@ heng:{
       <p>他接过糕点，忍不住笑起来。</p>`,
    o:[{t:'「若真想从商，殿下还需多练练。」', f:5,
        r:'他笑着拱手：“看来得请恒泰行东家亲自授课了。”'},
-      {t:'「亲自做过一笔小生意，才知道百姓挣银钱有多不容易。」', f:8,
+      {t:'「亲自做过一笔小生意，才知道百姓挣银钱有多不容易。」', f:6,
        r:'他认真点头：“今日这一课，确实比案上的许多奏报更加有用。”'},
       {t:'「今日这样的你，倒比平日在王府里的样子更讨人喜欢。」', f:5, td:1,
        r:'他凑近些：“那往后，我是不是可以多以这样的身份来见你？”'}]},
@@ -7829,7 +8356,7 @@ heng:{
    b:`<p>竹影落在石桌上，萧景珩亲自准备茶水。</p>
       <p>你发现今日没有谋士，也没有需要商议的契书。</p>
       <p class="say"><b>萧景珩</b>：“从前总习惯为每一次见面寻一个合适的理由。后来想想，若只是想见一个人，又何必找那么多理由？”</p>`,
-   o:[{t:'「若只是想见我，往后直接来便好。」', f:8, td:1,
+   o:[{t:'「若只是想见我，往后直接来便好。」', f:6, td:1,
        r:'他望着你，眼底笑意温柔：“如此，我便不再为下一次见面寻什么借口了。”'},
       {t:'「难得今日殿下有空，不如先替我解决几件生意上的事情。」', f:0,
        r:'他略有些失落，却依旧温和：“若东家确有急事，自然可以商议。”'},
@@ -7840,8 +8367,8 @@ wen:{
   motto:'事业知己 · 温柔坚定',
   tip:'尊重她的事业与工艺，理解女性经营者的处境，珍惜彼此的陪伴。不喜欢轻视工匠、否定女子经商或要求她为感情放弃自己的人生。',
   list:[
-  {id:'W01', n:'长街灯会', sc:'苏州长街·七夕', k:'c', need:{fest:'qi'},
-   b:`<p>温素问挽着你的手臂，与你一同挑选花灯。</p>
+  {id:'W01', n:'绣月成双', sc:'苏州长街·七夕灯市', k:'c', need:{fest:'qi'},
+   b:`<p>七夕这夜，温素问挽着你的手臂，与你一同在灯市里挑花灯。</p>
       <p>路过绣品摊时，她习惯性地观察起绣娘的针法，被你笑着提醒今日并非出来考察工坊。</p>
       <p>她拉着你走向糖人摊。</p>
       <p class="say"><b>温素问</b>：“那今日便什么生意都不谈，好好做两个出来游玩的姑娘。”</p>`,
@@ -7849,8 +8376,19 @@ wen:{
        r:'她握着你的手轻轻收紧：“其实，我也是这么想的。”'},
       {t:'「方才那家绣品摊不错，不如回去打听一下进货价格？」', f:1,
        r:'她忍不住笑道：“看来今日想让你不谈生意，果然是不容易。”'},
-      {t:'「往后每年的灯会，咱们都留些时间出来玩吧。」', f:3,
-       r:'她欣然应下：“好，这可是你答应我的。”'}]},
+      {t:'「往后每年的七夕，咱们都留些时间出来玩吧。」', f:3,
+       r:'她欣然应下：“好，这可是你答应我的。”'}],
+   mk:{n:'绣楼夜话', sc:'素纹阁·绣楼',
+   b:`<p>节后几日，温素问把你拉进绣楼，桌上摊着那晚没来得及细看的绣样。</p>
+      <p>她一边挑线，一边说起灯市上那个没买成的糖人，语气里还带着些不甘心。</p>
+      <p>她搁下针，忽然笑了。</p>
+      <p class="say"><b>温素问</b>：“那今日便什么生意都不谈，好好做两个闲下来的姑娘。”</p>`,
+   o:[{t:'「不过此刻，我更想只与你一起。」',
+       r:'她握着你的手轻轻收紧：“其实，我也是这么想的。”'},
+      {t:'「这几张绣样不错，不如回去打听一下工价？」',
+       r:'她忍不住笑道：“看来想让你不谈生意，果然是不容易。”'},
+      {t:'「往后每年的这个时候，咱们都留些时间出来。」',
+       r:'她欣然应下：“好，这可是你答应我的。”'}]}},
 
   {id:'W02', n:'茶楼闲叙', sc:'临水茶楼', k:'c', need:{fav:35},
    b:`<p>温素问带来亲手制作的花形糕点。</p>
@@ -7902,7 +8440,7 @@ wen:{
       <p>你的针脚不甚整齐，她便坐到你身旁，耐心教你如何落针。</p>
       <p>两只香囊终于完成。</p>
       <p>虽然其中一只远不如素纹阁平日出售的绣品精致，她却十分喜欢。</p>`,
-   o:[{t:'「我们各留对方做的那只，好不好？」', f:8, td:1,
+   o:[{t:'「我们各留对方做的那只，好不好？」', f:6, td:1,
        r:'她将你做的香囊小心系在腰间：“如此一来，即便不在一处，也总有些念想。”'},
       {t:'「做个香囊竟然要这么久，难怪绣坊赚不到快钱。」', f:-5,
        r:'她整理好针线：“手艺本就需要时间，若只求快，恐怕也做不出什么好东西。”'},
@@ -7918,7 +8456,7 @@ wen:{
        r:'她轻轻摇头：“今日不卖，也不做订单。这一幅，我想自己留着。”'},
       {t:'「等我们年纪大些，再来看看这幅画，也看看彼此都走到了怎样的地方。」', f:5,
        r:'她将画卷认真收好：“好，到时候我们便再画一幅。”'},
-      {t:'「画中的两个人，往后也要一直这样并肩而立。」', f:8, td:1,
+      {t:'「画中的两个人，往后也要一直这样并肩而立。」', f:6, td:1,
        r:'她轻轻握住你的手：“我愿意。无论是在繁华长街，还是在这样的清静水榭。”'}]},
   ]},
 };
@@ -8536,6 +9074,7 @@ const BONDS = {
   /* ---------------- 04 苏靖川 ---------------- */
   su: [
     {t:'庙会截胡', post:1, chap:3, fav:0,
+     req:()=> !!(S.flags.fairTier),   /* 反馈十：须真正经历过庙会（庙会已定等）才可回忆 */
      body:`
      <p>庙会收摊时，恒泰行的招牌已经挂上了最好的那处位置。</p>
        <p>他站在人群外面，看着自家招牌被换下来，慢慢合上折扇。</p>
@@ -8690,7 +9229,7 @@ const BONDS = {
      <p>散席后，他留你单独喝茶。茶是江南的，水是京里带来的。</p>
        <p>「我需要有人证明，江南的生意，并非离了那几家皇商便不能做。」</p>
        <p>「东家若愿意，我可以给你机会。至于回报，我们写进契书便是。」</p>`,
-     c:[{t:'「契书可以写。但我不做谁的人。」', h:'合作可以，附庸不行', fn:()=>gain({trust:{heng:14}, fav:{heng:10}, fit:{heng:10}, coop:{heng:6}, flag:{hengEqual:1}})},
+     c:[{t:'「契书可以写。但我不做谁的人。」', h:'合作可以，附庸不行', fn:()=>gain({fav:{heng:5}, trust:{heng:10}, coop:{heng:6}, fit:{heng:8}, flag:{hengEqual:1}})},
         {t:'先应下，把机会攥在手里', h:'先要实惠', fn:()=>gain({trust:{heng:6}, coop:{heng:10}, route:{guan:2}, fav:{heng:4}})}]},
 
     {t:'危局相惜', chap:15, fav:18,
@@ -8699,7 +9238,7 @@ const BONDS = {
        <p>他送来裕丰号的部分采购情报，又替你在合法范围内疏通了两个卡了许久的通商关节。</p>
        <p class="say"><b>萧景珩</b>：“若只是想找一个替我赚钱的人，我大可另寻他人。”</p>
        <p class="say"><b>萧景珩</b>：“可我想知道，你究竟能把这盘生意做成什么样。”</p>`,
-     c:[{t:'收下情报，也把自己的底摊给他看', h:'互相交底', fn:()=>gain({fav:{heng:10}, trust:{heng:20}, coop:{heng:8}, flag:{hengTrust:1}})},
+     c:[{t:'收下情报，也把自己的底摊给他看', h:'互相交底', fn:()=>gain({fav:{heng:6}, trust:{heng:16}, coop:{heng:8}, fit:{heng:4}, flag:{hengTrust:1}})},
         {t:'收情报，但不欠人情，按价付', h:'账要清', fn:()=>gain({trust:{heng:10}, coop:{heng:6}, cash:-40000, fit:{heng:6}})}]},
 
     {t:'契约之外', post:1, chap:16, fav:42,
@@ -8732,7 +9271,10 @@ function bondNextIdx(cid){
   const list = bondActs(cid);
   for(let i=0;i<list.length;i++){
     if(done.includes(i)) continue;
-    if(S.chap >= list[i].chap && c.fav >= list[i].fav) return i; /* 只放行下一幕 */
+    if(S.chap >= list[i].chap && c.fav >= list[i].fav){
+      if(list[i].req && !list[i].req()) return -1;   /* 反馈十：真实事件旗标未满足，不放行 */
+      return i; /* 只放行下一幕 */
+    }
     return -1;
   }
   return -1;
@@ -8740,13 +9282,13 @@ function bondNextIdx(cid){
 function bondOpenCount(cid){
   const c = S.chars[cid]; if(!c) return 0;
   const done = bondDone(cid);
-  return bondActs(cid).filter((b,i)=> !done.includes(i) && S.chap>=b.chap && c.fav>=b.fav).length;
+  return bondActs(cid).filter((b,i)=> !done.includes(i) && S.chap>=b.chap && c.fav>=b.fav && !(b.req && !b.req())).length;
 }
 function bondState(cid, i){
   const c = S.chars[cid], b = bondActs(cid)[i];
   if(bondDone(cid).includes(i)) return 'done';
   if(i > 0 && !bondDone(cid).includes(i-1)) return 'lock';
-  if(S.chap >= b.chap && c.fav >= b.fav) return 'open';
+  if(S.chap >= b.chap && c.fav >= b.fav && !(b.req && !b.req())) return 'open';
   return 'lock';
 }
 function bondCond(cid, i){
@@ -8755,6 +9297,7 @@ function bondCond(cid, i){
   const need = [];
   if(S.chap < b.chap) need.push(volOfChap(b.chap));
   if(b.fav > 0 && S.chars[cid].fav < b.fav) need.push('好感 '+b.fav);
+  if(b.req && !b.req()) need.push('机缘未至');
   return need.join(' · ') || '机缘未到';
 }
 function bondStart(cid, i, replay, paid){
@@ -8876,27 +9419,68 @@ function bondFinal(cid, path, o){
 /* ============================================================
    节令
    ============================================================ */
+/* 节令：开放期按游戏内历法判定，七夕 七月初五—初九；中秋 八月十三—十七。
+   三态：before 今年节期未到（只能看开期，不能约）
+         in     节期内（正式节令剧情）
+         past   节期已过（可补约：沿用同一邀约 ID 与同一份首次奖励，改换时令措辞）
+   上元保留定义仅为旧存档兼容。历法只由经营日推进，不因章节或节日做任何对齐。 */
 const FESTS = {
   yuan: {name:'上元', label:'正月十五 · 长街灯市'},
-  qi:   {name:'七夕', label:'七月初七 · 女儿节灯市'},
-  zhong:{name:'中秋', label:'八月十五 · 长街灯市'},
+  qi:   {name:'七夕', label:'七月初五至初九'},
+  zhong:{name:'中秋', label:'八月十三至十七'},
 };
-function festToday(){
-  if(S.month === 1 && S.day === 15) return 'yuan';
-  if(S.month === 7 && S.day === 7)  return 'qi';
-  if(S.month === 8 && S.day === 15) return 'zhong';
-  return '';
+const FEST_WIN = {
+  qi:   {m:7, d0:5,  d1:9,  day:7,  hint:'七夕将至，可邀故人同游灯市。'},
+  zhong:{m:8, d0:13, d1:17, day:15, hint:'中秋将至，可邀故人共赏明月。'},
+};
+function inWin(s, f){
+  const w = FEST_WIN[f];
+  if(!w || !s) return false;
+  return s.month === w.m && s.day >= w.d0 && s.day <= w.d1;
 }
+function festInWindow(f){ return inWin(S, f); }
+/* 纯历法三态判定；跨年后上一年的节期一律视为已过（仍可补约） */
+function festPhase(f){
+  const w = FEST_WIN[f]; if(!w || !S) return '';
+  const v = S.month * 100 + S.day, a = w.m * 100 + w.d0, b = w.m * 100 + w.d1;
+  if(v >= a && v <= b) return 'in';
+  if(v > b) return 'past';
+  return (S.year || 1) > 1 ? 'past' : 'before';
+}
+/* 节期内返回节令 id（纯历法，供随机事件与日志用） */
+function festToday(){
+  return ['zhong','qi'].find(x=>festPhase(x)==='in') || '';
+}
+/* 正日子（用于「今日正是中秋」这类措辞） */
+function festIsDay(f){ return festPhase(f)==='in' && S.day === FEST_WIN[f].day; }
+/* 是否可赴约：节期内，或节期已过可补约 */
 function festOpen(need){
   if(!need.fest) return true;
-  const f = festToday();
-  if(!f) return false;
-  if(need.fest === 'any') return true;
-  return f === need.fest;
+  if(need.fest === 'any') return !!festToday() || festPhase('qi') === 'past' || festPhase('zhong') === 'past';
+  return festPhase(need.fest) !== 'before';
+}
+/* 是否走「补约」文本 */
+function festMakeup(need){
+  if(!need || !need.fest || need.fest === 'any') return false;
+  return festPhase(need.fest) === 'past';
 }
 function festLabel(need){
-  if(!need.fest || need.fest === 'any') return '上元·七夕·中秋开市';
-  return (FESTS[need.fest] || {}).name + '开市';
+  if(!need.fest || need.fest === 'any') return '七夕·中秋开市';
+  const f = need.fest, w = FEST_WIN[f];
+  if(!w) return '节期';
+  return FESTS[f].name + ' ' + MON[w.m-1] + dayName(w.d0) + '–' + dayName(w.d1);
+}
+/* 节日提醒：仅在节期内、且还有已结识之人未赴此节之约时出现 */
+function festHintNow(){
+  const f = festToday(); if(!f) return '';
+  const w = FEST_WIN[f];
+  const pending = CHARS.some(c=>{
+    const st = S.chars[c.id]; if(!st || !st.met) return false;
+    return ((DATES[c.id]||{}).list||[]).some(d=>d.need && d.need.fest === f && !((S.dates[c.id]||{})[d.id]) && !dateLock(d, c.id));
+  });
+  if(!pending) return '';
+  const left = w.d1 - S.day;
+  return w.hint + '（尚余 ' + (left + 1) + ' 日）';
 }
 
 /* ============================================================
@@ -9005,12 +9589,37 @@ function dateLock(d, cid){
   if(nd.fav && c.fav < nd.fav) return '好感 ' + nd.fav;
   return '';
 }
+/* 节令邀约的标签：未到开期写明开期；已过开期标明可补约 */
+function festLockText(d){
+  const nd = d.need || {};
+  if(!nd.fest) return '';
+  if(festOpen(nd)) return festMakeup(nd) ? '可补约' : '';
+  return festLabel(nd);
+}
 function dateHTML(cid, html){
   let h = String(html).replace(/%ME%/g, S.name || '我');
   if(cid === 'yuan' && !S.flags.yuanKnown){
     h = h.replace(/萧景渊/g, '萧先生').replace(/靖王/g, '萧先生').replace(/殿下/g, '萧先生');
   }
   return markSpk(h);
+}
+/* 节令邀约在「节期已过」时改用补约文本（同一邀约 ID、同一份首次奖励） */
+function dateDisp(d){
+  return (festMakeup(d.need) && d.mk && d.mk.n) ? d.mk.n : d.n;
+}
+function dateScene(d){
+  return (festMakeup(d.need) && d.mk && d.mk.sc) ? d.mk.sc : d.sc;
+}
+function dateBody(d){
+  return (festMakeup(d.need) && d.mk && d.mk.b) ? d.mk.b : d.b;
+}
+function dateOptText(d, k){
+  const m = festMakeup(d.need) && d.mk && d.mk.o && d.mk.o[k];
+  return (m && m.t) ? m.t : ((d.o[k] || {}).t || '');
+}
+function dateOptReply(d, k){
+  const m = festMakeup(d.need) && d.mk && d.mk.o && d.mk.o[k];
+  return (m && m.r) ? m.r : ((d.o[k] || {}).r || '');
 }
 function datePick(cid){
   const meta = CHARS.find(x => x.id === cid), c = S.chars[cid];
@@ -9019,20 +9628,26 @@ function datePick(cid){
   const doneM = (S.dates || {})[cid] || {};
   const rows = D.list.map(d => {
     const lock = dateLock(d, cid), done = !!doneM[d.id];
+    const isFest = !!(d.need && d.need.fest);
+    const mkUp = isFest && festMakeup(d.need);
+    const festTxt = festLockText(d);
     const tag = done ? '<em class="bd-done">已约</em>'
-              : lock ? `<em class="bd-lock">${lock}</em>`
+              : lock ? `<em class="bd-lock">${(isFest && festTxt) ? festTxt : lock}</em>`
+              : isFest ? `<em class="bd-open fest">${mkUp ? '可补约' : '可约 · 节期'}</em>`
               : '<em class="bd-open">可约</em>';
     const act = done ? `onclick="dateAgain('${cid}','${d.id}')"`
               : (lock || S.ap < 1) ? '' : `onclick="dateGo('${cid}','${d.id}')"`;
-    return `<button class="bond-row ${done ? 'done' : lock ? 'lock' : 'open'}" ${act}>
-      <span class="br-i">${d.k === 's' ? '专属' : '同游'}</span>
-      <span class="br-t">${(lock && !done) ? '？？？' : d.n}</span>${tag}
+    const title = (lock && !done && !isFest) ? '？？？' : dateDisp(d);
+    return `<button class="bond-row ${done ? 'done' : lock ? 'lock' : 'open'} ${isFest && !done && !lock ? 'festrow' : ''}" ${act}>
+      <span class="br-i">${isFest ? '节令' : d.k === 's' ? '专属' : '同游'}</span>
+      <span class="br-t">${title}</span>${tag}
     </button>`;
   }).join('');
   const today = festToday();
+  const hint = festHintNow();
   openModal(`<h3>${meta.name} · 邀约</h3>
     <div class="dim mb8">${D.motto}。已约 ${dateDoneN(cid)} / ${D.list.length}，每次耗精力 1，不推进日子。</div>
-    ${today ? `<div class="hl2 mb8">今日${FESTS[today].name}，长街开灯市。</div>` : ''}
+    ${hint ? `<div class="hl2 mb8">${hint}</div>` : (today ? `<div class="hl2 mb8">今日${FESTS[today].name}，长街开灯市。</div>` : '')}
     <div class="bond-list">${rows}</div>
     <div class="dim mt8">${D.tip}</div>
     <div class="btnrow"><button class="b" onclick="closeModal()">改日</button></div>`);
@@ -9050,14 +9665,15 @@ function dateGo(cid, id){
   S.ap -= 1;
   const blocked = (!!S.partner && S.partner !== cid) || hasCrisis(cid);
   const blockWhy = hasCrisis(cid) ? '心结未解，这话此刻说不出口' : '你已与人定下心意，这话不必再说';
-  window.__date = {cid, id, done:false};
-  openModal(`<h3>${d.n}</h3>
-    <div class="dim mb8">${meta.name} · ${d.sc} · 耗精力 1</div>
-    <div class="narr">${dateHTML(cid, d.b)}</div>
+  const mkUp = festMakeup(d.need);
+  window.__date = {cid, id, done:false, mk:mkUp};
+  openModal(`<h3>${dateDisp(d)}</h3>
+    <div class="dim mb8">${meta.name} · ${dateScene(d)} · 耗精力 1${mkUp ? ' · 节后补约' : ''}</div>
+    <div class="narr">${dateHTML(cid, dateBody(d))}</div>
     <div class="choices">${d.o.map((o, k) => {
       const off = blocked && o.td;
       return `<button class="choice" ${off?'disabled style="opacity:.45;cursor:default"':`onclick="dateOpt(${k})"`}>
-        <span class="t">${o.t}</span>${off?`<span class="h">${blockWhy}</span>`:''}</button>`;
+        <span class="t">${dateOptText(d, k)}</span>${off?`<span class="h">${blockWhy}</span>`:''}</button>`;
     }).join('')}</div>`);
   save(true);
 }
@@ -9086,7 +9702,7 @@ function dateOpt(k){
   line.push(diff ? `好感 ${diff > 0 ? '+' : ''}${diff}` : '好感未变');
   if(o.td) line.push(near ? '这话说得近了些' : '这话从前已说过');
   save(true);
-  openModal(`<div class="narr">${dateHTML(st.cid, o.r)}</div>
+  openModal(`<div class="narr">${dateHTML(st.cid, dateOptReply(d, k))}</div>
     <div class="center ${diff > 0 ? 'hl2' : 'dim'}">${line.join(' · ')}</div>
     <div class="btnrow"><button class="b p" onclick="dateEnd()">收起</button></div>`);
 }
@@ -9108,7 +9724,9 @@ function dateAgain(cid, id){
   S.ap -= 1;
   const first = c.dateDay !== S.stats.days;
   let add = 0;
-  if(first){ add = 1; c.fav = clamp(c.fav + 1, 0, 100); c.dateDay = S.stats.days; }
+  /* 反馈四：普通重复邀约不固定增加好感（当日首次约半数 +1） */
+  if(first && c.fav < 100 && Math.random() < 0.5){ add = 1; c.fav = clamp(c.fav + 1, 0, 100); }
+  if(first) c.dateDay = S.stats.days;
   /* 曾拒绝表白或解除关系的人：重游旧地，可以把话说回近处（重新积起感情倾向） */
   let near = '';
   if(needReapproach(cid) && !hasCrisis(cid) && (d.o || []).some(o=>o.td) && !(S.partner && S.partner !== cid)){
@@ -9118,11 +9736,13 @@ function dateAgain(cid, id){
     if(!t[key]){ t[key] = 1; near = '旧地重游，有些话又不知不觉说到了近处。'; }
   }
   const line = pick(VISIT_LINES[cid] || ['……']);
-  window.__date = {cid, id, replay:true};
-  openModal(`<h3>${d.n}</h3>
-    <div class="dim mb8">又一次同游 · ${d.sc} · 耗精力 1</div>
+  window.__date = {cid, id, replay:true, mk:festMakeup(d.need)};
+  const hint = !first ? '今日已同游过，好感不再增'
+    : (c.fav - add >= 100 ? '好感已满，无可再增' : (add ? '好感 +1' : '此番同游未增好感'));
+  openModal(`<h3>${dateDisp(d)}</h3>
+    <div class="dim mb8">又一次同游 · ${dateScene(d)} · 耗精力 1</div>
     <div class="narr"><p>${line}</p>${near?`<p class="dim">${near}</p>`:''}</div>
-    <div class="center ${add?'hl2':'dim'}">${add?'好感 +1':'今日已同游过，好感不再增'}</div>
+    <div class="center ${add?'hl2':'dim'}">${hint}</div>
     <div class="btnrow"><button class="b p" onclick="dateEnd()">收起</button></div>`);
   save(true);
 }
@@ -9185,7 +9805,7 @@ function coreDone(cid){
     return !!(S.flags.suAtoned || S.flags.suClean) || picked === 0 || picked === 1;
   }
   if(cid === 'xie') return picked === 0 || picked === 1;   /* 「两清」不算信任修复 */
-  if(cid === 'yuan') return picked === 0 || picked === 1;  /* 「不结盟」不算责任处理完成 */
+  if(cid === 'yuan') return picked === 0 || picked === 1 || picked === 2;  /* 0 维持盟约 / 1 接受感情 / 2 劝其退隐，均视为责任已了；「保持中立」不算 */
   return true;
 }
 function confessMissing(cid){
@@ -9256,7 +9876,7 @@ function confessOpt(k){
     S.partner = st.cid;
     S.conf[st.cid] = '';
     S.confManual[st.cid] = 0;
-    if(!hadHist) c.fav = clamp(c.fav + 10, 0, 100);
+    if(!hadHist) c.fav = clamp(c.fav + 5, 0, 100);   /* 反馈四：首次确认伴侣 +5 */
     c.confName = cf.name; c.memo = cf.memo;
     S.partnerDay = dateStr();
     S.confHist[st.cid] = S.confHist[st.cid] || {at:S.partnerDay, name:cf.name, memo:cf.memo};
@@ -9281,7 +9901,7 @@ function confessOpt(k){
     tail = `<div class="dim mt8">这条路你亲手关上了。往后只论契约，不再谈这些。</div>`;
   }
   save(true);
-  const delta = accept ? (hadHist ? '好感不变' : '好感 +10') : '好感不变';
+  const delta = accept ? (hadHist ? '好感不变' : '好感 +5') : '好感不变';
   openModal(`<div class="narr">${dateHTML(st.cid, o.r)}</div>
     <div class="center ${accept ? 'hl2' : 'dim'}">${delta}</div>
     ${tail}
