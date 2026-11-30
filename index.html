@@ -6417,6 +6417,7 @@ function festOpenFor(cid){
   const hit = list.find(d=>d.need && d.need.fest && !done[d.id] && !dateLock(d, cid));
   if(!hit) return '';
   if(festMakeup(hit.need)) return '节后可补约';
+  if(festEarly(hit.need)) return '可约';
   const f = hit.need.fest === 'any' ? '节令' : (FESTS[hit.need.fest]||{}).name;
   return (f || '节令') + '可约';
 }
@@ -7701,6 +7702,17 @@ pei:{
        r:'裴叙宁无奈地笑道：“谁让你总知道该如何使唤我。”'},
       {t:'「往后的中秋，你也陪我来，好不好？」', f:3, td:1,
        r:'他眉眼柔和下来：“只要你愿意，我自然乐意。”'}],
+   nm:{n:'廊下添灯', sc:'恒泰行旧宅·院中',
+   b:`<p>裴叙宁在廊下摆开一张小桌，茶与几样点心都已备好，院里那株老树落了叶。</p>
+      <p>他从屋里取出一只落了灰的竹架，糊上新纸，竟还是一盏兔子灯的模样。</p>
+      <p class="say"><b>裴叙宁</b>：“还记得吗？小时候你非要一盏这样的灯，老东家不许，最后还是我用攒了许久的零花钱替你买的。这架子我一直留着。”</p>
+      <p>他将灯点上，推到你面前：“不是节令，只是忽然想让它亮一亮。”</p>`,
+   o:[{t:'「这只灯留了这些年，往后换我替你添灯。」',
+       r:'裴叙宁微微一怔，随后把灯往你这边又推了推：“好。往后每一盏，都由东家替我添。”'},
+      {t:'「原来你从小便这么好欺负。」',
+       r:'裴叙宁无奈地笑道：“谁让你总知道该如何使唤我。”'},
+      {t:'「往后这样的夜晚，你也陪我来，好不好？」',
+       r:'他眉眼柔和下来：“只要你愿意，我自然乐意。”'}]},
    mk:{n:'旧庭闲坐', sc:'恒泰行旧宅·院中',
    b:`<p>节令过了几日，裴叙宁仍把那张小桌摆在廊下，茶与点心一样没少。</p>
       <p>他从屋里取出一只落了灰的竹架，糊上新纸，竟还是一盏兔子灯的模样。</p>
@@ -7798,6 +7810,17 @@ su:{
        r:'苏靖川大笑：“好大的口气！那苏某便拭目以待。”'},
       {t:'「彩头便是陪我沿河走完这条街，看看月亮。」', f:3, td:1,
        r:'他合上折扇：“这个要求，倒是比月饼贵重得多。准了。”'}],
+   nm:{n:'长街争谜', sc:'苏州长街·灯谜摊',
+   b:`<p>长街的灯谜摊前围了不少人。苏靖川指着最末一道题，提出与你比试。</p>
+      <p>几轮下来，你抢先猜中。</p>
+      <p>他愿赌服输，把摊上那盒描金的点心推到你面前。</p>
+      <p class="say"><b>苏靖川</b>：“今日算你赢。东家可想好了要什么彩头？”</p>`,
+   o:[{t:'「不过是个灯谜，苏少东家不必放在心上。」',
+       r:'他摇了摇折扇：“也是，不过是一场消遣罢了。”'},
+      {t:'「今日赢你一回，明日还要赢你一笔生意。」',
+       r:'苏靖川大笑：“好大的口气！那苏某便拭目以待。”'},
+      {t:'「彩头便是陪我沿河走完这条街。」',
+       r:'他合上折扇：“这个要求，倒是比一盒点心贵重得多。准了。”'}]},
    mk:{n:'灯谜摊前', sc:'苏州长街·灯谜摊',
    b:`<p>节后的长街撤了灯棚，只剩灯谜摊还支着，摊主懒得收，谜面也没换。</p>
       <p>苏靖川指着最末一道题，提出与你比试。几轮下来，你抢先猜中。</p>
@@ -7897,6 +7920,16 @@ lu:{
        r:'他立刻挪过来，肩膀抵着你的肩：“这样就不冷了。”'},
       {t:'「我喜欢的不是月亮，是陪我看月的人。」', f:5, td:1,
        r:'他愣了愣，随即笑得格外灿烂：“早说啊！那我年年都陪你来看！”'}],
+   nm:{n:'江心闲话', sc:'江心小舟',
+   b:`<p>陆星辞撑着小舟，一路划到江心才肯停下，说这里风最静。</p>
+      <p>他从舱里摸出一包酥饼，掰成两半，大的那半塞进你手里。</p>
+      <p class="say"><b>陆星辞</b>：“我算过了，今夜水最平，错过可就没有了！”</p>`,
+   o:[{t:'「饼掰得这么歪，还不如直接买一包整的。」',
+       r:'他挠挠头：“买来的与自己掰开的，总归不一样嘛。”'},
+      {t:'「江上风凉，坐过来些。」',
+       r:'他立刻挪过来，肩膀抵着你的肩：“这样就不冷了。”'},
+      {t:'「我喜欢的不是江景，是陪我坐在这儿的人。」',
+       r:'他愣了愣，随即笑得格外灿烂：“早说啊！那我天天都陪你过来！”'}]},
    mk:{n:'江舟晚坐', sc:'江心小舟',
    b:`<p>陆星辞撑着小舟，一路划到江心才肯停下，说这里风最静。</p>
       <p>他从舱里翻出一包节前没吃完的月饼，掰成两半，大的那半塞进你手里。</p>
@@ -7993,6 +8026,16 @@ jiang:{
        r:'江砚白失笑：“若东家赶时间，江某自然知无不言。”'},
       {t:'「与你一起猜谜，比猜中谜底更有意思。」', f:3, td:1,
        r:'他眉眼柔和下来：“如此说来，今夜倒不必急着猜完了。”'}],
+   nm:{n:'庭前对酌', sc:'江砚白书斋·庭前',
+   b:`<p>江砚白在庭前备下一壶酒与两张矮凳，晚风把书斋里的纸页吹得轻响。</p>
+      <p>他出了一道谜，明知你猜得出，却只肯给些许提示，直至你自行说出谜底。</p>
+      <p class="say"><b>江砚白</b>：“若由我直接说出，猜中的乐趣，岂不是被我夺去了？”</p>`,
+   o:[{t:'「我喜欢自己找到答案的感觉。」',
+       r:'他微笑道：“这大约也是你能从一间小铺走到今日的缘故。”'},
+      {t:'「下次直接告诉我吧，能省不少工夫。」',
+       r:'江砚白失笑：“若东家赶时间，江某自然知无不言。”'},
+      {t:'「与你一起猜谜，比猜中谜底更有意思。」',
+       r:'他眉眼柔和下来：“如此说来，今夜倒不必急着猜完了。”'}]},
    mk:{n:'庭前共酌', sc:'江砚白书斋·庭前',
    b:`<p>节后几日，江砚白仍在庭前备下一壶酒与两张矮凳，月色淡了些，风也凉了些。</p>
       <p>他出了一道与月有关的谜，明知你猜得出，却只肯给些许提示，直至你自行说出谜底。</p>
@@ -8089,6 +8132,16 @@ xie:{
        r:'他接过你手中的船灯：“那便听你的，今夜不谈归期。”'},
       {t:'「下回出海归来，咱们再一同看月。」', f:3,
        r:'谢澜舟：“好，若还能赶上月圆，便来寻你。”'}],
+   nm:{n:'甲板夜谈', sc:'港口海船·甲板',
+   b:`<p>谢澜舟把你带上停泊的海船，说甲板上风大，反倒比岸上清爽。</p>
+      <p>他将一盏旧船灯挂在桅下，笑着推到你面前。</p>
+      <p class="say"><b>谢澜舟</b>：“从前在海上，总想着下一次靠岸是什么时候。今夜却有些舍不得走。”</p>`,
+   o:[{t:'「谢东家是舍不得这里的好生意吧？」',
+       r:'他笑道：“小东家真懂我，不过今日倒未必全是为了生意。”'},
+      {t:'「既然舍不得，今夜便在岸上多留几日。」',
+       r:'他接过你手中的船灯：“那便听你的，今夜不谈归期。”'},
+      {t:'「下回出海归来，咱们再一同点这盏灯。」',
+       r:'谢澜舟：“好，灯我留着，等你来点。”'}]},
    mk:{n:'桅下旧灯', sc:'港口海船·甲板',
    b:`<p>节后船还没开，谢澜舟把你带上甲板，将一盏旧船灯挂在桅下。</p>
       <p>“节前备下的，那几日没赶上点。”他笑着把灯推到你面前。</p>
@@ -8184,6 +8237,16 @@ yuan:{
        r:'他略显兴致缺缺：“不过是一盏灯罢了，东家随意便好。”'},
       {t:'「若是你亲手挑的，哪一盏我都喜欢。」', f:3, td:1,
        r:'他目光微动：“此话当真？那下一盏便由我替你挑。”'}],
+   nm:{n:'堤上灯摊', sc:'城外长堤',
+   b:`<p>萧景渊让随从远远跟着，与你出了城，在宫墙外的一段长堤上停下。</p>
+      <p>堤边有卖莲花灯的摊子，你挑中一盏做工寻常的，他却觉得旁边那盏更为精致。</p>
+      <p class="say"><b>萧景渊</b>：“既然要放灯，为何不选最好的？”</p>`,
+   o:[{t:'「既然是我喜欢的，自然由我自己挑。」',
+       r:'他望了你片刻，最终买下你选中的莲花灯：“好，依你。”'},
+      {t:'「你眼光更好，替我决定便是。」',
+       r:'他略显兴致缺缺：“不过是一盏灯罢了，东家随意便好。”'},
+      {t:'「若是你亲手挑的，哪一盏我都喜欢。」',
+       r:'他目光微动：“此话当真？那下一盏便由我替你挑。”'}]},
    mk:{n:'长堤晚步', sc:'城外长堤',
    b:`<p>萧景渊让随从远远跟着，与你出了城，在宫墙外的一段长堤上慢慢走。</p>
       <p>堤边的灯摊还没收，你挑中一盏做工寻常的莲花灯，他却觉得旁边那盏更为精致。</p>
@@ -8281,6 +8344,17 @@ heng:{
        r:'他欣然点头：“好，今日不论身份，不谈朝堂。”'},
       {t:'「两盏灯，一盏归我，一盏归你，权当今日的纪念。」', f:5, td:1,
        r:'他眉眼含笑：“如此，回去以后也能记得今日与你同行的人。”'}],
+   nm:{n:'长街闲走', sc:'苏州长街·市井',
+   b:`<p>萧景珩换了一身寻常公子的衣裳，与你挤在市井里闲走。</p>
+      <p>他原本还在留意街边商贩的生意，被你提醒后，笑着向你赔礼。</p>
+      <p class="say"><b>萧景珩</b>：“是我疏忽了。既是陪东家出来，自然不该再谈那些公事。”</p>
+      <p>他在摊上买下两盏绘着江南山水的灯。</p>`,
+   o:[{t:'「殿下连买盏灯都如此讲究，果然不同于寻常人。」',
+       r:'他笑道：“不过是两盏灯，东家倒是说得郑重。”'},
+      {t:'「今日便做一回寻常百姓，好好逛逛。」',
+       r:'他欣然点头：“好，今日不论身份，不谈朝堂。”'},
+      {t:'「两盏灯，一盏归我，一盏归你，权当今日的纪念。」',
+       r:'他眉眼含笑：“如此，回去以后也能记得今日与你同行的人。”'}]},
    mk:{n:'市井闲行', sc:'苏州长街·市井',
    b:`<p>萧景珩换了一身寻常公子的衣裳，与你挤在节后的市井里闲走。摊子散了大半，人气还没散。</p>
       <p>他原本还在留意街边商贩的生意，被你提醒后，笑着向你赔礼。</p>
@@ -8378,6 +8452,17 @@ wen:{
        r:'她忍不住笑道：“看来今日想让你不谈生意，果然是不容易。”'},
       {t:'「往后每年的七夕，咱们都留些时间出来玩吧。」', f:3,
        r:'她欣然应下：“好，这可是你答应我的。”'}],
+   nm:{n:'夜市同游', sc:'苏州长街·夜市',
+   b:`<p>温素问挽着你的手臂，与你一同在夜市里挑花灯。</p>
+      <p>路过绣品摊时，她习惯性地观察起绣娘的针法，被你笑着提醒今日并非出来考察工坊。</p>
+      <p>她拉着你走向糖人摊。</p>
+      <p class="say"><b>温素问</b>：“那今日便什么生意都不谈，好好做两个出来游玩的姑娘。”</p>`,
+   o:[{t:'「不过今日，我更想只与你一起。」',
+       r:'她握着你的手轻轻收紧：“其实，我也是这么想的。”'},
+      {t:'「方才那家绣品摊不错，不如回去打听一下进货价格？」',
+       r:'她忍不住笑道：“看来今日想让你不谈生意，果然是不容易。”'},
+      {t:'「往后咱们都留些时间出来玩吧。」',
+       r:'她欣然应下：“好，这可是你答应我的。”'}]},
    mk:{n:'绣楼夜话', sc:'素纹阁·绣楼',
    b:`<p>节后几日，温素问把你拉进绣楼，桌上摊着那晚没来得及细看的绣样。</p>
       <p>她一边挑线，一边说起灯市上那个没买成的糖人，语气里还带着些不甘心。</p>
@@ -9447,17 +9532,37 @@ function festPhase(f){
   if(v > b) return 'past';
   return (S.year || 1) > 1 ? 'past' : 'before';
 }
+/* 章节兜底：真实历法里节期来得晚（七夕第 125 日、中秋第 163 日），
+   而走主线的玩家常在节期前就走到终局。因此主线读满一定章数后，
+   即使历法尚未到节期，也允许赴这一场约。
+   ——兜底只替代「日期」一项，人物结识、好感、关系阶段、前置剧情、
+     信任危机等条件一律照旧判定，不因兜底而放宽。
+   ——文案按当日实况三分：节前用寻常日子版（nm），节期内用正式版，
+     节后用补约版（mk）；三者共用同一邀约 ID、同一份收益与记录。 */
+const FEST_CHAP = { qi: 12, zhong: 14 };
+function chapFallback(f){
+  const need = FEST_CHAP[f];
+  if(need == null) return false;
+  /* S.chap 零基：S.chap >= need 即「第 need 章已读完」 */
+  return (S.chap || 0) >= need;
+}
+/* 节期未到、但章节已到：此约改在寻常日子里赴 */
+function festEarly(need){
+  if(!need || !need.fest || need.fest === 'any') return false;
+  return festPhase(need.fest) === 'before' && chapFallback(need.fest);
+}
 /* 节期内返回节令 id（纯历法，供随机事件与日志用） */
 function festToday(){
   return ['zhong','qi'].find(x=>festPhase(x)==='in') || '';
 }
 /* 正日子（用于「今日正是中秋」这类措辞） */
 function festIsDay(f){ return festPhase(f)==='in' && S.day === FEST_WIN[f].day; }
-/* 是否可赴约：节期内，或节期已过可补约 */
+/* 是否可赴约：节期内，或节期已过可补约，或章节已到（日期兜底） */
 function festOpen(need){
   if(!need.fest) return true;
-  if(need.fest === 'any') return !!festToday() || festPhase('qi') === 'past' || festPhase('zhong') === 'past';
-  return festPhase(need.fest) !== 'before';
+  if(need.fest === 'any') return !!festToday() || festPhase('qi') === 'past' || festPhase('zhong') === 'past'
+    || chapFallback('qi') || chapFallback('zhong');
+  return festPhase(need.fest) !== 'before' || festEarly(need);
 }
 /* 是否走「补约」文本 */
 function festMakeup(need){
@@ -9584,17 +9689,17 @@ function dateDoneN(cid){
 }
 function dateLock(d, cid){
   const c = S.chars[cid], nd = d.need || {};
-  if(nd.fest && !festOpen(nd)) return festLabel(nd);
+  if(nd.fest && !festOpen(nd)) return festLabel(nd) + (FEST_CHAP[nd.fest] != null ? '（或第' + FEST_CHAP[nd.fest] + '章后）' : '');
   if(nd.vol && S.chap < (nd.vol >= 2 ? 16 : 7)) return nd.vol >= 2 ? '第三卷后' : '第二卷后';
   if(nd.fav && c.fav < nd.fav) return '好感 ' + nd.fav;
   return '';
 }
-/* 节令邀约的标签：未到开期写明开期；已过开期标明可补约 */
+/* 节令邀约的标签：未到开期写明开期（并附章节兜底）；已过开期标明可补约 */
 function festLockText(d){
   const nd = d.need || {};
   if(!nd.fest) return '';
   if(festOpen(nd)) return festMakeup(nd) ? '可补约' : '';
-  return festLabel(nd);
+  return festLabel(nd) + (FEST_CHAP[nd.fest] != null ? '（或第' + FEST_CHAP[nd.fest] + '章后）' : '');
 }
 function dateHTML(cid, html){
   let h = String(html).replace(/%ME%/g, S.name || '我');
@@ -9603,22 +9708,28 @@ function dateHTML(cid, html){
   }
   return markSpk(h);
 }
-/* 节令邀约在「节期已过」时改用补约文本（同一邀约 ID、同一份首次奖励） */
+/* 节令邀约按当日实况换文本（同一邀约 ID、同一份首次奖励）
+   节前（章节兜底）→ nm 寻常日子版；节期内 → 正式版；节后 → mk 补约版 */
 function dateDisp(d){
+  if(festEarly(d.need) && d.nm && d.nm.n) return d.nm.n;
   return (festMakeup(d.need) && d.mk && d.mk.n) ? d.mk.n : d.n;
 }
 function dateScene(d){
+  if(festEarly(d.need) && d.nm && d.nm.sc) return d.nm.sc;
   return (festMakeup(d.need) && d.mk && d.mk.sc) ? d.mk.sc : d.sc;
 }
 function dateBody(d){
+  if(festEarly(d.need) && d.nm && d.nm.b) return d.nm.b;
   return (festMakeup(d.need) && d.mk && d.mk.b) ? d.mk.b : d.b;
 }
 function dateOptText(d, k){
-  const m = festMakeup(d.need) && d.mk && d.mk.o && d.mk.o[k];
+  const m = (festEarly(d.need) && d.nm && d.nm.o && d.nm.o[k])
+    || (festMakeup(d.need) && d.mk && d.mk.o && d.mk.o[k]);
   return (m && m.t) ? m.t : ((d.o[k] || {}).t || '');
 }
 function dateOptReply(d, k){
-  const m = festMakeup(d.need) && d.mk && d.mk.o && d.mk.o[k];
+  const m = (festEarly(d.need) && d.nm && d.nm.o && d.nm.o[k])
+    || (festMakeup(d.need) && d.mk && d.mk.o && d.mk.o[k]);
   return (m && m.r) ? m.r : ((d.o[k] || {}).r || '');
 }
 function datePick(cid){
@@ -9630,16 +9741,17 @@ function datePick(cid){
     const lock = dateLock(d, cid), done = !!doneM[d.id];
     const isFest = !!(d.need && d.need.fest);
     const mkUp = isFest && festMakeup(d.need);
+    const erUp = isFest && festEarly(d.need);
     const festTxt = festLockText(d);
     const tag = done ? '<em class="bd-done">已约</em>'
               : lock ? `<em class="bd-lock">${(isFest && festTxt) ? festTxt : lock}</em>`
-              : isFest ? `<em class="bd-open fest">${mkUp ? '可补约' : '可约 · 节期'}</em>`
+              : isFest ? `<em class="bd-open fest">${mkUp ? '可补约' : erUp ? '可约 · 节令未至' : '可约 · 节期'}</em>`
               : '<em class="bd-open">可约</em>';
     const act = done ? `onclick="dateAgain('${cid}','${d.id}')"`
               : (lock || S.ap < 1) ? '' : `onclick="dateGo('${cid}','${d.id}')"`;
     const title = (lock && !done && !isFest) ? '？？？' : dateDisp(d);
-    return `<button class="bond-row ${done ? 'done' : lock ? 'lock' : 'open'} ${isFest && !done && !lock ? 'festrow' : ''}" ${act}>
-      <span class="br-i">${isFest ? '节令' : d.k === 's' ? '专属' : '同游'}</span>
+    return `<button class="bond-row ${done ? 'done' : lock ? 'lock' : 'open'} ${isFest && !done && !lock && !erUp ? 'festrow' : ''}" ${act}>
+      <span class="br-i">${(isFest && !erUp) ? '节令' : d.k === 's' ? '专属' : '同游'}</span>
       <span class="br-t">${title}</span>${tag}
     </button>`;
   }).join('');
@@ -9665,10 +9777,10 @@ function dateGo(cid, id){
   S.ap -= 1;
   const blocked = (!!S.partner && S.partner !== cid) || hasCrisis(cid);
   const blockWhy = hasCrisis(cid) ? '心结未解，这话此刻说不出口' : '你已与人定下心意，这话不必再说';
-  const mkUp = festMakeup(d.need);
-  window.__date = {cid, id, done:false, mk:mkUp};
+  const mkUp = festMakeup(d.need), erUp = festEarly(d.need);
+  window.__date = {cid, id, done:false, mk:mkUp, er:erUp};
   openModal(`<h3>${dateDisp(d)}</h3>
-    <div class="dim mb8">${meta.name} · ${dateScene(d)} · 耗精力 1${mkUp ? ' · 节后补约' : ''}</div>
+    <div class="dim mb8">${meta.name} · ${dateScene(d)} · 耗精力 1${mkUp ? ' · 节后补约' : erUp ? ' · 节令未至' : ''}</div>
     <div class="narr">${dateHTML(cid, dateBody(d))}</div>
     <div class="choices">${d.o.map((o, k) => {
       const off = blocked && o.td;
@@ -9736,7 +9848,7 @@ function dateAgain(cid, id){
     if(!t[key]){ t[key] = 1; near = '旧地重游，有些话又不知不觉说到了近处。'; }
   }
   const line = pick(VISIT_LINES[cid] || ['……']);
-  window.__date = {cid, id, replay:true, mk:festMakeup(d.need)};
+  window.__date = {cid, id, replay:true, mk:festMakeup(d.need), er:festEarly(d.need)};
   const hint = !first ? '今日已同游过，好感不再增'
     : (c.fav - add >= 100 ? '好感已满，无可再增' : (add ? '好感 +1' : '此番同游未增好感'));
   openModal(`<h3>${dateDisp(d)}</h3>
