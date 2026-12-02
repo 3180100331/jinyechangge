@@ -301,6 +301,12 @@ button.ghost:hover:not(:disabled){background:transparent; border-color:transpare
 .kv:last-child{border-bottom:0}
 .kv span{color:var(--ink-soft); letter-spacing:1px}
 .kv b{font-family:var(--serif); font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:.3px}
+.goal-item{padding:2px 0}
+.goal-item + .goal-item{border-top:1px solid var(--line)}
+.goal-item .kv{border-bottom:0; align-items:center}
+.goal-p{font-style:normal; color:var(--pine); font-variant-numeric:tabular-nums; letter-spacing:.3px}
+.goal-act{margin:-2px 0 8px}
+.goal-act .b.sm{font-size:11.5px; padding:5px 10px; min-height:30px}
 
 .bar{height:3px; background:rgba(48,56,50,.1); overflow:hidden; border-radius:2px}
 .bar i{display:block; height:100%; background:var(--pine); border-radius:2px; transition:width .3s}
@@ -6095,8 +6101,8 @@ const STORY = [
     ], {t:'先营业三日，看看这间铺子能不能养活自己', ok:()=> (S.flags.openDays||0)>=3 }),
   ],
   goal:[
-    {t:'开门营业满三日', ok:()=> (S.flags.openDays||0)>=3},
-    {t:'声望达到 8', ok:()=> S.fame>=8},
+    {t:'开门营业满三日', ok:()=> (S.flags.openDays||0)>=3, p:()=> (S.flags.openDays||0)+'/3', act:{t:'去营业', js:'settle()'}},
+    {t:'商誉达到 8', ok:()=> S.fame>=8, p:()=> S.fame+'/8', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:3, credit:2}); addLog('第一章毕：小铺算是站住了脚。'); }
 },
@@ -6167,9 +6173,9 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'平息地痞之事', ok:()=> !!S.flags.resolved},
-    {t:'实际售出 30 件商品，或按期交付第一笔普通订单', ok:()=> saleUnits()>=30 || plainOrders()>=1},
-    {t:'声望达到 16', ok:()=> S.fame>=16},
+    {t:'平息地痞之事', ok:()=> !!S.flags.resolved, act:{t:'去剧情', js:"go('story')"}},
+    {t:'实际售出 30 件商品，或按期交付第一笔普通订单', ok:()=> saleUnits()>=30 || plainOrders()>=1, p:()=> '售出 '+saleUnits()+'/30 或 订单 '+plainOrders()+'/1', act:{t:'去采买', js:"go('market')"}},
+    {t:'商誉达到 16', ok:()=> S.fame>=16, p:()=> S.fame+'/16', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({credit:4}); addLog('第二章毕：市井里的第一场风波，算是过去了。'); }
 },
@@ -6218,10 +6224,10 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'拥有自家特色商品', ok:()=> !!S.special},
-    {t:'实际售出 5 件自家特色商品', ok:()=> spUnits()>=5},
-    {t:'定下商号招牌的路子', ok:()=> !!S.brand},
-    {t:'声望达到 24', ok:()=> S.fame>=24},
+    {t:'拥有自家特色商品', ok:()=> !!S.special, act:{t:'去试制新货', js:"go('shop')"}},
+    {t:'实际售出 5 件自家特色商品', ok:()=> spUnits()>=5, p:()=> spUnits()+'/5', act:{t:'去铺面', js:"go('shop')"}},
+    {t:'定下商号招牌的路子', ok:()=> !!S.brand, act:{t:'去剧情', js:"go('story')"}},
+    {t:'商誉达到 24', ok:()=> S.fame>=24, p:()=> S.fame+'/24', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:4, credit:3}); addLog('第三章毕：恒泰行有了第一件拿得出手的货。'); }
 },
@@ -6286,8 +6292,8 @@ const STORY = [
     ], null, ()=>{ S.flags.fairReady = 1; }),
   ],
   goal:[
-    {t:'定下庙会摊位', ok:()=> !!S.flags.fairSpot},
-    {t:'完成庙会筹备', ok:()=> !!S.flags.fairReady},
+    {t:'定下庙会摊位', ok:()=> !!S.flags.fairSpot, act:{t:'去剧情', js:"go('story')"}},
+    {t:'完成庙会筹备', ok:()=> !!S.flags.fairReady, act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:3}); addLog('第四章毕：庙会开市在即。'); }
 },
@@ -6348,8 +6354,8 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'完成庙会经营', ok:()=> (S.fairDays||0)>=3},
-    {t:'庙会有所收获', ok:()=> !!S.flags.fairTier},
+    {t:'完成庙会经营', ok:()=> (S.fairDays||0)>=3, p:()=> (S.fairDays||0)+'/3', act:{t:'去剧情', js:"go('story')"}},
+    {t:'庙会有所收获', ok:()=> !!S.flags.fairTier, act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:5}); addLog(`第五章毕：庙会一役，评为${S.flags.fairTier}等。`); }
 },
@@ -6424,9 +6430,9 @@ const STORY = [
     `, [C('翻到第二卷 · 商道纵横', '商号即将扩张')]),
   ],
   goal:[
-    {t:'取得旧案初步线索（两件证据）', ok:()=> Object.keys(S.evid).length>=2},
-    {t:'声望达到 32', ok:()=> S.fame>=32},
-    {t:'净银钱达到三百两', ok:()=> netCash()>=300000, fund:300000},
+    {t:'取得旧案初步线索（两件证据）', ok:()=> Object.keys(S.evid).length>=2, p:()=> Object.keys(S.evid||{}).length+'/2', act:{t:'前往查访', js:"go('case')"}},
+    {t:'商誉达到 32', ok:()=> S.fame>=32, p:()=> S.fame+'/32', act:{t:'去剧情', js:"go('story')"}},
+    {t:'净银钱达到三百两', ok:()=> netCash()>=300000, p:()=> fmt(netCash())+'/'+fmt(300000)+' 文', act:{t:'去铺面', js:"go('shop')"}, fund:300000},
   ],
   onDone(){
     gain({fame:8, credit:6, unlockVol:2});
@@ -6492,8 +6498,8 @@ const STORY = [
     `, [C('敬父亲一盏茶', '声望 +4 · 信用 +4', ()=>{ gain({fame:4, credit:4}); })]),
   ],
   goal:[
-    {t:'实际拥有至少一处经营产业', ok:()=> bizCount()>=1},
-    {t:'声望达到 38', ok:()=> S.fame>=38},
+    {t:'实际拥有至少一处经营产业', ok:()=> bizCount()>=1, p:()=> bizCount()+'/1', act:{t:'去产业', js:"go('asset')"}},
+    {t:'商誉达到 38', ok:()=> S.fame>=38, p:()=> S.fame+'/38', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:5}); addLog('第二章开篇：恒泰行有了第二处门户。'); }
 },
@@ -6544,8 +6550,10 @@ const STORY = [
   ],
   goal:[
     {t:'两处产业，或一处产业加一次升级，或一处产业加三笔普通订单',
-     ok:()=> bizCount()>=2 || (bizCount()>=1 && (upCount()>=1 || plainOrders()>=3))},
-    {t:'声望达到 44', ok:()=> S.fame>=44},
+     ok:()=> bizCount()>=2 || (bizCount()>=1 && (upCount()>=1 || plainOrders()>=3)),
+     p:()=> '产业 '+bizCount()+'/2；或产业 '+bizCount()+'/1 + 升级 '+upCount()+'/1 或订单 '+plainOrders()+'/3',
+     act:{t:'去产业', js:"go('asset')"}},
+    {t:'商誉达到 44', ok:()=> S.fame>=44, p:()=> S.fame+'/44', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:6, credit:4}); addLog('第二卷第二章毕：百业渐兴。'); }
 },
@@ -6608,8 +6616,10 @@ const STORY = [
     {t:'完成一趟合法贸易，或已有商队／货栈并完成两笔订单，或已建商会合作并完成三笔订单',
      ok:()=> tradeCount()>=1
        || (!!(S.assets.dui||S.assets.cang) && plainOrders()>=2)
-       || (guildSeat() && plainOrders()>=3)},
-    {t:'声望达到 48', ok:()=> S.fame>=48},
+       || (guildSeat() && plainOrders()>=3),
+     p:()=> '贸易 '+tradeCount()+'/1；或商队货栈 '+(S.assets.dui||S.assets.cang?1:0)+'/1 + 订单 '+plainOrders()+'/2；或商会 '+(guildSeat()?1:0)+'/1 + 订单 '+plainOrders()+'/3',
+     act:{t:'去贸易', js:"go('trade')"}},
+    {t:'商誉达到 48', ok:()=> S.fame>=48, p:()=> S.fame+'/48', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:5, route:{lian:2}}); addLog('第二卷第三章毕：南北商路初通。'); }
 },
@@ -6671,8 +6681,8 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'与谢澜舟建立往来', ok:()=> S.chars.xie.met},
-    {t:'声望达到 50', ok:()=> S.fame>=50},
+    {t:'与谢澜舟建立往来', ok:()=> S.chars.xie.met, act:{t:'去拜访', js:"go('people')"}},
+    {t:'商誉达到 50', ok:()=> S.fame>=50, p:()=> S.fame+'/50', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:5}); addLog('第二卷第四章毕：海上来了客人。'); }
 },
@@ -6741,9 +6751,9 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'完成商会之事', ok:()=> !!S.flags.guildTier},
-    {t:'实际完成两笔普通订单', ok:()=> plainOrders()>=2},
-    {t:'声望达到 54', ok:()=> S.fame>=54},
+    {t:'完成商会之事', ok:()=> !!S.flags.guildTier, act:{t:'去剧情', js:"go('story')"}},
+    {t:'实际完成两笔普通订单', ok:()=> plainOrders()>=2, p:()=> plainOrders()+'/2', act:{t:'去采买', js:"go('market')"}},
+    {t:'商誉达到 54', ok:()=> S.fame>=54, p:()=> S.fame+'/54', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:6}); addLog('第二卷第五章毕：江南商会，有了恒泰行的名字。'); }
 },
@@ -6814,8 +6824,8 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'处理完主要商业危机', ok:()=> Object.keys(S.evid).length>=3},
-    {t:'声望达到 58', ok:()=> S.fame>=58},
+    {t:'收集旧案证据', ok:()=> Object.keys(S.evid).length>=3, p:()=> Object.keys(S.evid||{}).length+'/3', act:{t:'前往查访', js:"go('case')"}},
+    {t:'商誉达到 58', ok:()=> S.fame>=58, p:()=> S.fame+'/58', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:5, credit:4}); addLog('第二卷第六章毕：暗流之下，恒泰行站住了。'); }
 },
@@ -6887,8 +6897,8 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'定下当前的发展方向', ok:()=> Object.values(S.route).reduce((a,b)=>a+b,0)>=10},
-    {t:'声望达到 62', ok:()=> S.fame>=62},
+    {t:'定下当前的发展方向', ok:()=> Object.values(S.route).reduce((a,b)=>a+b,0)>=10, p:()=> Object.values(S.route||{}).reduce((a,b)=>a+b,0)+'/10', act:{t:'去剧情', js:"go('story')"}},
+    {t:'商誉达到 62', ok:()=> S.fame>=62, p:()=> S.fame+'/62', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:6}); addLog('第二卷第七章毕：贵客入局，路要自己选。'); }
 },
@@ -6984,9 +6994,9 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'按所选策略完成对应的实际经营', ok:()=> priceWarDone()},
-    {t:'打完这场价格战', ok:()=> !!S.flags.warTier},
-    {t:'声望达到 66', ok:()=> S.fame>=66},
+    {t:'按所选策略完成对应的实际经营', ok:()=> priceWarDone(), act:{t:'去剧情', js:"go('story')"}},
+    {t:'打完这场价格战', ok:()=> !!S.flags.warTier, act:{t:'去剧情', js:"go('story')"}},
+    {t:'商誉达到 66', ok:()=> S.fame>=66, p:()=> S.fame+'/66', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:6, route:{shi:2}}); addLog(`第二卷第八章毕：价格战结果——${S.flags.warTier}。`); }
 },
@@ -7085,9 +7095,9 @@ const STORY = [
     `, [C('翻到第三卷 · 江南首富', '终局将至')]),
   ],
   goal:[
-    {t:'取得苏家参与构陷的直接证据', ok:()=> !!(S.evid.e3 && S.evid.e4)},
-    {t:'声望达到 70', ok:()=> S.fame>=70},
-    {t:'产业至少两处', ok:()=> Object.keys(S.assets).length>=2},
+    {t:'取得苏家参与构陷的直接证据', ok:()=> !!(S.evid.e3 && S.evid.e4), p:()=> ((S.evid.e3?1:0)+(S.evid.e4?1:0))+'/2', act:{t:'前往查访', js:"go('case')"}},
+    {t:'商誉达到 70', ok:()=> S.fame>=70, p:()=> S.fame+'/70', act:{t:'去剧情', js:"go('story')"}},
+    {t:'产业至少两处', ok:()=> Object.keys(S.assets).length>=2, p:()=> Object.keys(S.assets||{}).length+'/2', act:{t:'去产业', js:"go('asset')"}},
   ],
   onDone(){ gain({fame:8, credit:6, unlockVol:3}); addLog('第二卷毕，恒泰行已是江南排得上号的大商号。'); }
 },
@@ -7170,9 +7180,9 @@ const STORY = [
     `, [C('重定商号筋骨', '进入产业整合')]),
   ],
   goal:[
-    {t:'按所选方向恢复实际经营', ok:()=> blockadeDone()},
-    {t:'维持核心产业（净银钱十万文以上）', ok:()=> netCash()>=100000},
-    {t:'声望达到 72', ok:()=> S.fame>=72},
+    {t:'按所选方向恢复实际经营', ok:()=> blockadeDone(), act:{t:'去剧情', js:"go('story')"}},
+    {t:'维持核心产业（净银钱十万文以上）', ok:()=> netCash()>=100000, p:()=> fmt(netCash())+'/'+fmt(100000)+' 文', act:{t:'去铺面', js:"go('shop')"}},
+    {t:'商誉达到 72', ok:()=> S.fame>=72, p:()=> S.fame+'/72', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:6, credit:4}); addLog('第三卷第一章毕：封锁未解，但恒泰行没有倒。'); }
 },
@@ -7240,8 +7250,8 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'至少一种实际经营方向已经成形', ok:()=> bizDirectionOK()},
-    {t:'声望达到 74', ok:()=> S.fame>=74},
+    {t:'至少一种实际经营方向已经成形', ok:()=> bizDirectionOK(), act:{t:'去产业', js:"go('asset')"}},
+    {t:'商誉达到 74', ok:()=> S.fame>=74, p:()=> S.fame+'/74', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:5}); addLog('第三卷第二章毕：百业成势。'); }
 },
@@ -7333,8 +7343,8 @@ const STORY = [
     `, [C('准备推动正式复审', '进入终局')]),
   ],
   goal:[
-    {t:'集齐五件以上证据', ok:()=> Object.keys(S.evid).length>=5},
-    {t:'声望达到 76', ok:()=> S.fame>=76},
+    {t:'集齐五件以上证据', ok:()=> Object.keys(S.evid).length>=5, p:()=> Object.keys(S.evid||{}).length+'/5', act:{t:'前往查访', js:"go('case')"}},
+    {t:'商誉达到 76', ok:()=> S.fame>=76, p:()=> S.fame+'/76', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:6}); addLog('第三卷第三章毕：旧案全貌已成卷。'); }
 },
@@ -7409,8 +7419,8 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'定下政治立场', ok:()=> !!S.flags.pol},
-    {t:'声望达到 78', ok:()=> S.fame>=78},
+    {t:'定下政治立场', ok:()=> !!S.flags.pol, act:{t:'去剧情', js:"go('story')"}},
+    {t:'商誉达到 78', ok:()=> S.fame>=78, p:()=> S.fame+'/78', act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:5}); addLog('第三卷第四章毕：借势或自立，已见分晓。'); }
 },
@@ -7524,9 +7534,9 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'按所选方向完成一项新的实际经营行为', ok:()=> finalWarDone()},
-    {t:'打完最终商战', ok:()=> !!S.flags.finalWar},
-    {t:'取得苏家账册或等效证据', ok:()=> !!S.evid.e9},
+    {t:'按所选方向完成一项新的实际经营行为', ok:()=> finalWarDone(), act:{t:'去剧情', js:"go('story')"}},
+    {t:'打完最终商战', ok:()=> !!S.flags.finalWar, act:{t:'去剧情', js:"go('story')"}},
+    {t:'取得苏家账册或等效证据', ok:()=> !!S.evid.e9, p:()=> (S.evid.e9?1:0)+'/1', act:{t:'前往查访', js:"go('case')"}},
   ],
   onDone(){ gain({fame:8}); addLog(`第三卷第五章毕：最终商战——${S.flags.finalWar}。`); }
 },
@@ -7595,7 +7605,7 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'旧案有了结果', ok:()=> !!S.flags.retrial},
+    {t:'旧案有了结果', ok:()=> !!S.flags.retrial, act:{t:'前往卷宗', js:"go('case')"}},
   ],
   onDone(){ gain({fame:8}); addLog(S.flags.retrial==='ok' ? '旧案昭雪，父亲清白得还。' : '旧案未能复审，留作遗憾。'); }
 },
@@ -7676,7 +7686,7 @@ const STORY = [
     `, [C('接过印信', '走向终章')]),
   ],
   goal:[
-    {t:'处理好各方归途', ok:()=> !!S.flags.pol},
+    {t:'处理好各方归途', ok:()=> !!S.flags.pol, act:{t:'去剧情', js:"go('story')"}},
   ],
   onDone(){ gain({fame:5}); addLog('第三卷第七章毕：万象归新。'); }
 },
@@ -8374,7 +8384,7 @@ function prepHTML(ch, no){
   const c = chapCost(no);
   if(!c.max) return '';
   const gs = chapterGoals(ch);
-  const todo = gs.filter(g=>!g.ok()).map(g=>g.t);
+  const todo = gs.filter(g=>!g.ok()).map(g=>g.t + (g.p ? '（'+g.p()+'）' : ''));
   const reserve = reserveNeed();
   const cash = S.cash;
   const tight = cash < c.max + reserve;
@@ -8412,14 +8422,19 @@ function goalHTML(ch){
     <div class="eyebrow">章节 · 待办</div>
     <div class="chapter-title" style="font-size:24px;letter-spacing:5px">${ch.name}</div>
     <div class="chapter-sub">${ch.sub}</div>
-    ${gs.length ? gs.map(g=>`<div class="kv"><span>${g.ok()?'✓':'○'} ${g.t}</span><b class="${g.ok()?'hl2':'dim'}">${g.ok()?'已成':'未成'}</b></div>`).join('') :
+    ${gs.length ? gs.map(g=>{
+      const done = !!g.ok();
+      const prog = !done && g.p ? g.p() : '';
+      const act = !done && g.act ? `<div class="goal-act"><button class="b sm ghost" onclick="${g.act.js}">${g.act.t}</button></div>` : '';
+      return `<div class="goal-item"><div class="kv"><span>${done?'✓':'○'} ${g.t}${prog?' <em class="goal-p">（'+prog+'）</em>':''}</span><b class="${done?'hl2':'dim'}">${done?'已成':'未成'}</b></div>${act}</div>`;
+    }).join('') :
       `<div class="dim">本章无需额外经营。</div>`}
     ${fund ? fundHTML(fund.fund) : ''}
     ${last ? '' : prepHTML(nextCh, nextNo)}
     <div class="btnrow">
       <button class="b p" onclick="${last?'endGate()':'nextChapter()'}" ${canGo?'':'disabled'}>${last?'选择归途':'进入下一章'}</button>
       ${all ? (afford ? '' : '<span class="dim" style="align-self:center">资金不足，暂无法开启下一章。</span>')
-            : '<span class="dim" style="align-self:center">条件未满足时，可先去经营、采买或拜访人物。</span>'}
+            : '<span class="dim" style="align-self:center">条件未满足时，可点各条下方的快捷入口。</span>'}
     </div>
   </div>`;
 }
