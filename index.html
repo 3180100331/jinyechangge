@@ -789,8 +789,8 @@ body[data-view="title"] main{padding:0}
 
 /* ================= 第十六轮 · 统一组件 ================= */
 .hud-top{display:flex; align-items:center; gap:16px; flex:1 1 auto; min-width:0}
-.hud-set{
-  margin-left:auto; flex:none; width:38px; height:38px; display:grid; place-items:center;
+.hud-l .hud-set{
+  margin-left:0; flex:none; width:40px; height:40px; display:grid; place-items:center;
   border:1px solid var(--line-strong); background:rgba(251,247,238,.6);
   color:var(--pine); cursor:pointer;
 }
@@ -804,7 +804,7 @@ body[data-view="title"] main{padding:0}
 .set-danger:hover{color:var(--cinnabar)}
 .st-debt{border-left:1px solid var(--line); border-top:0; border-right:0; border-bottom:0; background:none; cursor:pointer; font:inherit; color:inherit}
 .st-debt em{font-style:normal; font-size:9.5px; color:var(--cinnabar); margin-left:3px}
-@media(max-width:860px){ .hud-set{width:40px; height:40px} }
+@media(max-width:860px){ .hud-l .hud-set{width:40px; height:40px} }
 .seg{display:flex; gap:6px; margin:12px 0 10px}
 .seg-i{
   flex:1 1 0; min-width:0; padding:8px 6px; border:1px solid var(--line);
@@ -1158,6 +1158,11 @@ table.tb.reporttb td:first-child,table.tb.reporttb th:first-child{width:46%}
 .bond-row.open{background:rgba(251,247,238,.98); border-left-color:var(--cinnabar); box-shadow:0 3px 12px rgba(48,56,50,.06)}
 .bond-row.done{opacity:.78; border-left-color:var(--pine)}
 .bond-row.lock{cursor:default; opacity:.62}
+.bond-row.lock .bd-open,.bond-row.lock.festrow,.bond-row:disabled,.bond-row.lock .bd-open.fest{
+  color:#6b716a !important; border-color:rgba(48,56,50,.18) !important;
+  background:rgba(251,247,238,.5) !important; opacity:1
+}
+.bond-row:disabled .br-t,.bond-row:disabled .br-i{color:#6b716a}
 .bond-row .br-i{font-size:10.5px; letter-spacing:1.5px; color:var(--bronze); flex:none}
 .bond-row .br-t{flex:1; font-family:var(--serif); font-size:14.5px; letter-spacing:1.5px; color:var(--ink);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -1493,7 +1498,7 @@ body[data-view="title"] main{padding-bottom:var(--safe-b)}
   .hud{padding:9px 12px 8px; gap:6px}
   .brand-t{font-size:17px; letter-spacing:1.5px}
   .brand-s{font-size:9.5px; letter-spacing:1.4px}
-  .seal{width:26px; height:26px; font-size:14px}
+  .hud-l .hud-set{width:40px; height:40px}
   .hud-c .date{font-size:10.5px; letter-spacing:.6px}
   .lvtag{font-size:9.5px; letter-spacing:.8px; padding:1px 5px}
   .tabs button{font-size:11.5px; letter-spacing:0}
@@ -1608,7 +1613,12 @@ body[data-view="title"] main{padding-bottom:var(--safe-b)}
     <header class="hud">
       <div class="hud-top">
         <div class="hud-l">
-          <div class="seal">锦</div>
+          <button class="hud-set" onclick="openSettings()" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.1"></circle>
+            <path d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6"></path>
+          </svg>
+        </button>
           <div>
             <div class="brand-t">锦业长歌</div>
             <div class="brand-s" id="h-shop">城南杂货铺</div>
@@ -1618,12 +1628,6 @@ body[data-view="title"] main{padding-bottom:var(--safe-b)}
           <span class="date" id="h-date">景和十七年 三月初一</span>
           <span class="lvtag" id="h-lv">Lv.1 巷口小铺</span>
         </div>
-        <button class="hud-set" onclick="openSettings()" title="设置" aria-label="设置">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3.1"></circle>
-            <path d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6"></path>
-          </svg>
-        </button>
       </div>
       <div class="hud-r" id="h-stats"></div>
     </header>
@@ -11901,7 +11905,7 @@ function endingHTML(){
     const b = BADS[e.bad];
     const scn = ({be03:'mansion', be04:'market', be05:'wharf'})[e.bad];
     return `<div class="end-stage tone-cold">
-      ${scn ? `<div class="scene-banner" style="height:180px;margin-bottom:18px">${ART.scene(scn)}<div class="bnr-fade" style="height:56px"></div></div>` : ''}
+      ${e.bad === 'be09' ? endingArt('be09', e.char) : (scn ? `<div class="scene-banner" style="height:180px;margin-bottom:18px">${ART.scene(scn)}<div class="bnr-fade" style="height:56px"></div></div>` : '')}
       <div class="end-seal">${b.code}</div>
       <div class="end-title">${b.name}</div>
       <div class="end-sub">${b.mark}</div>
@@ -16119,6 +16123,793 @@ function finalWarDone(){ return finalWarProgress().done; }
 /* ============================================================
    启动
    ============================================================ */
+/* ============================================================
+   第二十轮 · 文案与结局数据（只替换正文/选项文字，不改门槛与奖励）
+   ============================================================ */
+(function(){
+  const $=id=>document.getElementById(id);
+  const setT=(coll,cid,sid,i,t)=>{const a=coll[cid];if(!a)return;const s=a.find?a.find(x=>x.id===sid):null;if(s&&s.o&&s.o[i])s.o[i].t=t;};
+
+  /* ---------- 八段正式表白：保留场景、门槛、奖励与选项结构 ---------- */
+  const CFG = {
+    pei:{
+      b:`<p>裴叙宁将那张旧契书重新折好，收入匣中。</p>
+         <p class="say"><b>裴叙宁</b>：“小时候你说，等恒泰行开遍江南，便请我做天下第一的掌柜。”</p>
+         <p>他笑了一下。</p>
+         <p class="say"><b>裴叙宁</b>：“我记了许多年。后来铺子没了，我也没想过另寻去处。”</p>
+         <p>他望着你，停顿片刻。</p>
+         <p class="say"><b>裴叙宁</b>：“可如今想想，我留下来，并不全是为了那间铺子。”</p>
+         <p class="say"><b>裴叙宁</b>：“%ME%，我喜欢你。不是以账房的身份，也不只是因为从前那些情分。”</p>
+         <p class="say"><b>裴叙宁</b>：“若你也愿意，往后咱们便不只做东家和掌柜，好不好？”</p>`,
+      o:[
+        {a:1,t:'「叙宁，你这句话，我也等了很久。」',r:`<p>他怔了一下，随后慢慢笑开。</p><p class="say"><b>裴叙宁</b>：“那倒是我来迟了。”</p><p>他伸手握住你的手。</p><p class="say"><b>裴叙宁</b>：“往后的日子，我会好好陪着你。”</p>`},
+        {a:1,t:'「我愿意。以后不只是铺里的事情，我们也一同商量自己的日子。」',r:`<p class="say"><b>裴叙宁</b>：“好。”</p><p>他看着你，眼中的笑意久久未散。</p><p class="say"><b>裴叙宁</b>：“那明日得先给自己留半日清闲。咱们也该出去走走了。”</p>`},
+        {a:0,t:'「叙宁，我还想再认真考虑些时日。」',r:`<p>他点点头，将匣盖轻轻合上。</p><p class="say"><b>裴叙宁</b>：“好。这件事，本就不该催你。”</p>`},
+        {a:-1,t:'「你是我最信任的人之一，但我想我们还是做知己更好。」',r:`<p>他安静片刻，仍如往常一样替你把账册摞齐。</p><p class="say"><b>裴叙宁</b>：“我明白了。铺里的事，你仍旧可以放心交给我。”</p>`}
+      ]
+    },
+    su:{
+      b:`<p>苏靖川今日难得没有带着折扇。</p>
+         <p>你问他，是不是又有哪一门生意需要商量。</p>
+         <p class="say"><b>苏靖川</b>：“没有。”</p>
+         <p>他说得很干脆。</p>
+         <p class="say"><b>苏靖川</b>：“从前与你争客商、争货源，什么都要分个输赢。后来才发现，有些事情，赢了也未必高兴。”</p>
+         <p>他笑了笑。</p>
+         <p class="say"><b>苏靖川</b>：“譬如今日，我若能赢下一整条街的生意，却不能见你一面，大约还是会觉得少了些什么。”</p>
+         <p class="say"><b>苏靖川</b>：“我喜欢你。这件事不必立契，也没有什么条件。”</p>
+         <p class="say"><b>苏靖川</b>：“你呢？”</p>`,
+      o:[
+        {a:1,t:'「巧了，我也没打算在这件事上赢你。」',r:`<p>苏靖川愣了一瞬，随即笑出了声。</p><p class="say"><b>苏靖川</b>：“好。这回便算打了个平手。”</p><p>他朝你伸出手。</p><p class="say"><b>苏靖川</b>：“那么，往后我可以名正言顺地来找你了？”</p>`},
+        {a:1,t:'「我喜欢你，苏靖川。与两家的生意无关。」',r:`<p>他脸上的笑意渐渐收敛，认真地望着你。</p><p class="say"><b>苏靖川</b>：“这可是你亲口说的。”</p><p class="say"><b>苏靖川</b>：“我也会记得，往后不能拿生意上的输赢与你计较。”</p>`},
+        {a:0,t:'「这件事，我还需要一些时间。」',r:`<p>他把话头收回，重新想起什么似的。</p><p class="say"><b>苏靖川</b>：“无妨。这次我不催你，也不拿契书来逼你。”</p>`},
+        {a:-1,t:'「我欣赏你，也愿意继续与你做对手，但我对你并没有这样的心意。」',r:`<p>他轻轻一笑，神色却认真。</p><p class="say"><b>苏靖川</b>：“说得清楚，总比含糊着好。生意上，我仍旧不会让着你。”</p>`}
+      ]
+    },
+    lu:{
+      b:`<p>陆星辞陪你沿着河岸走了一段，忽然停了下来。</p>
+         <p class="say"><b>陆星辞</b>：“有件事，我一直想同你说。”</p>
+         <p>你回过头。</p>
+         <p>他难得有些不自在，抓了抓头，最后索性直说：</p>
+         <p class="say"><b>陆星辞</b>：“我喜欢你。”</p>
+         <p class="say"><b>陆星辞</b>：“每回从外头回来，总想先来看看你。见不着的时候，又想着你今日是不是遇到了什么事。”</p>
+         <p class="say"><b>陆星辞</b>：“我也不太会说那些好听的话。你若愿意，往后去哪里、做什么，咱们便一起商量。”</p>
+         <p class="say"><b>陆星辞</b>：“你觉得怎么样？”</p>`,
+      o:[
+        {a:1,t:'「好啊。下回出门，你可别忘了叫上我。」',r:`<p>他笑得格外开怀。</p><p class="say"><b>陆星辞</b>：“忘了谁也不能忘了你！”</p><p>随后又认真补了一句：</p><p class="say"><b>陆星辞</b>：“你不想去的地方，咱们便不去。”</p>`},
+        {a:1,t:'「星辞，我也喜欢你。」',r:`<p>他一时竟没接上话。</p><p>片刻后，他握住你的手，笑道：</p><p class="say"><b>陆星辞</b>：“早知道你也这样想，我便不该在心里憋这么久。”</p>`},
+        {a:0,t:'「星辞，给我些时间，好吗？」',r:`<p>他挠了挠头，还是爽快地点头。</p><p class="say"><b>陆星辞</b>：“行。我就在码头等你，不急着催。”</p>`},
+        {a:-1,t:'「你是我十分珍惜的朋友，但我没有与你相守的心意。」',r:`<p>他沉默了一会儿，随即拍了拍你的肩。</p><p class="say"><b>陆星辞</b>：“我懂了。往后有货要走，你照旧来找我。”</p>`}
+      ]
+    },
+    jiang:{
+      b:`<p>江砚白将案上的书合好。</p>
+         <p class="say"><b>江砚白</b>：“有些话，我想了许久，始终没有找到合适的机会说。”</p>
+         <p>你在他对面坐下。</p>
+         <p class="say"><b>%ME%</b>：“先生也有这样为难的时候？”</p>
+         <p>他笑道：</p>
+         <p class="say"><b>江砚白</b>：“自然有。”</p>
+         <p class="say"><b>江砚白</b>：“从前我以为，与你谈得来，便已经是难得的缘分。后来才发现，即使无事可谈，我也希望你能来。”</p>
+         <p class="say"><b>江砚白</b>：“并非只想与你做知己。”</p>
+         <p class="say"><b>江砚白</b>：“若你愿意，我想以另一种身份，陪你过往后的日子。”</p>`,
+      o:[
+        {a:1,t:'「那以后，我可就不只是来向先生请教了。」',r:`<p class="say"><b>江砚白</b>：“求之不得。”</p><p>他将你面前的茶盏添满，笑意比往日更深。</p>`},
+        {a:1,t:'「我也喜欢你。只是一直不知道，该怎样同你开口。」',r:`<p class="say"><b>江砚白</b>：“如此说来，是我让你多等了些时日。”</p><p>他轻轻握住你的手。</p><p class="say"><b>江砚白</b>：“往后有话，咱们不必再藏着。”</p>`},
+        {a:0,t:'「此事关系长久，容我再想一想。」',r:`<p>他将茶盏轻轻推近，神情仍旧温和。</p><p class="say"><b>江砚白</b>：“好。这句话，不必急着答。”</p>`},
+        {a:-1,t:'「能与你成为知己，于我而言已经十分难得。我想保留这份情谊。」',r:`<p>他静静看了你片刻，随后颔首。</p><p class="say"><b>江砚白</b>：“我明白。书斋的门，始终为你留着。”</p>`}
+      ]
+    },
+    xie:{
+      b:`<p>谢澜舟今日没有急着讲起远方的见闻。</p>
+         <p class="say"><b>谢澜舟</b>：“我原以为，这世上没有什么地方值得久留。”</p>
+         <p>他倚在窗边，看着河上的船。</p>
+         <p class="say"><b>谢澜舟</b>：“如今倒好，每回离开苏州，总想着什么时候能回来。”</p>
+         <p>你问他，是不是舍不得恒泰行的生意。</p>
+         <p>他笑了一声。</p>
+         <p class="say"><b>谢澜舟</b>：“生意倒不至于让我这样惦记。”</p>
+         <p class="say"><b>谢澜舟</b>：“我想见的是你。”</p>
+         <p>他转过身。</p>
+         <p class="say"><b>谢澜舟</b>：“往后我若还有远行的打算，会先与你商量。你若也有想去的地方，我便陪你去。”</p>
+         <p class="say"><b>谢澜舟</b>：“只是不知，你肯不肯给我这个机会？”</p>`,
+      o:[
+        {a:1,t:'「好。下回出门之前，记得亲口告诉我。」',r:`<p class="say"><b>谢澜舟</b>：“一定。”</p><p>他笑了笑。</p><p class="say"><b>谢澜舟</b>：“这件事可比签下远洋契书还值得认真对待。”</p>`},
+        {a:1,t:'「你不必总想着回来找我。若有我想去的地方，咱们便一起去。」',r:`<p class="say"><b>谢澜舟</b>：“那再好不过。”</p><p class="say"><b>谢澜舟</b>：“往后要去哪里，由咱们两个人定。”</p>`},
+        {a:0,t:'「你的心意我明白了，但我还没有想清楚。」',r:`<p>他把海图重新卷好，没有追问。</p><p class="say"><b>谢澜舟</b>：“无妨。我这人，最不缺的就是等风停的耐性。”</p>`},
+        {a:-1,t:'「我愿与你继续走商路、做买卖，却不想成为你的伴侣。」',r:`<p>他笑意淡了些，却仍点了头。</p><p class="say"><b>谢澜舟</b>：“生意照做。至于别的，我不再多问。”</p>`}
+      ]
+    },
+    yuan:{
+      b:`<p>萧景渊将手中的文书放至一旁。</p>
+         <p class="say"><b>%ME%</b>：“旧案中该由我承担的责任，我不会推给旁人。恒泰行往后如何经营，也仍由你自己决定。”</p>
+         <p>他说完，沉默片刻。</p>
+         <p class="say"><b>%ME%</b>：“这些事情，本不该与今日的话混在一起。”</p>
+         <p class="say"><b>%ME%</b>：“我想见你，并不是为了江南商事，也不是为了朝中的局势。”</p>
+         <p class="say"><b>%ME%</b>：“我对你有情。”</p>
+         <p>他望着你。</p>
+         <p class="say"><b>%ME%</b>：“若你愿意，我想与你相伴。若你不愿，先前的约定也不会有半分更改。”</p>`.replace(/<b>%ME%<\/b>/g,'<b>萧景渊</b>'),
+      o:[
+        {a:1,t:'「我愿意。往后有什么事情，便由我们一同商量。」',r:`<p class="say"><b>萧景渊</b>：“好。”</p><p>他没有再说别的，只郑重地握住了你的手。</p>`},
+        {a:1,t:'「我喜欢的是萧景渊，不是靖王的身份。」',r:`<p>他静静看了你片刻。</p><p class="say"><b>萧景渊</b>：“那往后在你面前，我便只做萧景渊。”</p>`},
+        {a:0,t:'「有些事情我还需要时间想清楚。今日暂且不作决定。」',r:`<p class="say"><b>萧景渊</b>：“好。今日的话，你不必立刻给我答复。”</p><p>他将文书重新收好，神色如常。</p>`},
+        {a:-1,t:'「你我可以继续依照盟约往来，但我不愿与你成为伴侣。」',r:`<p>他点了点头，语气仍平稳。</p><p class="say"><b>萧景渊</b>：“盟约照旧。你我的分寸，我记着。”</p>`}
+      ]
+    },
+    heng:{
+      b:`<p>萧景珩将今日商议的最后一份文书收好，却没有起身。</p>
+         <p class="say"><b>萧景珩</b>：“还有一件事，倒与这些买卖无关。”</p>
+         <p>你问他是什么。</p>
+         <p>他笑了笑。</p>
+         <p class="say"><b>萧景珩</b>：“从前与你相见，总有一桩正事作由头。后来便是没有事情可谈，我也想来见你。”</p>
+         <p class="say"><b>萧景珩</b>：“有时听你说起街上的趣事，竟比议上一整日的商事更有意思。”</p>
+         <p class="say"><b>萧景珩</b>：“我喜欢你。”</p>
+         <p class="say"><b>萧景珩</b>：“你的事业、你的打算，都可以照旧。我只是想问，往后的生活，能不能也有我的一份？”</p>`,
+      o:[
+        {a:1,t:'「当然可以。只是以后你想见我，不必每回都带着文书。」',r:`<p>他忍不住笑起来。</p><p class="say"><b>萧景珩</b>：“好。下一回，我空着手来。”</p>`},
+        {a:1,t:'「景珩，我也想与你一起过自己的日子。」',r:`<p>他认真地点了点头。</p><p class="say"><b>萧景珩</b>：“那往后不论大事小事，都听过彼此的想法再作决定。”</p>`},
+        {a:0,t:'「这件事，我还想再认真考虑。」',r:`<p>他没有催促，只把茶盏往你手边推了推。</p><p class="say"><b>萧景珩</b>：“无妨。我等得起。”</p>`},
+        {a:-1,t:'「我愿继续与你合作，也认可你的许多想法，但并不想与你成为伴侣。」',r:`<p>他笑意未减，眼底却安静下来。</p><p class="say"><b>萧景珩</b>：“买卖与主张照旧。你我的私心，便到此为止。”</p>`}
+      ]
+    },
+    wen:{
+      b:`<p>温素问将手中尚未绣完的花样搁至一旁。</p>
+         <p class="say"><b>温素问</b>：“有件事，我想同你说很久了。”</p>
+         <p>她看着你，笑意里带着几分紧张。</p>
+         <p class="say"><b>温素问</b>：“从前见了喜欢的布料，便想着带给你看看。做了新的花样，也总想让你第一个知道。”</p>
+         <p class="say"><b>温素问</b>：“后来渐渐觉得，我最盼的，并不是你来绣铺看那些东西。”</p>
+         <p class="say"><b>温素问</b>：“是你来见我。”</p>
+         <p>她伸出手，轻轻碰了碰你的手指。</p>
+         <p class="say"><b>温素问</b>：“我喜欢你。不只是朋友之间的喜欢。”</p>
+         <p class="say"><b>温素问</b>：“若你也有这样的心意，我想与你相伴，过我们自己的日子。”</p>`,
+      o:[
+        {a:1,t:'「素问，我待你的心意，也从来不只是友情。」',r:`<p>她看着你，半晌才笑起来。</p><p>随后，她握住你的手。</p><p class="say"><b>温素问</b>：“原来我们都藏了这么久。”</p>`},
+        {a:1,t:'「我愿意。以后想见我的时候，随时都可以来。」',r:`<p class="say"><b>温素问</b>：“那你可不许嫌我来得勤。”</p><p>她靠近一些，轻轻吻了吻你的脸颊。</p>`},
+        {a:0,t:'「素问，我需要些时间想清楚自己的心意。」',r:`<p>她将花样重新铺平，轻声应下。</p><p class="say"><b>温素问</b>：“好。无论多久，我都等你想清楚。”</p>`},
+        {a:-1,t:'「我很珍惜与你的情谊，但我想我们更适合做朋友。」',r:`<p>她低头将针线收拢，过了片刻才抬头。</p><p class="say"><b>温素问</b>：“我明白了。素纹阁的生意，还是请你多照应。”</p>`}
+      ]
+    }
+  };
+  for(const cid in CFG){
+    const cf = CONFESS[cid]; if(!cf) continue;
+    cf.b = CFG[cid].b; cf.o = CFG[cid].o;
+  }
+
+  /* ---------- 心意文案：把过于含蓄或-threaded的选项换成明确的私人感情指向 ---------- */
+  setT(DAILY,'pei','PD09',2,'「小时候总是你等我。这一回，换我来等你吧。」');
+  setT(DAILY,'su','SD09',2,'「若只是谈买卖，我今日便不会特意来找你了。」');
+  setT(DAILY,'lu','LD09',0,'「下回再来这样的地方，记得叫上我。我喜欢与你一道出来。」');
+  setT(DAILY,'jiang','JD09',2,'「先生不必特意寻什么话题。能同你坐在这里，我便很高兴。」');
+  setT(DAILY,'xie','XD09',2,'「下回回苏州，若无旁的事，先来见我，好不好？」');
+  setT(DAILY,'yuan','YD09',2,'「今日我来见你，与恒泰行的买卖无关。」');
+  setT(DAILY,'heng','HD09',2,'「平日总谈正事。今日我只是想与你多待一会儿。」');
+  setT(DAILY,'wen','WD09',2,'「你亲手挑的东西，我自然舍不得随意收起来。」');
+  setT(LIFE,'pei','P-L03',1,'「叙宁，我想见你，并不只是为了铺里的事。」');
+  setT(LIFE,'su','S-L03',2,'「你若问我今日最喜欢什么，我倒觉得，陪我出来的人更好看。」');
+  setT(LIFE,'lu','L-L03',2,'「你别急着走，再陪我一会儿。」');
+  setT(LIFE,'xie','X-L03',2,'「你说的那些地方，我也想有一日与你一起去看看。」');
+  setT(LIFE,'yuan','Y-L03',2,'「这里没有旁人，你若有什么想说的话，只管同我说。」');
+  setT(LIFE,'heng','H-L03',2,'「下回想见我，便直接来吧，不必特意寻一桩商事作由头。」');
+  setT(LIFE,'wen','W-L03',2,'「素问，我待你的心意，并不只是寻常朋友之间的喜欢。」');
+
+  /* ---------- 结局正文：按最新指令替换受影响的四段 ---------- */
+  const endOf=(cid,id)=>{const ce=CHAR_ENDS.find(c=>c.id===cid);return ce&&ce.list.find(x=>x.id===id);};
+  const eSu1=endOf('su','su1'), eSu2=endOf('su','su2');
+  const eXie2=endOf('xie','xie2'), eWen1=endOf('wen','wen1');
+  if(eSu1) eSu1.text=`<p>苏家的旧账清算之后，苏靖川以自己合法所得的资产重新开起了一间商号。</p>
+    <p>新铺开张那日，你亲自送去贺礼。他站在门前接过礼单，笑着问你，可曾想过有朝一日又要与他争生意。</p>
+    <p>此后，你们各有产业，各有客源。有时联手拿下一笔大单，有时也为了同一桩买卖争得寸步不让。</p>
+    <p>一日竞标结束，苏靖川输了半成利，倒也不恼。</p>
+    <p class="say"><b>苏靖川</b>：“今日这笔账，我记下了。”</p>
+    <p>他合起折扇，走到你身旁。</p>
+    <p class="say"><b>苏靖川</b>：“不过生意已经谈完了。夫人，今日可愿陪我回家？”</p>
+    <p>商场上，你们依旧是彼此最熟悉的对手；回到家中，便只是相伴多年的两个人。</p>`;
+  if(eSu2) eSu2.text=`<p>苏家的旧事终于有了交代。苏靖川以个人身份留在恒泰行，接手了其中几处生意。</p>
+    <p>起初，他与铺里的掌柜们颇有些意见不合，连裴叙宁也常拿着账册同他争论。后来各处买卖渐渐理顺，恒泰行倒也多了几分从前没有的热闹。</p>
+    <p>他依旧有自己的经营主张，你也从不因两人的关系而事事让步。</p>
+    <p>偶尔为了新货的价钱争上半日，待商议出结果，又能若无其事地一同去用晚饭。</p>
+    <p>有一日，天色渐晚，苏靖川来账房寻你。</p>
+    <p>见你仍在翻看货单，他伸手将账册合上。</p>
+    <p class="say"><b>苏靖川</b>：“东家，今日的生意已经做完了。”</p>
+    <p>你问他，明日那几份契书又该怎么办。</p>
+    <p class="say"><b>苏靖川</b>：“明日再谈。”</p>
+    <p>他笑着朝你伸出手。</p>
+    <p class="say"><b>苏靖川</b>：“我今日是来接你回家的，可不是来同你议价的。”</p>
+    <p>你将手递给他，两人一同走出恒泰行。</p>
+    <p>往后的买卖，你们还有许多可以商量；往后的日子，也有许多可以一起度过。</p>`;
+  if(eXie2) eXie2.text=`<p>谢澜舟将远洋船队交给信得过的管事，你也渐渐卸下恒泰行的日常事务。</p>
+    <p>两人在苏州寻了一处临水的小院，闲暇时整理那些从远方带回来的旧物。</p>
+    <p>偶尔有客商来访，谢澜舟仍会兴致勃勃地讲起海上的见闻。只是如今谈起下一次远行，他总会先来问你的意思。</p>
+    <p>有时你们乘船出游，有时只在家中饮茶闲谈。</p>
+    <p>这一回，启程的日子不必匆忙定下，归来的时候，也不必再有人独自等待。</p>`;
+  if(eWen1) eWen1.text=`<p>恒泰行与素纹阁建立了长久的产业合作。</p>
+    <p>你与温素问各有自己的商号，也各有擅长的买卖。每逢新货推出，两人仍会亲自去工坊挑选布料、商议花样。</p>
+    <p>忙完铺中的事情，温素问常来恒泰行寻你。</p>
+    <p>有时她带来新做的衣裳，有时只是想与你一同回家。</p>
+    <p>两人的事业并未因相伴而合为一处，各自的招牌依旧挂在熟悉的街巷。</p>
+    <p>而私下的日子里，你们可以坦然牵着彼此的手，不必再借商事为由，寻找相见的机会。</p>`;
+
+  /* xie1 / wen1 改为纯爱情结局，沿用原有较好的伴侣正文 */
+  const eXie1=endOf('xie','xie1'), eWen1Now=eWen1;
+  if(eXie1 && PARTNER_END_TEXT.xie1){ eXie1.text=PARTNER_END_TEXT.xie1; }
+  delete PARTNER_END_TEXT.xie1; delete PARTNER_END_TEXT.wen1;
+
+  /* 结局类型：以具体 eid 为唯一口径 */
+  ['xie1','wen1'].forEach(id=>{ if(LOVE_END_IDS.indexOf(id)<0) LOVE_END_IDS.push(id); });
+  CHAR_ENDS.forEach(c=>c.list.forEach(e=>{
+    if(LOVE_END_IDS.indexOf(e.id)>=0 && !e.love){
+      e.love=true; const base=e.need;
+      e.need=()=> (S.partner === c.id) && base();
+    }
+    e.type = e.love ? 'love' : (c.id==='none' ? 'solo' : ((e.id==='yuan3'||e.id==='heng1'||e.id==='jiang2') ? 'politic' : 'work'));
+  }));
+
+  /* 苏靖川：结局方向只认主线实际选择；suClean 走后续一次简短安排 */
+  window.suEndingRoute = function(){
+    const f=S.flags||{};
+    if(f.suJoin) return 'join';
+    if(f.suSplit) return 'split';
+    if(f.suRival) return 'split';
+    return null;
+  };
+})();
+
+/* ============================================================
+   第二十轮 · 邀约状态 / 信任危机 / 核心剧情补做
+   ============================================================ */
+(function(){
+  const nmOf=cid=>{const m=CHARS.find(x=>x.id===cid);return m?m.name:'对方';};
+  const clamp100=v=>Math.max(0,Math.min(100,v));
+  const attr=cid=>{const c=S.chars[cid];return {fav:c.fav||0,trust:c.trust||0,coop:c.coop||0,fit:c.fit||0};};
+
+  /* ---------- 4. 节庆邀约：一个结果驱动标签、颜色、disabled 与点击校验 ---------- */
+  window.getDateStatus=function(cid,d){
+    const c=S.chars[cid], nd=d.need||{}, isFest=!!(nd.fest&&nd.fest!=='any');
+    const doneM=(S.dates||{})[cid]||{}, isDone=!!doneM[d.id];
+    const hasTd=(d.o||[]).some(o=>o.td), gotTd=!!((S.tender||{})[cid]||{})['d:'+d.id];
+    const base={cid,d,isFest,isDone,hasTender:!!gotTd};
+    if(isDone){
+      return Object.assign(base,{code:'done',canClick:true,
+        label: hasTd ? (gotTd?'已约 · ♡':'已约 · 可再约') : '已约'});
+    }
+    if(nd.fest && !festOpen(nd)) return Object.assign(base,{code:'time',canClick:false,label:'时候未到'});
+    if(nd.vol && S.chap < (nd.vol>=2?16:7)) return Object.assign(base,{code:'main',canClick:false,label:'主线未到'});
+    if(nd.fav && (c.fav||0)<nd.fav) return Object.assign(base,{code:'fav',canClick:false,label:'好感 '+(c.fav||0)+'/'+nd.fav});
+    if(nd.req && !nd.req()) return Object.assign(base,{code:'main',canClick:false,label:'主线未到'});
+    if(hasCrisis(cid)) return Object.assign(base,{code:'crisis',canClick:false,label:'需先化解心结'});
+    if(S.ap<1) return Object.assign(base,{code:'ap',canClick:false,label:'精力不足'});
+    return Object.assign(base,{code:'ok',canClick:true,label:isFest?(festMakeup(nd)?'可补约':'可邀约'):'可邀约'});
+  };
+  datePick=function(cid){
+    const meta=CHARS.find(x=>x.id===cid), c=S.chars[cid];
+    if(!c||!c.met){toast('尚未结识此人');return;}
+    const D=DATES[cid]; if(!D) return;
+    const rows=D.list.map(d=>{
+      const st=getDateStatus(cid,d);
+      const cls=st.isDone?'done':(st.canClick?'open':'lock');
+      const fest=st.canClick&&st.isFest?'festrow':'';
+      const tag=st.hasTender&&st.isDone?'<em class="bd-done">已约 · ♡</em>'
+        :(st.code==='done'?'<em class="bd-done">'+st.label+'</em>'
+          :st.canClick?'<em class="bd-open '+(st.isFest?'fest':'')+'">'+st.label+'</em>'
+          :'<em class="bd-lock">'+st.label+'</em>');
+      const act=st.canClick ? 'onclick="'+(st.isDone?'dateAgain':'dateGo')+'(\''+cid+'\',\''+d.id+'\')"' : 'disabled';
+      const title=(!st.canClick&&st.code==='time'&&st.isFest)?'？？？':dateDisp(d);
+      return `<button class="bond-row ${cls} ${fest}" ${act}>
+        <span class="br-i">${(st.isFest&&st.code!=='time')?'节令':d.k==='s'?'专属':'同游'}</span>
+        <span class="br-t">${title}</span>${tag}</button>`;
+    }).join('');
+    const today=festToday(), hint=festHintNow();
+    openModal(`<h3>${meta.name} · 邀约</h3>
+      <div class="dim mb8">${D.motto}。已约 ${dateDoneN(cid)} / ${D.list.length}，每次耗精力 1，不推进日期。</div>
+      ${hint?`<div class="hl2 mb8">${hint}</div>`:(today?`<div class="hl2 mb8">今日${FESTS[today].name}，长街开灯市。</div>`:'')}
+      <div class="bond-list">${rows}</div>
+      <div class="dim mt8">${D.tip}</div>
+      <div class="btnrow"><button class="b" onclick="closeModal()">关闭</button></div>`);
+  };
+  const __origDateGo=dateGo, __origDateAgain=dateAgain;
+  dateGo=function(cid,id){
+    const d=((DATES[cid]||{}).list||[]).find(x=>x.id===id);
+    if(d){const st=getDateStatus(cid,d);if(!st.canClick){toast(st.code==='done'?'':('暂不可邀约：'+st.label));return;}}
+    return __origDateGo(cid,id);
+  };
+  dateAgain=function(cid,id){
+    const d=((DATES[cid]||{}).list||[]).find(x=>x.id===id);
+    if(d){const st=getDateStatus(cid,d);if(!st.canClick){toast('暂不可邀约：'+st.label);return;}}
+    return __origDateAgain(cid,id);
+  };
+
+  /* ---------- 5. 重大信任危机：产生时先撤正向奖励，修复时统一兑现 ---------- */
+  const CRISIS_TONE={
+    su:(site,p)=>site==='story'?(p===1?'severe':'listen'):(p===0?'severe':'listen'),
+    xie:(site,p)=>site==='story'?(p===0?'severe':p===3?'refuse':'listen'):(p===2?'refuse':'listen'),
+    yuan:(site,p)=>site==='story'?(p===1||p===4?'refuse':'listen'):(p===2?'refuse':'listen'),
+    heng:()=> 'listen'
+  };
+  const PEN={listen:[-2,-3],severe:[-3,-5],refuse:[-5,-8]};
+  let r20Before=null;
+  const __origWithEvent=withEvent;
+  withEvent=function(ev,fn){
+    const snap={}; CHARS.forEach(m=>{snap[m.id]=attr(m.id);});
+    r20Before=snap;
+    return __origWithEvent(ev,fn);
+  };
+  const crisisKey=cid=>''+cid;
+  function deferRec(cid){
+    S.crisisDefer=S.crisisDefer||{};
+    return S.crisisDefer[crisisKey(cid)];
+  }
+  afterCoreEvent=function(ev,site,pick){
+    if(!ev) return;
+    for(const cid in CRISIS){
+      const cr=CRISIS[cid];
+      /* 产生危机：只对新版真实发生的这一次建账，旧档/已修复事件不追溯 */
+      if(cr.in===ev && !hasCrisis(cid) && !(deferRec(cid)&&deferRec(cid).source===ev)){
+        const before=(r20Before&&r20Before[cid])||attr(cid);
+        const now=attr(cid);
+        const defFav=Math.max(0,now.fav-before.fav), defTrust=Math.max(0,now.trust-before.trust);
+        if(defFav||defTrust){S.chars[cid].fav=before.fav;S.chars[cid].trust=before.trust;}
+        const tone=(CRISIS_TONE[cid]||(()=>'listen'))(site,pick), pen=PEN[tone]||PEN.listen;
+        const newFav=now.fav<before.fav?now.fav:clamp100(before.fav+pen[0]);
+        const newTrust=now.trust<before.trust?now.trust:clamp100(before.trust+pen[1]);
+        S.chars[cid].fav=newFav; S.chars[cid].trust=newTrust;
+        S.crisisDefer=S.crisisDefer||{};
+        S.crisisDefer[crisisKey(cid)]={
+          cid, source:ev, site, pick, tone,
+          defFav, defTrust,
+          lostFav:Math.max(0,before.fav-newFav), lostTrust:Math.max(0,before.trust-newTrust),
+          fixed:false, redeemed:false
+        };
+        S.crisis=S.crisis||{}; S.crisis[cid]=1;
+        addLog(`与${nmOf(cid)}产生信任危机：好感 −${Math.max(0,before.fav-newFav)} · 信任 −${Math.max(0,before.trust-newTrust)}。`);
+        toast(`与${nmOf(cid)}产生信任危机 · 好感 −${Math.max(0,before.fav-newFav)} · 信任 −${Math.max(0,before.trust-newTrust)}`);
+      }
+      /* 修复危机：正常奖励已在本次 gain 里结算，这里只补此前暂缓与应恢复的损失 */
+      if(cr.out===ev && hasCrisis(cid) && crisisClearOK(cid,site,pick)){
+        const rec=deferRec(cid);
+        clearCrisis(cid);
+        let addF=0,addT=0;
+        if(rec&&!rec.redeemed){
+          const c=S.chars[cid], f0=c.fav, t0=c.trust;
+          c.fav=clamp100(c.fav+rec.defFav+rec.lostFav);
+          c.trust=clamp100(c.trust+rec.defTrust+rec.lostTrust);
+          addF=c.fav-f0; addT=c.trust-t0;
+          rec.fixed=true; rec.redeemed=true;
+        }
+        toast(`与${nmOf(cid)}的信任危机已解决 · 好感 +${addF} · 信任 +${addT}`);
+      }
+    }
+    r20Before=null;
+  };
+  /* 旧档里补信任的额外入口，已按新规则兑现过就不再重复发 */
+  const __origYuanFixNeed=yuanFixNeed;
+  yuanFixNeed=function(){
+    if(!__origYuanFixNeed()) return false;
+    const rec=deferRec('yuan');
+    return !(rec&&rec.redeemed);
+  };
+  /* 修罗场累计信任损失上限保持 3 点，重大危机另行记账，互不占用。 */
+
+  /* ---------- 6. 核心剧情：开放未完的段落给出直接入口与真实缺项 ---------- */
+  bondNextIdx=function(cid){
+    const c=S.chars[cid]; if(!c||!c.met) return -1;
+    const done=bondDone(cid), list=bondActs(cid);
+    for(let i=0;i<list.length;i++){
+      if(done.includes(i)) continue;
+      if(bondState(cid,i)==='open') return i;
+      return -1;   /* 顺序剧情：前一段没过，只报前一段的缺项 */
+    }
+    return -1;
+  };
+  bondNextHint=function(cid){
+    const c=S.chars[cid], list=bondActs(cid);
+    if(!c||!c.met||!list.length) return null;
+    let idx=-1; for(let i=0;i<list.length;i++){if(!bondDone(cid).includes(i)){idx=i;break;}}
+    if(idx<0) return null;
+    const b=list[idx], open=bondState(cid,idx)==='open';
+    const btn=open?`<button class="b sm p mt8" onclick="bondStart('${cid}',${idx},false,false)">继续剧情</button>`:'';
+    return {open,text:`核心剧情：${b.t}<br>${open?'已开放，点击继续剧情（消耗 1 点拜访精力）。':bondCond(cid,idx)}${btn}`};
+  };
+  /* 庙会旧档：有真实完成记录就放行，不伪造甲等名次 */
+  const bs=(BONDS.su||[])[0];
+  if(bs){
+    const bsBody=bs.body;
+    bs.req=()=>!!(S.flags.fairTier || ((S.chap||0)>=5 && S.flags.fairReady));
+    bs.body=function(){
+      if(S.flags.fairTier) return bsBody;
+      return `<p>那时庙会上，你我还在为几处摊位争得不可开交。如今想想，倒真是许久以前的事情了。</p>`;
+    };
+  }
+  /* 劣货明心终章补做：后期用中性回忆，事件 ID 与奖励不变 */
+  const b2=(BONDS.su||[])[1];
+  if(b2){
+    const late=`<p>苏靖川将几页旧账重新放在你面前。</p>
+      <p class=\"say\"><b>苏靖川</b>：“清理旧账的时候，我又找到了这些。”</p>
+      <p>你翻过几页，认出是当初裕丰号那批贡绸的进出记录。</p>
+      <p class=\"say\"><b>苏靖川</b>：“这件事，你大约还记得。”</p>
+      <p>他将另几张文书一同递给你。</p>
+      <p class=\"say\"><b>苏靖川</b>：“从前事情太多，有些来龙去脉，始终没能与你说清。”</p>
+      <p class=\"say\"><b>苏靖川</b>：“如今倒有时间将它理一理了。”</p>`;
+    b2.late=late; b2.lateC=b2.c;
+  }
+})();
+
+/* ============================================================
+   第二十轮 · 结局判定 / 关系流程 / BE09
+   ============================================================ */
+(function(){
+  const nmOf=cid=>{const m=CHARS.find(x=>x.id===cid);return m?m.name:'对方';};
+  const endOf=(cid,id)=>{const ce=CHAR_ENDS.find(c=>c.id===cid);return ce&&ce.list.find(x=>x.id===id);};
+
+  /* 政治盟约不能再与退出争储/实际政治走向冲突 */
+  pactOK=function(cid){
+    if(cid==='yuan'){
+      if(S.flags.yuanQuit || (S.flags.pol && S.flags.pol!=='yuan')) return false;
+      return !!(S.flags.yuanAlly||S.flags.yuanEqual);
+    }
+    if(cid==='heng'){
+      if(S.flags.hengQuit || (S.flags.pol && S.flags.pol!=='heng')) return false;
+      return !!(S.flags.hengPact||S.flags.hengFair||S.flags.hengFairDeal||S.flags.hengEqual);
+    }
+    return false;
+  };
+
+  /* ---------- 8. 统一结局校验：eid 级条件，独身单独处理 ---------- */
+  endingEligibility=function(cid,eid,biz){
+    const why=[], ce=CHAR_ENDS.find(c=>c.id===cid);
+    if(!ce) return {ok:false,why:['无此人物归宿']};
+    const end=ce.list.find(x=>x.id===eid);
+    if(!end) return {ok:false,why:['无此结局']};
+    if(cid==='none'){
+      if(!(end.with||[]).includes(biz)) why.push('与当前事业结局不相容');
+      if(S.partner) why.push('已有正式伴侣');
+      if(typeof bizAvailable==='function' && !bizAvailable(biz)) why.push('尚未满足事业结局条件');
+      return {ok:why.length===0,why};
+    }
+    const c=S.chars[cid];
+    if(!c||!c.met) why.push('人物尚未结识');
+    if(!(end.with||[]).includes(biz)) why.push('与当前事业结局不相容');
+    if(end.love && S.partner!==cid) why.push('尚未与该人物正式确立伴侣关系');
+    if(hasCrisis(cid)) why.push('尚有重大信任危机未解决');
+    if((eid==='yuan3'||eid==='heng1') && ((cid==='yuan'&&S.flags.yuanQuit)||(cid==='heng'&&S.flags.hengQuit)))
+      why.push('已退出储位竞争，不能使用登基归宿正文');
+    if(cid==='su' && (eid==='su1'||eid==='su2')){
+      const route=window.suEndingRoute();
+      const want=eid==='su1'?'split':'join';
+      if(!route) why.push('尚未确定往后的经营方向');
+      else if(route!==want) why.push(route==='join'?'主线已选择加入恒泰行':'主线已选择另立商号');
+    }
+    if(!end.need()){
+      const extra=endBlockReason(cid,biz);
+      if(extra) extra.split('；').forEach(x=>{if(x&&!why.includes(x))why.push(x);});
+      if(!why.length) why.push('尚未满足结局条件');
+    }
+    return {ok:why.length===0,why:why.filter((x,i)=>why.indexOf(x)===i)};
+  };
+
+  /* ---------- BE09：共用一个编号，八人正文按实际关系生成 ---------- */
+  BADS.be09={code:'BE09',name:'同床异梦',mark:'事业仍在，心事却各自收好。',text:''};
+  END_ART.BE09='end_be09'; END_ART.be09='end_be09';
+  END_ART_SCENE.be09='mansion';
+
+  const BE09_TEXT={
+    pei:`<p>恒泰行的账册依旧放在你们共同的案上。</p>
+      <p>裴叙宁仍会将一切打理妥当，事事与你商量。只是除了铺中那些必须交代的事情，你们渐渐少了许多可以说的话。</p>
+      <p>有一日晚间，他将账册收好，像往常一样问你明日有什么安排。</p>
+      <p>你答过之后，他点点头。</p>
+      <p>两人再没有别的话。</p>
+      <p>从前你们有许多话可以慢慢说，如今住得再近，也很少真正问起彼此的心事。</p>
+      <p>你们守着恒泰行，却没有守住曾经想要的那段相伴岁月。</p>`,
+    su:`<p>两家的生意仍在往来。</p>
+      <p>苏靖川偶尔会带着契书来到恒泰行，与你商议新货的价格及下一趟买卖。</p>
+      <p>他依旧聪明，也依旧懂得怎样与你周旋。</p>
+      <p>只是每逢谈起与你们有关的旧事，他便将话题重新引回生意。</p>
+      <p>有一次，你望着桌上的两份契书，问他是不是觉得这样便已经足够。</p>
+      <p>他沉默片刻。</p>
+      <p class="say"><b>苏靖川</b>：“至少生意上的事情，咱们还能说得清楚。”</p>
+      <p>你没有再问。</p>
+      <p>当初彼此欣赏的两个人，最终仍旧善于经营商号，却始终没有学会怎样面对对方。</p>`,
+    lu:`<p>陆星辞依旧常往码头去。</p>
+      <p>有新的货船靠岸，他会来告诉你。遇到运输上的麻烦，他也愿意伸手帮忙。</p>
+      <p>只是那些曾经说好一起去看的地方，一次又一次搁置了下来。</p>
+      <p>他以为你更喜欢留在苏州，你以为他早已习惯独自远行。</p>
+      <p>两个人都没有好好问过对方。</p>
+      <p>到后来，他再说起下一趟行程时，你也只是替他核对货单，问他何日启程。</p>
+      <p>至于是否同行，渐渐无人再提。</p>`,
+    jiang:`<p>书案上依旧放着两人的书册。</p>
+      <p>你们可以平静地谈论一份契约，也可以认真商议一桩难以处理的旧事。</p>
+      <p>遇到真正与感情有关的事情时，却总是难以开口。</p>
+      <p>江砚白顾虑你的想法，你也不愿让他为难。</p>
+      <p>许多原本应该说清楚的话，就这样被一次次留到了以后。</p>
+      <p>夜深时，他将案上的灯移近些。</p>
+      <p>你低头看着手中的书，却发现同一页已经许久没有翻过去。</p>`,
+    xie:`<p>谢澜舟依旧会从外地带来新鲜的见闻。</p>
+      <p>你听他讲起远方的客商、货物和港口，偶尔也会跟着笑起来。</p>
+      <p>只是每回谈到下一次远行，你们之间仍有许多不能轻易说清的事情。</p>
+      <p>他没有完全学会坦诚，你也始终无法真正放下心中的疑虑。</p>
+      <p>他离开苏州的那一日，你照例去了一趟码头。</p>
+      <p>该交代的货物早已交代清楚。</p>
+      <p>至于两个人往后的生活，却始终没有确定的归期。</p>`,
+    yuan:`<p>恒泰行仍照原有方式经营。</p>
+      <p>你与萧景渊之间的往来，也有了一套各自认可的规矩。</p>
+      <p>商事可以写成契书，旧案可以列出凭据，唯有两个人之间未能解决的事情，始终找不到妥善的处理办法。</p>
+      <p>有时他试着问起你的打算，你却不知道该相信哪一句话。</p>
+      <p>有时你想同他说起自己的心事，他又习惯先考虑如何替你安排。</p>
+      <p>你们曾经想要更进一步，最后却仍旧各自保留着不能交付的那部分心意。</p>`,
+    heng:`<p>萧景珩与你仍有许多可以商议的事情。</p>
+      <p>江南的商事、各处的契约、往后的经营安排，你们有时意见相合，有时各持己见。</p>
+      <p>可是当文书全部收起，两个人真正坐在一起时，却很少谈起自己的生活。</p>
+      <p>你们都以为对方能够理解自己的选择，又都没有认真问过，对方真正想要怎样的日子。</p>
+      <p>从前未能说清楚的分歧，最终也留在了往后的生活里。</p>`,
+    wen:`<p>素纹阁仍会送来新的花样。</p>
+      <p>温素问依旧会与你商量布料、颜色及下一批绣品的安排。</p>
+      <p>偶尔遇到喜欢的东西，她也会特意留给你。</p>
+      <p>只是那些曾经想与你说起的私人心事，渐渐少了。</p>
+      <p>有一日，你们一同收拾绣样，她拿起一段颜色相衬的料子，看了许久，最后又放了回去。</p>
+      <p class="say"><b>温素问</b>：“还是各挑各的吧。”</p>
+      <p>她笑了笑。</p>
+      <p>你点头，却不知道该怎样接下这句话。</p>
+      <p>两人的事业依然各自兴盛，只是曾经期待的那种生活，终究没有真正走到一起。</p>`
+  };
+  const NOT_HETOGETHER={
+    pei:'账房里的灯还亮着，只是那张旧契书，终究没有被重新提起。',
+    su:'折扇收起又打开，你们仍能谈成生意，却始终把那句话留在了门外。',
+    lu:'码头上的船来来往往，下回同行的话，始终没有一个确定的日子。',
+    jiang:'书斋里的茶换了又换，那一页空白，仍旧留着。',
+    xie:'海图上标着许多归港，你们却始终没有定下共同的归期。',
+    yuan:'旧案可以清算，朝局可以商议，唯有那句心意没有等到一个合适的时机。',
+    heng:'契书写得再周全，也没有写进两个人真正想要的日子。',
+    wen:'绣样收进匣中，并蒂的那一幅，终究没有交给对方。'
+  };
+  window.be09Text=function(cid,together){
+    const body=BE09_TEXT[cid]||BE09_TEXT.pei;
+    return (together?'':`<p>你最终还是将那句话说了出来。只是彼此之间尚有太多事情未能解决，那份心意并没有成为长久的约定。</p><p>${NOT_HETOGETHER[cid]||''}</p>`)
+      +body+'<p class="center quote">——同床异梦。</p>';
+  };
+  window.be09Reasons=function(cid,eid,biz){
+    const chk=endingEligibility(cid,eid,biz);
+    const out=chk.why.filter(x=>!/与当前事业结局不相容|人物尚未结识|已有正式伴侣/.test(x));
+    const c=S.chars[cid];
+    if(c){
+      const favNeed=(eid==='yuan1'||eid==='heng3')?90:80;
+      if((c.fav||0)<favNeed && !out.includes('好感 '+favNeed)) out.push('好感 '+(c.fav||0)+'/'+favNeed);
+      if(S.partner===cid){
+        if(!coreDone(cid)) out.push('尚缺「'+CORE_ACT[cid].title+'」');
+        if(tendCount(cid)<2) out.push('心意未明 · 需两次表明心意');
+        if((c.trust||0)<60) out.push('信任 '+(c.trust||0)+'/60');
+      }else{
+        (confessMissing(cid)||[]).forEach(x=>{
+          if(!/第三卷后|第二卷后|已有伴侣|好感 80/.test(x)&&!out.includes(x)) out.push(x);
+        });
+      }
+    }
+    return out.filter((x,i)=>out.indexOf(x)===i);
+  };
+  window.be09Allowed=function(cid,eid){
+    const e=endOf(cid,eid); if(!e||!e.love) return false;
+    const biz=S.ending&&S.ending.biz, c=S.chars[cid];
+    if(!biz||!bizAvailable(biz)||!c||!c.met) return false;
+    if(!(e.with||[]).includes(biz)) return false;
+    if(S.partner&&S.partner!==cid) return false;
+    const favNeed=(eid==='yuan1'||eid==='heng3')?90:80;
+    if((c.fav||0)<favNeed) return false;
+    const why=be09Reasons(cid,eid,biz);
+    const onlyPartner=why.every(x=>/尚未与.*正式确立伴侣关系|尚未正式确认伴侣关系/.test(x));
+    return why.length>0 && !onlyPartner;
+  };
+  window.be09Warn=function(cid,eid){
+    if(!be09Allowed(cid,eid)){toast('此路尚不满足感情遗憾结局条件');return;}
+    const why=be09Reasons(cid,eid,S.ending.biz);
+    openModal(`<h3>感情遗憾结局</h3>
+      <div class="narr"><p>你与${nmOf(cid)}彼此有意，但仍有以下条件尚未满足。</p>
+      <p class="dim">${why.join('；')}</p>
+      <p class="rc-warn">若执意选择，将进入感情遗憾结局。已获得的事业成果不受影响。</p></div>
+      <div class="btnrow">
+        <button class="b" onclick="backToShop()">返回经营</button>
+        <button class="b r" onclick="be09Confirm('${cid}','${eid}')">即使如此，我仍愿选择</button>
+      </div>`);
+  };
+  window.be09Confirm=function(cid,eid){
+    if(!be09Allowed(cid,eid)){toast('条件已变化，请重新选择');return;}
+    openModal(`<h3>再问一次</h3>
+      <div class="narr"><p>确认结束本局？这段感情未必能够如你所愿。</p>
+      <p class="dim">事业结局仍会照实收录，未达成的爱情结局不会解锁。</p></div>
+      <div class="btnrow">
+        <button class="b" onclick="closeModal()">再考虑一下</button>
+        <button class="b r" onclick="be09Pick('${cid}','${eid}')">确认归途</button>
+      </div>`);
+  };
+  window.be09Pick=function(cid,eid){
+    if(!be09Allowed(cid,eid)){toast('条件已变化，请重新选择');return;}
+    const e=S.ending;
+    const together=S.partner===cid||!!((S.confHist||{})[cid]);
+    BADS.be09.text=be09Text(cid,together);
+    e.bad='be09'; e.mode='romanceBE'; e.char=cid; e.intendedEnd=eid; e.end=''; e.step=3;
+    e.be09={cid,eid};
+    closeModal(); save(true); render(); window.scrollTo(0,0);
+  };
+
+  /* ---------- 结局按钮：缺项说明与 BE09 入口共用同一判定 ---------- */
+  function choiceHTML(cid,e,biz){
+    const chk=endingEligibility(cid,e.id,biz);
+    const be=be09Allowed(cid,e.id);
+    if(chk.ok){
+      const h=(!e.love&&S.partner===cid)
+        ? `${e.name} · 会结束伴侣关系`
+        : (e.love?'以伴侣身份走下去':(e.type==='politic'?'按政治盟约走下去':'按这一条走下去'));
+      return `<button class="choice" onclick="pickEnd('${cid}','${e.id}')"><span class="t">${e.name}</span><span class="h">${h}</span></button>`;
+    }
+    if(be) return `<button class="choice" onclick="be09Warn('${cid}','${e.id}')"><span class="t">${e.name}</span><span class="h">尚缺：${chk.why.join('；')} · 仍愿选择将进入感情遗憾结局</span></button>`;
+    if(onlyPartnerMissing(cid,e.id,biz)) return `<button class="choice" onclick="closeModal();confessStart('${cid}',true)"><span class="t">${e.name}</span><span class="h">其他条件已足，先去把心意说清</span></button>`;
+    return `<button class="choice" disabled><span class="t">${e.name}</span><span class="h">${chk.why.join('；')}</span></button>`;
+  }
+  function onlyPartnerMissing(cid,eid,biz){
+    const w=be09Reasons(cid,eid,biz);
+    return w.length>0 && w.every(x=>/尚未与.*正式确立伴侣关系|尚未正式确认伴侣关系/.test(x));
+  }
+  function foot(cid,biz){return `<div class="btnrow"><button class="choice" onclick="closeModal()"><span class="t">我还没有想好。</span><span class="h">返回经营，关系不变</span></button></div>
+    <div class="dim center mt8">当前关系：${relLabel(cid)} · 事业：${BIZ[biz].name}</div>`;}
+  function footPlain(cid,biz){return `<div class="dim center mt8">当前关系：${relLabel(cid)} · 事业：${BIZ[biz].name}</div>`;}
+
+  finalGeneric=function(cid){
+    const ce=CHAR_ENDS.find(c=>c.id===cid), biz=S.ending.biz;
+    if(!ce) return;
+    const rows=ce.list.filter(e=>(e.with||[]).includes(biz));
+    if(!rows.length){toast('这条事业路线与他的归宿凑不到一处');return;}
+    openModal(`<h3>${ce.name}</h3><div class="narr"><p>${genericLead(cid,ce.name)}</p></div>
+      <div class="choices">${rows.map(e=>choiceHTML(cid,e,biz)).join('')}</div>${foot(cid,biz)}`);
+  };
+  finalSu=function(){
+    const biz=S.ending.biz, route=window.suEndingRoute();
+    const lead=route==='join'
+      ? `<p>苏靖川将新一年的经营账册递给你。</p><p class="say"><b>苏靖川</b>：“当初你邀我留下时，我可没想到恒泰行还有这么多事情等着我做。”</p><p>他笑着合上折扇。</p><p class="say"><b>苏靖川</b>：“不过既然来了，往后这铺里的事，还有咱们自己的日子，便都一起商量吧。”</p>`
+      : route==='split'
+      ? `<p>苏靖川合上手中的账册。</p><p class="say"><b>苏靖川</b>：“如今你有恒泰行，我也有了自己的商号。往后商场上碰见，我可不会让着你。”</p><p>他笑了笑，朝你伸出手。</p><p class="say"><b>苏靖川</b>：“不过生意归生意，日子总该一起过。你说是不是？”</p>`
+      : `<p>苏靖川将旧账收好，等你给出往后的打算。</p>`;
+    const rows=[endOf('su','su1'),endOf('su','su2')].filter(Boolean).filter(e=>(e.with||[]).includes(biz));
+    openModal(`<h3>苏靖川</h3><div class="narr">${lead}</div>
+      <div class="choices">${rows.map(e=>choiceHTML('su',e,biz)).join('')}</div>${foot('su',biz)}`);
+  };
+  finalSolo=function(){
+    const biz=S.ending.biz;
+    const rows=(CHAR_ENDS.find(c=>c.id==='none')||{list:[]}).list.filter(e=>(e.with||[]).includes(biz));
+    if(!rows.length){toast('这条事业路线没有对应的独身归宿');return;}
+    openModal(`<h3>独自走下去</h3><div class="narr"><p>没有谁在等你回话。铺子里的灯仍亮着，账还要往下算。</p></div>
+      <div class="choices">${rows.map(e=>{
+        const chk=endingEligibility('none',e.id,biz);
+        return chk.ok
+          ? `<button class="choice" onclick="pickEnd('none','${e.id}')"><span class="t">${e.name}</span><span class="h">独自走这一条</span></button>`
+          : `<button class="choice" disabled><span class="t">${e.name}</span><span class="h">${chk.why.join('；')}</span></button>`;
+      }).join('')}</div><div class="btnrow"><button class="b" onclick="closeModal()">返回经营</button></div>`);
+  };
+  finalYuan=function(){
+    const biz=S.ending.biz, quit=!!S.flags.yuanQuit, isP=S.partner==='yuan';
+    const nm=S.flags.yuanKnown?'萧景渊':'萧先生';
+    const rows=quit?[endOf('yuan','yuan2')]:(isP?[endOf('yuan','yuan1'),endOf('yuan','yuan3')]:[endOf('yuan','yuan3')]);
+    const extra=!isP&&!quit?'<p class="dim">尚未正式确立伴侣关系。若要走向爱情归宿，须先回人物名帖把心意说清。</p>':'';
+    const back=!isP&&!quit
+      ? `<button class="choice" onclick="closeModal();S.ending=null;VIEW='people';save(true);render()"><span class="t">先回人物名帖。</span><span class="h">去把话说清</span></button>`
+      : `<button class="choice" onclick="closeModal()"><span class="t">我还没有想好。</span><span class="h">返回经营，伴侣关系不变</span></button>`;
+    openModal(`<h3>萧景渊</h3><div class="narr">
+      <p>萧景渊把朝中的局势说完，最后提到恒泰行。</p>
+      <p class="say"><b>${nm}</b>：“恒泰行往后的生意，仍由你自己决定。”</p>
+      <p class="say"><b>${nm}</b>：“至于你我之间的事，我想听听你的意思。”</p>${extra}</div>
+      <div class="choices">${rows.filter(Boolean).filter(e=>(e.with||[]).includes(biz)).map(e=>choiceHTML('yuan',e,biz)).join('')}${back}</div>${footPlain('yuan',biz)}`);
+  };
+  finalHeng=function(){
+    const biz=S.ending.biz, quit=!!S.flags.hengQuit, isP=S.partner==='heng';
+    const rows=quit?[endOf('heng','heng2')]:[endOf('heng','heng3'),endOf('heng','heng1')];
+    const extra=!isP&&!quit?'<p class="dim">尚未正式确立伴侣关系，皇后归宿暂不可选。</p>':'';
+    const back=!isP&&!quit
+      ? `<button class="choice" onclick="closeModal();S.ending=null;VIEW='people';save(true);render()"><span class="t">先回人物名帖。</span><span class="h">去把话说清</span></button>`
+      : `<button class="choice" onclick="closeModal()"><span class="t">容我再考虑些时日。</span><span class="h">返回经营</span></button>`;
+    openModal(`<h3>萧景珩</h3><div class="narr">
+      <p>萧景珩与你商量完江南商事，将桌上的文书收至一旁。</p>
+      <p class="say"><b>萧景珩</b>：“今日这件事，却不必写进任何契书。”</p>${extra}</div>
+      <div class="choices">${rows.filter(Boolean).filter(e=>(e.with||[]).includes(biz)).map(e=>choiceHTML('heng',e,biz)).join('')}${back}</div>${footPlain('heng',biz)}`);
+  };
+
+  /* ---------- 8.5 分手：预览前不解除关系，最终确认时才一起完成 ---------- */
+  endSplitConfirm=function(cid,eid){
+    const nm=nmOf(cid), end=endOf(cid,eid)||{};
+    openModal(`<h3>确认这一段关系</h3><div class="narr">
+      <p>你与${nm}如今是正式伴侣。</p>
+      <p>选择「${end.name||'这一归宿'}」，意味着结束与${nm}的伴侣关系，往后以各自的身份往来。</p>
+      <p class="dim">现在只是预览条件；取消不会改变关系，也不会扣除属性。</p></div>
+      <div class="btnrow"><button class="b" onclick="closeModal();finalChoice('${cid}')">再想想</button>
+      <button class="b r" onclick="doEndSplit('${cid}','${eid}',0)">解除关系并查看结局</button></div>`);
+  };
+  doEndSplit=function(cid,eid,confirmed){
+    const biz=S.ending&&S.ending.biz, ce=CHAR_ENDS.find(c=>c.id===cid);
+    const end=ce&&ce.list.find(x=>x.id===eid);
+    if(!ce||!end||!biz){closeModal();return;}
+    if(confirmed===0||confirmed===false){
+      const prev=S.partner; S.partner='';
+      const chk=endingEligibility(cid,eid,biz);
+      S.partner=prev;
+      if(!chk.ok){closeModal();endMissing(cid,eid,chk);return;}
+      openModal(`<h3>确认这一段关系</h3><div class="narr">
+        <p>选择「${end.name}」，意味着结束与${nmOf(cid)}的伴侣关系，往后以各自的身份往来。</p>
+        <p class="dim">现在只是预览条件；取消不会改变关系，也不会扣除属性。</p></div>
+        <div class="btnrow"><button class="b" onclick="closeModal()">再想想</button>
+        <button class="b r" onclick="doEndSplit('${cid}','${eid}',1)">解除关系并查看结局</button></div>`);
+      return;
+    }
+    if(S.partner===cid){
+      S.partner=''; S.partnerDay=''; rcCheckPartner();
+      addLog(`与${ce.name}解除了伴侣关系，此后各自走各自的路。`);
+    }
+    const chk=endingEligibility(cid,eid,biz);
+    if(!chk.ok){closeModal();endMissing(cid,eid,chk);return;}
+    closeModal(); S.ending.char=cid; S.ending.end=eid; S.ending.step=2;
+    save(true); render(); window.scrollTo(0,0);
+  };
+
+  /* ---------- 苏靖川：suClean 后若已成伴侣，补一次经营方向安排 ---------- */
+  const __origPplExtra=pplExtra;
+  pplExtra=function(meta){
+    const html=__origPplExtra(meta);
+    if(meta.id!=='su'||S.partner!=='su'||!S.flags.suClean||S.flags.suRoutePicked||window.suEndingRoute()) return html;
+    return `<div class="pe-sec"><div class="pe-row"><span class="pe-name">往后的买卖</span><span class="pe-st on">可定</span></div>
+      <div class="pe-d">旧案已经了结，你们还没有说定往后的买卖怎么做。</div>
+      <button class="b sm p mt8" onclick="suRouteAsk()">与他商量</button></div>`+html;
+  };
+  window.suRouteAsk=function(){
+    openModal(`<h3>往后的买卖</h3><div class="narr">
+      <p>苏靖川将手中的旧账收好。</p>
+      <p class="say"><b>苏靖川</b>：“苏家的事情既已交代清楚，往后的买卖，也该重新打算了。”</p>
+      <p>他看向你。</p>
+      <p class="say"><b>苏靖川</b>：“你是想让我另立字号，还是愿意让我留在恒泰行？”</p></div>
+      <div class="choices">
+        <button class="choice" onclick="suRoutePick('split')"><span class="t">你有自己的本事，不妨重新开一间商号。</span><span class="h">双璧争辉</span></button>
+        <button class="choice" onclick="suRoutePick('join')"><span class="t">留下吧，恒泰行还有许多生意要做。</span><span class="h">共筑锦业</span></button>
+        <button class="choice" onclick="closeModal()"><span class="t">这件事，改日再谈。</span></button>
+      </div>`);
+  };
+  window.suRoutePick=function(route){
+    if(route!=='split'&&route!=='join') return;
+    if(window.suEndingRoute()){closeModal();return;}
+    S.flags[route==='split'?'suSplit':'suJoin']=1;
+    S.flags.suRoutePicked=1;
+    closeModal(); addLog('与苏靖川说定了往后的经营方向。'); save(true); render();
+    toast(route==='split'?'他决定另立字号。':'他决定留在恒泰行。');
+  };
+
+  /* ---------- 9. 图鉴：查看不解锁；收录按真实编号 ---------- */
+  badEnd=function(id){
+    S.ending={step:3,bad:id}; VIEW='ending';
+    save(true); render(); window.scrollTo(0,0);
+  };
+  showBad=function(id){
+    const b=BADS[id]; if(!b) return;
+    S.ending.bad=id;
+    openModal(`<h3>${b.name}</h3><div class="narr">${b.text}</div>
+      <div class="btnrow"><button class="b" onclick="closeModal()">关闭</button></div>`);
+  };
+  finishEnding=function(){
+    const e=S&&S.ending; if(!e) return;
+    if(e.step===2){
+      if(!e.biz||!bizAvailable(e.biz)){
+        toast('事业结局的条件已变化，请重新选择');
+        S.ending.step=0; S.ending.biz=null; save(true); render(); return;
+      }
+      const chk=endingEligibility(e.char,e.end,e.biz);
+      if(!chk.ok){
+        toast('人物归宿的条件已变化：'+chk.why.join('；'));
+        S.ending.step=1; S.ending.char=null; S.ending.end=null; save(true); render(); return;
+      }
+      unlockGal(BIZ[e.biz].code,BIZ[e.biz].name); saveCareerReview(BIZ[e.biz].code);
+      const ce=CHAR_ENDS.find(c=>c.id===e.char), end=ce&&ce.list.find(x=>x.id===e.end);
+      if(end) unlockGal(end.id,`${ce.name} · ${end.name}`);
+      if(S.flags.retrial==='fail') unlockGal('BE08',BADS.be08.name);
+      if(e.bad&&BADS[e.bad]&&e.bad!=='be09') unlockGal(BADS[e.bad].code,BADS[e.bad].name);
+    }else if(e.step===3){
+      const id=e.bad||'be01', b=BADS[id]; if(!b) return;
+      unlockGal(b.code,b.name);
+      if(id==='be09'&&e.biz){unlockGal(BIZ[e.biz].code,BIZ[e.biz].name);saveCareerReview(BIZ[e.biz].code);}
+    }
+    localStorage.removeItem(SAVE_KEY);
+    S=null; VIEW='story'; render(); window.scrollTo(0,0);
+    toast('已收录至结局图鉴');
+  };
+})();
+
 (function init(){
   const sb = document.getElementById('scrollbg');
   if(sb) sb.innerHTML = ART.scroll;
