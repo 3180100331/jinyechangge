@@ -400,7 +400,7 @@ table.tb .num{white-space:nowrap}
 .attr .av{font-size:11px; color:var(--ink); display:flex; align-items:center; gap:5px}
 .attr .av .av-num{font-style:normal; font-size:9px; color:var(--ash); letter-spacing:0}
 .attr-hint{margin-top:10px; padding:8px 10px; font-size:10px; color:var(--ink-soft); line-height:1.7; background:rgba(251,247,238,.55); border-left:2px solid var(--line-strong); border-radius:2px}
-.extra-new{margin-top:8px; font-size:11px; letter-spacing:.5px; color:var(--pine)}
+.extra-new{cursor:pointer;margin-top:8px; font-size:11px; letter-spacing:.5px; color:var(--pine)}
 
 /* ---------------- 产业图鉴 ---------------- */
 .codex{display:grid; grid-template-columns:1fr 1fr; gap:14px}
@@ -722,6 +722,11 @@ table.tb .num{white-space:nowrap}
 @media(max-width:560px){.gallery-grid{grid-template-columns:1fr}}
 .gal-card{border:1px solid var(--line); border-radius:2px; overflow:hidden; background:rgba(251,247,238,.5)}
 .gal-card .gal-img{aspect-ratio:3/4; overflow:hidden; display:grid; place-items:center; background:rgba(240,243,236,.6); position:relative}
+/* 第二十一轮：有专属 CG 的结局卡按原图比例，不留上下白边、不裁切 */
+.gal-card.has-cg .gal-img{aspect-ratio:auto; height:auto; min-height:0; padding:0; display:block; overflow:hidden}
+.gal-card.has-cg .gal-img .gal-cg{width:100%; height:auto; margin:0; padding:0; aspect-ratio:auto; object-fit:contain; display:block}
+.gal-card.has-cg .gal-img img{display:block; width:100%; height:auto; max-height:none; object-fit:contain}
+.gal-card.has-cg{align-self:start}
 .gal-card .gal-img .portrait{width:100%; height:100%}
 .gal-card .gal-img img.por{width:100%; height:100%; object-fit:cover; object-position:50% 8%}
 .gal-card .gal-img img.scn{width:100%; height:100%; object-fit:cover}
@@ -2585,19 +2590,22 @@ function staffId(s){
   return STAFF_IDS[s.name] || '';
 }
 function hasStaff(id){ return (S.staff||[]).some(s=>staffId(s) === id); }
+/* 第二十一轮：职业特长只在「委托经营」开启且该伙计在职时生效；
+   hasStaff 保留为纯在职判断，不掺入委托状态。 */
+function staffSpecialActive(id){ return !!S.autoManage && hasStaff(id); }
 /* 同一商品多项伙计加成合计封顶 20%，且只影响需求，不影响容量 */
 function staffDemand(g){
   if(!g || g.gift) return 1;
   let v = 0;
-  if(hasStaff('afu') && g.cat === '基础') v += 0.10;
-  if(hasStaff('chunxing') && g.tag === '香妆') v += 0.12;
-  if(hasStaff('liuniang') && (g.tag === '丝货' || g.tag === '绣品')) v += 0.12;
+  if(staffSpecialActive('afu') && g.cat === '基础') v += 0.10;
+  if(staffSpecialActive('chunxing') && g.tag === '香妆') v += 0.12;
+  if(staffSpecialActive('liuniang') && (g.tag === '丝货' || g.tag === '绣品')) v += 0.12;
   return 1 + Math.min(0.20, v);
 }
-function staffRestockRate(){ return hasStaff('laozhou') ? 0.96 : 1; }
+function staffRestockRate(){ return staffSpecialActive('laozhou') ? 0.96 : 1; }
 /* 陈六只管国内与沿海，不管南洋 */
-function staffFreightRate(r){ return (r && r.kind !== 'sea' && hasStaff('chenliu')) ? 0.95 : 1; }
-function staffCapacityBonus(){ return hasStaff('xiaoman') ? 1 : 0; }
+function staffFreightRate(r){ return (r && r.kind !== 'sea' && staffSpecialActive('chenliu')) ? 0.95 : 1; }
+function staffCapacityBonus(){ return staffSpecialActive('xiaoman') ? 1 : 0; }
 function staffTip(id){ const v = STAFF_INFO[id]; return v ? v.name + '：' + v.desc : ''; }
 
 /* ---------- 裴叙宁 · 精打细算：常驻费用 20% + 产业收益 8% ---------- */
@@ -3360,7 +3368,8 @@ function advanceOneDay(opts){
 function settle(opts){
   if(opts && opts.delegate) return settleOneDay(opts);
   if(!S) return null;
-  const rep = settleOneDay({delegate:false});
+  const delegated = !!S.autoManage && (S.staff||[]).length > 0;
+  const rep = settleOneDay({delegate:delegated});
   /* 第十四轮：今日已经结算过（委托营业、剧情推进或读档）时，不再重复营业，
      但仍必须允许进入次日，否则精力无法恢复，终章会被永久卡住。 */
   if(S.flags.lastSettleDay !== S.stats.days) return rep;
@@ -3823,7 +3832,8 @@ function hire(idx){
 function dismiss(i){
   const s = S.staff[i]; if(!s) return;
   S.staff.splice(i,1);
-  toast(`已遣退${s.name}`);
+  if(!(S.staff||[]).length && S.autoManage){ S.autoManage = false; toast('已无伙计，委托经营自动关闭'); }
+  else toast(`已遣退${s.name}`);
   save(true); render();
 }
 
@@ -5807,6 +5817,8 @@ function dailyOpt(k){
     syncSpecials(true);
     checkMiles();
   }
+  /* 第二十一轮：非首次重复拜访的正向回应，领取一次性信任补救（只补信任） */
+  if(!first && !d.plain){ maybeTrustSupplement(st.cid, d, o, k); }
   /* 第十六轮：心意与首次奖励分开。已经看过这段剧情，仍可以在日后再把话说出口；
      但首次的信任、合作、契合不会因此再发一遍。 */
   if(o.td){
@@ -6115,9 +6127,9 @@ const STORY = [
       <p class="say"><b>温素问</b>：“若是寻常街坊，精细昂贵的绣品反而不易卖出。不如试试这些帕子和荷包，实用，也不失精巧。”</p>
       <p>她拿出数样货品，教你如何辨认绣线与针法。</p>
     `, [
-      C('接受她的推荐，建立初步供货关系', '解锁素纹阁货源', ()=>{ metNow('wen'); gain({cash:-8000, stock:{shoupa:12, hebao:7}, coop:{wen:8}, trust:{wen:5}}); }),
-      C('与她商议共同设计新绣品', '提前开启产品研发方向', ()=>{ metNow('wen'); S.flags.xiuPlan=1; gain({cash:-5000, coop:{wen:12}, fit:{wen:6}, stock:{shoupa:8}}); }),
-      C('暂不采购，只问工艺与货源', '省下本钱，日后再合作', ()=>{ metNow('wen'); gain({fav:{wen:4}, flag:{wenLater:1}}); }),
+      C('接受她的推荐，建立初步供货关系', '解锁素纹阁货源 · 信任', ()=>{ metNow('wen'); gain({cash:-8000, stock:{shoupa:12, hebao:7}, coop:{wen:8}, trust:{wen:14}}); }),
+      C('与她商议共同设计新绣品', '提前开启产品研发方向 · 信任', ()=>{ metNow('wen'); S.flags.xiuPlan=1; gain({cash:-5000, coop:{wen:12}, fit:{wen:6}, trust:{wen:11}, stock:{shoupa:8}}); }),
+      C('暂不采购，只问工艺与货源', '省下本钱，日后再合作', ()=>{ metNow('wen'); gain({fav:{wen:4}, trust:{wen:5}, flag:{wenLater:1}}); }),
     ]),
 
     SC('开门迎客', ()=>`
@@ -6197,7 +6209,7 @@ const STORY = [
       <p>他帮你整理证据，指出证物中的明显矛盾。临别时留下几页整理好的律法条文。</p>
       <p class="say"><b>江砚白</b>：“做生意，总会遇见讲道理与不讲道理的人。前者凭商契，后者也该凭商契。”</p>
     `, [
-      C('依他的建议据理申诉', '法务与信任提升', ()=>{ metNow('jiang'); gain({credit:8, fame:3, trust:{jiang:8}, coop:{jiang:5}}); }),
+      C('依他的建议据理申诉', '法务与信任提升', ()=>{ metNow('jiang'); gain({credit:8, fame:3, trust:{jiang:14}, coop:{jiang:5}}); }),
       C('主动提出赔偿，尽快恢复经营', '少些麻烦 · 口碑略损', ()=>{ metNow('jiang'); gain({cash:-10000, credit:-2, fame:1, trust:{jiang:2}}); }),
       C('自行调查供货记录与证人', '调查经验 + · 或有额外证据', ()=>{ metNow('jiang'); gain({days:1, credit:4, evid:['e5'], trust:{jiang:4}}); }),
       C('请商户联名证明货品来源', '商户关系与行业信誉提升', ()=>{ metNow('jiang'); gain({social:6, credit:5, trust:{jiang:3}}); }),
@@ -6379,9 +6391,9 @@ const STORY = [
       <p>雨夜里，你独自坐在铺后廊下，听见屋檐水声，忽然想起父亲说过的话：商号立的不是招牌，是人心。</p>`}
     `, [
       C('「往后我们便互相照应。」', '信任与合作提升', ()=>{ gain({trust:{wen:8}, coop:{wen:8}}); }),
-      C('「有你这样的朋友，是我的幸事。」', '知己关系', ()=>{ gain({fav:{wen:10}, fit:{wen:6}}); }),
-      C('「若是你，我倒希望不止于生意。」', '开启感情倾向', ()=>{ gain({fav:{wen:12}, fit:{wen:4}, flag:{wenLove:1}}); }),
-      C('「明日还得继续想办法解决仿货。」', '保持事业关系', ()=>{ gain({credit:4, coop:{wen:4}}); }),
+      C('「有你这样的朋友，是我的幸事。」', '知己关系', ()=>{ gain({fav:{wen:10}, fit:{wen:6}, trust:{wen:4}}); }),
+      C('「若是你，我倒希望不止于生意。」', '开启感情倾向', ()=>{ gain({fav:{wen:12}, fit:{wen:4}, trust:{wen:6}, flag:{wenLove:1}}); }),
+      C('「明日还得继续想办法解决仿货。」', '保持事业关系', ()=>{ gain({credit:4, coop:{wen:4}, trust:{wen:2}}); }),
     ]),
   ],
   goal:[
@@ -6576,7 +6588,7 @@ const STORY = [
     `, [
       C('聘他做长期商事顾问', '解锁标准商契 · 好感提升', ()=>{ metNow('jiang'); gain({cash:-50000, credit:8, coop:{jiang:12}, fav:{jiang:8}, flag:{jiangAdvisor:1}}); }),
       C('只谢这一次，日后再议', '保持距离', ()=>{ metNow('jiang'); gain({credit:4, trust:{jiang:4}}); }),
-      C('请他顺带查一查旧案的文书', '推进旧案', ()=>{ metNow('jiang'); gain({evid:['e3'], trust:{jiang:8}, flag:{jiangCase:1}}); }),
+      C('请他顺带查一查旧案的文书', '推进旧案 · 信任', ()=>{ metNow('jiang'); gain({evid:['e3'], trust:{jiang:13}, flag:{jiangCase:1}}); }),
     ]),
   ],
   goal:[
@@ -6844,14 +6856,14 @@ const STORY = [
       <p class="say"><b>温素问</b>：“你我都知道，真正费工夫的东西，便不可能无限压低价钱。”</p>
       <p class="say"><b>温素问</b>：“若今日少给绣娘一些，明日再少给织户一些，最后省下来的银钱，究竟是从哪里来的？”</p>
     `, [
-      C('接受她的建议，重谈订单', '合作度提升', ()=>{ gain({coop:{wen:10}, credit:6, fit:{wen:6}}); }),
+      C('接受她的建议，重谈订单', '合作度提升 · 信任', ()=>{ gain({coop:{wen:10}, credit:6, fit:{wen:6}, trust:{wen:10}}); }),
       C('改进生产流程，降本不降工价', '需工坊', ()=>{
-        if(S.assets.fang){ gain({cash:-40000, fame:6, credit:6, coop:{wen:8}}); }
+        if(S.assets.fang){ gain({cash:-40000, fame:6, credit:6, coop:{wen:8}, trust:{wen:8}}); }
         else { gain({credit:3}); }
       }),
       C('坚持压价，先拿下订单', '短期利润 · 理念分歧', ()=>{ gain({cash:90000, coop:{wen:-12}, credit:-5, fit:{wen:-8}}); }),
       C('收下预付款，明知做不到仍拖着不交', '重大失信 · 得银 · 信誉重挫', ()=>{ gain({cash:60000, credit:-28, fame:-4, coop:{wen:-15}}); recordDishonesty('takePrepay','收货款后蓄意不履约'); }),
-      C('只接一半，剩下转给同行', '折中', ()=>{ gain({cash:40000, social:5}); }),
+      C('只接一半，剩下转给同行', '折中', ()=>{ gain({cash:40000, social:5, trust:{wen:4}}); }),
     ]),
   ],
   goal:[
@@ -6909,9 +6921,9 @@ const STORY = [
       <p>恰好此时，他收到京中旧同僚的书信，邀他重新入仕，参与新的商税制度。</p>
       <p class="say"><b>江砚白</b>：“我并非不愿东家得利。只是希望有朝一日，天下商户提及恒泰行时，敬的是你的本事，而不是你背后的权势。”</p>
     `, [
-      C('支持他重新入仕', '好感 · 政商两途', ()=>{ gain({fav:{jiang:10}, fit:{jiang:6}, flag:{jiangOffice:1}, route:{guan:2}}); }),
-      C('邀他留下做商事顾问', '法务更强', ()=>{ gain({coop:{jiang:12}, credit:6, flag:{jiangAdvisor:1}}); }),
-      C('承诺不做排他特权，请他监督', '理念契合', ()=>{ gain({fit:{jiang:10}, credit:8, fav:{jiang:6}}); }),
+      C('支持他重新入仕', '好感 · 政商两途 · 信任', ()=>{ gain({fav:{jiang:10}, fit:{jiang:6}, trust:{jiang:8}, flag:{jiangOffice:1}, route:{guan:2}}); }),
+      C('邀他留下做商事顾问', '法务更强 · 信任', ()=>{ gain({coop:{jiang:12}, credit:6, trust:{jiang:7}, flag:{jiangAdvisor:1}}); }),
+      C('承诺不做排他特权，请他监督', '理念契合 · 信任', ()=>{ gain({fit:{jiang:10}, credit:8, fav:{jiang:6}, trust:{jiang:9}}); }),
     ]),
 
     SC('风浪同舟', ()=>{
@@ -6922,7 +6934,7 @@ const STORY = [
       <p class="say"><b>${'你'}</b>：“知道。但人没了，再多银子也没用。”</p>
       <p>他望着你，罕见地没有用玩笑掩饰神色。</p>`;
     }, [
-      C('先救人，货能保多少算多少', '好感 · 船队信任', ()=>{ metNow('xie'); gain({fav:{xie:12}, trust:{xie:10}, cash:-60000, flag:{storm:1}}); }),
+      C('先救人，货能保多少算多少', '好感 · 船队信任', ()=>{ metNow('xie'); gain({fav:{xie:12}, trust:{xie:13}, cash:-60000, flag:{storm:1}}); }),
       C('亲自清点损失，安排赔付与后续', '信用 · 合作', ()=>{ gain({credit:8, coop:{xie:8}, cash:-90000, flag:{storm:1}}); }),
       C('保住货，损失由船队分担', '短期利 · 人心失', ()=>{ gain({cash:60000, credit:-6, trust:{xie:-8}, flag:{storm:1}}); }),
     ]),
@@ -7089,7 +7101,7 @@ const STORY = [
       <p class="say"><b>${'你'}</b>：“可你如今享用的这些产业，确实来自我父亲的家业。”</p>
       <p>两人陷入沉默。</p>
     `, [
-      C('要求他协助调查苏家内部账目', '或可获得关键证据', ()=>{ gain({trust:{su:6}, coop:{su:8}, flag:{suHelp:1}}); }),
+      C('要求他协助调查苏家内部账目', '或可获得关键证据 · 信任', ()=>{ gain({trust:{su:11}, coop:{su:8}, flag:{suHelp:1}}); }),
       C('明确宣布与裕丰号正面竞争', '商战姿态', ()=>{ gain({fame:6, flag:{suWar:1}, trust:{su:-6}}); }),
       C('暂时保留证据，等待时机', '稳妥', ()=>{ gain({credit:4, flag:{holdEvidence:1}}); }),
       C('通过江砚白寻求合法复审', '法务路线', ()=>{ gain({credit:6, coop:{jiang:6}, flag:{legalPath:1}}); }),
@@ -7180,7 +7192,7 @@ const STORY = [
       <p>他没有扣下恒泰行的货，反而提出把已经接下的货运完，并愿按契约担责。</p>
       <p>你看着他被江风吹得发红的眼睛，忽然明白，这一次的难处，不在谁负了谁。</p>
     `, [
-      C('理解他的处境，一起找替代商路', '信任 · 关系稳固', ()=>{ gain({trust:{lu:12}, fav:{lu:8}, coop:{lu:8}, flag:{luAlly:1}}); }),
+      C('理解他的处境，一起找替代商路', '信任 · 关系稳固', ()=>{ gain({trust:{lu:16}, fav:{lu:8}, coop:{lu:8}, flag:{luAlly:1}}); }),
       C('按契约要求漕帮赔偿', '维护商号利益', ()=>{ gain({cash:120000, credit:5, trust:{lu:-4}}); }),
       C('主动与漕帮长老谈判', '开启帮内调查', ()=>{ gain({days:2, flag:{luTalk:1}, social:5, credit:4}); }),
       C('暂停合作，建自己的运输网', '独立物流', ()=>{ gain({cash:-150000, route:{shi:3}, flag:{ownRoad:1}}); }),
@@ -7240,8 +7252,8 @@ const STORY = [
       <p>你们一同走过作坊，看原料、看工序、看堆在角落的损耗。真正能省的钱，从来不在绣娘的工钱里。</p>
       <p>统一采购原料、定品质分级、给工匠稳定订单、培养新的设计与工艺人才——这些事做起来慢，却能把整条链子攥在自己手里。</p>
     `, [
-      C('共建产业联盟，定最低工价', '声望 · 产业', ()=>{ metNow('wen'); gain({cash:-150000, fame:10, credit:8, coop:{wen:12}, fit:{wen:8}, route:{shi:5}}); }),
-      C('只做高端定制，不碰平价', '利润高 · 规模小', ()=>{ gain({cash:-80000, fame:7, coop:{wen:6}}); }),
+      C('共建产业联盟，定最低工价', '声望 · 产业 · 信任', ()=>{ metNow('wen'); gain({cash:-150000, fame:10, credit:8, coop:{wen:12}, fit:{wen:8}, trust:{wen:12}, route:{shi:5}}); }),
+      C('只做高端定制，不碰平价', '利润高 · 规模小', ()=>{ gain({cash:-80000, fame:7, coop:{wen:6}, trust:{wen:6}}); }),
       C('先顾自家利润，工价随行就市', '现实 · 理念分歧', ()=>{ gain({cash:120000, coop:{wen:-10}, fit:{wen:-8}, credit:-4}); }),
     ]),
 
@@ -7314,7 +7326,7 @@ const STORY = [
     `, [
       C('暂停特殊海贸合作，要他交代全部真相', '强硬', ()=>{ gain({trust:{xie:-6}, coop:{xie:-6}, flag:{xieTruth:1}}); }),
       C('生意归生意，契约照旧，私交另论', '理智', ()=>{ gain({credit:5, coop:{xie:4}}); }),
-      C('要他交出旧案证据，作为继续合作的前提', '推进旧案', ()=>{ gain({evid:['e7'], trust:{xie:4}, flag:{xieGive:1}}); }),
+      C('要他交出旧案证据，作为继续合作的前提', '推进旧案 · 信任', ()=>{ gain({evid:['e7'], trust:{xie:9}, flag:{xieGive:1}}); }),
       C('彻底拒绝合作，另寻海外商路', '断交 · 自立', ()=>{ gain({fame:4, coop:{xie:-20}, flag:{xieBreak:1}}); }),
       C('给他解释与弥补的机会，暂不谈感情', '留一线', ()=>{ gain({trust:{xie:2}, fav:{xie:4}}); }),
     ]),
@@ -7360,7 +7372,7 @@ const STORY = [
       <p>他把证据交到你手上。</p>
       <p class="say"><b>谢澜舟</b>：“你的案子，由你自己决定如何处理。”</p>`;
     }, [
-      C('接下证据，也接下这份合作', '信任重建', ()=>{ gain({evid:['e7'], trust:{xie:12}, coop:{xie:10}, flag:{xieTrust:1}, route:{hai:3}}); }),
+      C('接下证据，也接下这份合作', '信任重建', ()=>{ gain({evid:['e7'], trust:{xie:16}, coop:{xie:10}, flag:{xieTrust:1}, route:{hai:3}}); }),
       C('只收证据，不谈私交', '清爽', ()=>{ gain({evid:['e7'], credit:5, trust:{xie:4}}); }),
       C('拒绝，走自己的合法航线', '独立', ()=>{ gain({evid:['e7'], fame:4, flag:{xieSolo:1}}); }),
     ]),
@@ -7405,7 +7417,7 @@ const STORY = [
       <p>你把契书推回去。</p>
       <p class="say"><b>${'你'}</b>：“一笔只许一方全身而退的生意，不能称作平等合作。”</p>
     `, [
-      C('要求双方共担政策与经营责任', '平等盟约', ()=>{ gain({fav:{heng:4}, trust:{heng:12}, coop:{heng:10}, fit:{heng:10}, fame:6, credit:6, flag:{hengFair:1}}); }),
+      C('要求双方共担政策与经营责任', '平等盟约', ()=>{ gain({fav:{heng:4}, trust:{heng:15}, coop:{heng:10}, fit:{heng:10}, fame:6, credit:6, flag:{hengFair:1}}); }),
       C('缩小合作范围，只做低风险事务', '稳妥', ()=>{ gain({credit:4, coop:{heng:3}}); }),
       C('拒绝特许产业，继续独立商贸', '自立', ()=>{ gain({fame:5, credit:6, flag:{noFranchise:1}}); }),
       C('接受原条件，承担政治依赖', '重利 · 有后患', ()=>{ gain({cash:300000, route:{guan:5}, flag:{dependHeng:1}}); }),
@@ -7431,7 +7443,7 @@ const STORY = [
       <p class="say"><b>萧景珩</b>：“从前本王总觉得，凡事留有退路，方能立于不败。”</p>
       <p class="say"><b>萧景珩</b>：“可若每一次遇到风雨，都想着如何先将自己摘出去，便永远不会有人真正愿意与我同行。”</p>
     `, [
-      C('恢复合作，签下平等盟约', '政治盟约', ()=>{ gain({fav:{heng:6}, trust:{heng:28}, coop:{heng:12}, fit:{heng:8}, fame:6, route:{guan:4}, flag:{hengPact:1}}); }),
+      C('恢复合作，签下平等盟约', '政治盟约', ()=>{ gain({fav:{heng:6}, trust:{heng:31}, coop:{heng:12}, fit:{heng:8}, fame:6, route:{guan:4}, flag:{hengPact:1}}); }),
       C('收下新契，保持独立立场', '合作而不依附', ()=>{ gain({credit:6, coop:{heng:6}, fame:4}); }),
       C('借此事公开主张改革', '声望大涨', ()=>{ gain({fame:10, social:8, route:{lian:3}}); }),
     ]),
@@ -7514,7 +7526,7 @@ const STORY = [
       <p>靖王那边也起了争论：旧案将开，苏家会不会成为切割责任的牺牲品。</p>
       <p>苏靖川开始秘密查自家的资金与产业安排。他查得越深，脸色越沉。</p>
     `, [
-      C('递一句话给他：证据可换清算的体面', '给他一条路', ()=>{ gain({trust:{su:8}, coop:{su:6}, flag:{suOffer2:1}}); }),
+      C('递一句话给他：证据可换清算的体面', '给他一条路 · 信任', ()=>{ gain({trust:{su:12}, coop:{su:6}, flag:{suOffer2:1}}); }),
       C('按兵不动，看他如何选', '静观', ()=>{ gain({credit:3}); }),
       C('加紧从外部取证，不指望他', '独立', ()=>{ gain({days:2, evid:['e9'], credit:4}); }),
     ]),
@@ -7583,9 +7595,28 @@ const STORY = [
       <div class="hintbox">${n>=5 ? '证据已足以支撑复审。是否现在推动？' : '证据尚有缺口。若此时强行推动，案件可能无法受理——那将是另一种结局。'}</div>`;
     }, [
       C('推动正式复审', '证据满五件方可受理 · 不足则凶险', ()=>{
-        S.flags.retrial = Object.keys(S.evid).length>=5 ? 'ok' : 'fail';
+        const n = evidenceCount();
+        if(n >= 5){ S.flags.retrial = 'ok'; }
+        else{
+          window.__retryConfirm = true;
+          openModal('<h3>证据尚不足以支撑复审</h3><div class="narr">'
+            + '<p>现有证据 ' + n + '/5，尚不足以支撑复审。若此刻强行申请，案件可能不予受理——那将是另一种结局。</p></div>'
+            + '<div class="choices">'
+            + '<button class="choice" onclick="closeModal();applyRetrial(\'fail\')"><span class="t">仍要申请复审</span><span class="h">接受失败的可能</span></button>'
+            + '<button class="choice" onclick="closeModal();render()"><span class="t">再想想</span><span class="h">回去补证据</span></button>'
+            + '</div>');
+        }
       }),
-      C('再补一些证据，稳妥为上', '继续调查', ()=>{ gain({days:3, credit:3, evid:['e6']}); }),
+      C('再补一些证据，稳妥为上', '继续调查 · 本幕仅一次', ()=>{
+        if(!S.flags.evSupp){
+          S.flags.evSupp = 1;
+          gain({days:3, credit:3, evid:['e6']});
+          toast('已补得一份凭据，请留在卷宗继续查访后再申请复审');
+        }else{
+          toast('已补过一次，请前往卷宗继续查访');
+        }
+        go('case');
+      }),
     ]),
 
     SC('执笔证白', ()=>`
@@ -7599,12 +7630,16 @@ const STORY = [
       <p class="say"><b>江砚白</b>：“从前我以为，唯有站在朝堂之上，才能有所作为。”</p>
       <p class="say"><b>江砚白</b>：“如今才知，守住一方商道，也是在守一方百姓的生计。”</p>
     `, [
-      C('支持他重新入仕', '政途 · 各守其志', ()=>{ gain({fav:{jiang:10}, fit:{jiang:12}, flag:{jiangBack:1}, credit:6}); }),
-      C('请他留下做商事顾问', '执笔同心', ()=>{ gain({coop:{jiang:12}, fav:{jiang:8}, flag:{jiangStay:1}, credit:6}); }),
+      C('支持他重新入仕', '政途 · 各守其志 · 信任', ()=>{ gain({fav:{jiang:10}, fit:{jiang:12}, trust:{jiang:8}, flag:{jiangBack:1}, credit:6}); }),
+      C('请他留下做商事顾问', '执笔同心 · 信任', ()=>{ gain({coop:{jiang:12}, fav:{jiang:8}, trust:{jiang:8}, flag:{jiangStay:1}, credit:6}); }),
       C('请他先办完这桩案子，再论前程', '稳妥', ()=>{ gain({credit:5, coop:{jiang:6}}); }),
     ]),
 
     SC('堂前昭雪', ()=>{
+      if(!retrialResolved()){
+        return '<p>卷宗尚未正式递交复审。江砚白把整理好的证据按类归置，等你拿定主意。</p>'
+          + '<p class="dim">可从卷宗申请正式复审。</p>';
+      }
       if(S.flags.retrial==='fail'){
         return `<p>复审的呈文递了上去，却被以“证据不足、事涉皇商”为由压了下来。你在衙门外站了很久，直到暮鼓响过三遍。</p>
         <p>江砚白把文书收进匣中，只说了一句：“还有下回。”</p>
@@ -7618,6 +7653,9 @@ const STORY = [
     }, [C('回家', '带着文书')]),
 
     SC('归还旧匾', ()=>{
+      if(!retrialResolved()){
+        return '<p>复审尚无结果，旧匾暂时还不能取回。你与父亲说了案情，只等一个正式的说法。</p>';
+      }
       if(S.flags.retrial==='fail'){
         return `<p>你没有带回平反文书。父亲却像早就知道，只让你坐下，给你倒了盏温茶。</p>
         <p class="say"><b>父亲</b>：“你已经做得很好了。”</p>
@@ -7636,7 +7674,10 @@ const STORY = [
     ]),
   ],
   goal:[
-    {t:'旧案有了结果', ok:()=> !!S.flags.retrial, act:{t:'前往卷宗', js:"go('case')"}},
+    {t:()=> retrialResolved() ? '旧案有了结果' : '旧案尚未完成正式复审',
+     ok:()=> retrialResolved(),
+     p:()=> '证据 ' + evidenceCount() + '/5',
+     act:{t:'前往卷宗 · 补办复审', js:"go('case')"}},
   ],
   onDone(){ gain({fame:8}); addLog(S.flags.retrial==='ok' ? '旧案昭雪，父亲清白得还。' : '旧案未能复审，留作遗憾。'); }
 },
@@ -8474,7 +8515,8 @@ function goalHTML(ch){
       const done = !!g.ok();
       const prog = !done && g.p ? g.p() : '';
       const act = !done && g.act ? `<div class="goal-act"><button class="b sm ghost" onclick="${g.act.js}">${g.act.t}</button></div>` : '';
-      const label = prog ? (goalShortName(g.t) + ' ' + prog) : g.t;
+      const title = (typeof g.t === 'function') ? g.t() : g.t;
+      const label = prog ? (goalShortName(title) + ' ' + prog) : title;
       return `<div class="goal-item"><div class="kv"><span>${done?'✓':'○'} ${label}</span></div>${act}</div>`;
     }).join('') :
       `<div class="dim">本章无需额外经营。</div>`}
@@ -8704,6 +8746,11 @@ function businessMatters(){
       click:'jumpOrders()'});
   }
   const bizRow = bizEventHTML(), followRow = followupHTML();
+  if(!S.ending && S.rnd && S.rnd.pending && S.rnd.deferred){
+    const ev = EVENT_TEXT[S.rnd.pending.id];
+    rows.unshift({kind:'rand', cls:'hl2', t: ev ? ev.t : '市井要事',
+      h:'方才抽到的要事尚未处理，点此处理。', click:'showRandEvent()'});
+  }
   if(bizRow) rows.unshift({kind:'biz', cls:'hl2', t:'', h:'', click:'', raw:bizRow});
   if(followRow) rows.unshift({kind:'follow', cls:'y', t:'', h:'', click:'', raw:followRow});
   if(!rows.length) return '';
@@ -8727,6 +8774,7 @@ function opsCardHTML(){
     <div class="between"><h3>委托与补货</h3><span class="chip ${canAr?'g':'y'}">${canAr?'可用':'尚未开放'}</span></div>
     <div class="kv"><span>委托营业 · 伙计代管日结</span>
       <b><button class="b sm ${S.autoManage?'p':''}" onclick="toggleAutoManage()" ${hasStaff?'':'disabled'}>${S.autoManage?'已委托':'开启委托'}</button></b></div>
+    <div class="dim">${hasStaff ? (S.autoManage ? '伙计职业特长：生效中' : '伙计职业特长：委托后生效 · 基础销售加成仍按在职计算') : '招募伙计后，委托经营可让其职业特长生效。'}</div>
     <div class="dim">${hasStaff
       ? '开启后，日子被剧情、贸易或研发推着往前走时，伙计会按你定的价格策略把这天做完，不必每次都回铺子点「开门营业」。同一日只结算一次。'
       : '须先招募伙计，方能委托经营。'}</div>
@@ -9585,9 +9633,23 @@ function pplExtra(meta){
 }
 
 
-/* 反馈七 · 低调提示：存在尚未体验的中后期交流内容 */
+/* 第二十一轮：常驻「有新话可谈」删去，改为真正可进行的「有新的邀约」提醒。
+   玩家打开邀约列表后写入查看记录，同一项不重复提示；新开放的邀约再次提醒。 */
+function availableNewDates(cid){
+  const D = (typeof datesOf === 'function' ? datesOf(cid) : (typeof DATES!=='undefined'?DATES[cid]:null));
+  if(!D || !D.list) return [];
+  const done = ((S.dates||{})[cid]) || {};
+  const seen = ((S.dateSeen||{})[cid]) || {};
+  return D.list.filter(d=>{
+    if(done[d.id] || seen[d.id]) return false;
+    if(typeof getDateStatus !== 'function') return false;
+    return !!getDateStatus(cid, d).canClick;
+  });
+}
 function extraNewBadge(cid){
-  return hasNewTalk(cid) ? '<div class="extra-new">有新话可谈</div>' : '';
+  const list = availableNewDates(cid);
+  if(!list.length) return '';
+  return '<div class="extra-new" onclick="datePick(\''+cid+'\')">有新的邀约</div>';
 }
 
 /* 已知喜好：只读 giftHist，未送过的礼物不公开具体喜好（紧凑单行流） */
@@ -10001,6 +10063,7 @@ function caseHTML(){
       <div class="eyebrow">卷宗 · 恒泰行旧案</div>
       <div class="chapter-title">已得凭据 ${got.length} / ${keys.length}</div>
       <div class="chapter-sub">集齐至少五件证据可申请复审</div>
+      ${retrialPanelHTML()}
     </div>
 
     ${caseFolk()}
@@ -10276,20 +10339,31 @@ function randEventOpen(id){
   if(kind==='once' && S.rnd.once[id]) return false;
   if(kind==='fest' && S.rnd.year[id]===S.year) return false;
   /* 贸易事件同样走 7 日冷却，且受每日至多一个事件的 pending 限制 */
-  if((kind==='normal'||kind==='trade') && S.stats.days - ((S.rnd.last||{})[id] ?? -999) < 7) return false;
+  if((kind==='normal'||kind==='trade') && S.stats.days - ((S.rnd.last||{})[id] ?? -999) < 14) return false;
   const need = RANDOM_OPEN[id];
   return !need || !!need(S);
 }
 function maybeRandomEvent(){
-  if(!S || S.ending || MODAL_LOCK) return;
+  if(!S || S.ending) return;
   S.rnd = S.rnd || {};
   S.rnd.checked = S.rnd.checked ?? -1;
   if(S.rnd.checked === S.stats.days) return;
   S.rnd.checked = S.stats.days;
-  if(Math.random() >= 0.25){ save(true); return; }
   const pool = RANDOM_IDS.filter(randEventOpen);
   if(!pool.length){ save(true); return; }
-  const id = pool[Math.floor(Math.random()*pool.length)];
+  /* 6日保底：连续多日符合抽取条件却未触发，则本次必出（仍只出合法事件） */
+  if(typeof S.rnd.dry !== 'number') S.rnd.dry = 0;
+  const force = S.rnd.dry >= 6;
+  if(!force && Math.random() >= 0.30){ S.rnd.dry++; save(true); return; }
+  S.rnd.dry = 0;
+  /* 优先未体验 → 最近3条不重复 → 全池；保持随机性 */
+  const seen = S.rnd.seen || {}, recent = S.rnd.recent || [];
+  const unseen = pool.filter(id => !seen[id]);
+  const fresh = pool.filter(id => !recent.includes(id));
+  const choose = unseen.length ? unseen : (fresh.length ? fresh : pool);
+  const id = choose[Math.floor(Math.random()*choose.length)];
+  S.rnd.seen = seen; S.rnd.seen[id] = 1;
+  S.rnd.recent = [id].concat(recent.filter(x=>x!==id)).slice(0,3);
   const kind = RANDOM_KIND(id);
   if(kind==='once') S.rnd.once[id] = 1;
   if(kind==='fest') S.rnd.year[id] = S.year;
@@ -10302,6 +10376,9 @@ function maybeRandomEvent(){
   }
   S.rnd.pending = {id, ctx};
   save(true);
+  /* 有其他弹窗（主线/人物剧情）时不抢占：已确定的事件留在 pending，稍后由要事入口显示 */
+  if(MODAL_LOCK){ S.rnd.deferred = 1; return; }
+  S.rnd.deferred = 0;
   showRandEvent();
 }
 function randHint(id,i){
@@ -10621,6 +10698,7 @@ function randSettle(id,i,auto){
   return res;
 }
 function randPick(i){
+  if(S.rnd){ S.rnd.deferred = 0; }
   const p = S.rnd && S.rnd.pending; if(!p) return;
   const redirect = p.id==='E21' && i===1;
   const res = randSettle(p.id,i,false); if(!res) return;
@@ -11986,7 +12064,8 @@ function showGallery(){
       ${all.map(x=>{
         const has = !!g[x.id];
         const art = has ? galleryArt(x) : '';
-        return `<div class="gal-card ${has?'on':''}">
+        const hasCG = has && !!END_ART[x.id] && !!(window.IMG && IMG[END_ART[x.id]]);
+        return `<div class="gal-card ${has?'on':''}${hasCG?' has-cg':''}">
           <div class="gal-img">${has ? art : '<div class="gal-lock">' + ART.portrait() + '</div>'}</div>
           <div class="gal-meta">
             <div class="gal-name">${has ? x.name : '？？？'}</div>
@@ -12117,6 +12196,9 @@ function migrate(){
   if(!S.flags) S.flags = {};
   if(!S.flags.made) S.flags.made = {};
   if(!S.dates) S.dates = {};
+  if(!S.dateSeen || typeof S.dateSeen !== 'object') S.dateSeen = {};
+  if(!S.trustSupplement || typeof S.trustSupplement !== 'object') S.trustSupplement = {};
+  if(!S.trustSuppDay || typeof S.trustSuppDay !== 'object') S.trustSuppDay = {};
   /* 感情倾向：由「次数」改为「去重记录表」，同一段剧情只记一次 */
   S.tender = S.tender || {};
   for(const k in S.tender){
@@ -14000,7 +14082,7 @@ const BONDS = {
        <p>你查下去，发现动手的不是苏靖川，是他手下掌柜与外面的商户勾着做的手脚。</p>
        <p>你把证据封好，没有对外放。三日后，苏靖川亲自登门。</p>
        <p class="say"><b>苏靖川</b>：“你明明有机会踩我一脚。”</p>
-       <p class="say"><b>崔令仪</b>：“我想赢你，但不是这样赢。”</p>
+       <p class="say"><b>%ME%</b>：“我想赢你，但不是这样赢。”</p>
        <p>他沉默片刻，忽然笑了。那笑里第一次没有了算计。</p>`,
      c:[{t:'把证据原样交给他', h:'让他自己清理门户', fn:()=>gain({fav:{su:12}, trust:{su:18}, flag:{suHonor:1}})},
         {t:'「证据给你，货源渠道分我一半。」', h:'换成实利', fn:()=>gain({trust:{su:6}, coop:{su:10}, cash:60000, fav:{su:4}})},
@@ -14283,7 +14365,10 @@ function bondGainLine(a, b){
 }
 function bondPick(k){
   const st = window.__bond; if(!st || st.done) return;
-  const b = bondActs(st.cid)[st.i], o = b.c[k];
+  const b = bondActs(st.cid)[st.i];
+  /* 与 bondStart 展示保持一致：late 模式展示的就是 lateC，正文也是 late */
+  const clauses = (st.late && b.lateC) ? b.lateC : b.c;
+  const o = clauses[k];
   if(!o) return;
   st.done = true;
   const pre = bondSnap(st.cid);
@@ -14314,8 +14399,9 @@ function bondPick(k){
   const crLine = crisisPre === crisisPost ? ''
     : crisisPost ? `<div class="hl mt8">有些事没能说开。你与${CHARS.find(x=>x.id===st.cid).name}之间，从此多了一层芥蒂。</div>`
                  : `<div class="hl2 mt8">把话说开了。横在你与${CHARS.find(x=>x.id===st.cid).name}之间的那层芥蒂，散了。</div>`;
+  const shownBody = st.late ? b.late : (typeof b.body === "function" ? b.body() : b.body);
   openModal(`<h3>${b.t}</h3>
-    <div class="narr">${markSpk(b.body)}</div>
+    <div class="narr">${markSpk(shownBody)}</div>
     ${diff?`<div class="gainline">${diff}</div>`:''}
     ${crLine}
     <div class="btnrow"><button class="b p" onclick="bondClose('${st.cid}')">完成</button></div>`);
@@ -16381,6 +16467,10 @@ function finalWarDone(){ return finalWarProgress().done; }
     const meta=CHARS.find(x=>x.id===cid), c=S.chars[cid];
     if(!c||!c.met){toast('尚未结识此人');return;}
     const D=DATES[cid]; if(!D) return;
+    S.dateSeen = S.dateSeen || {};
+    S.dateSeen[cid] = S.dateSeen[cid] || {};
+    (D.list||[]).forEach(d=>{ S.dateSeen[cid][d.id] = 1; });
+    save(true);
     const rows=D.list.map(d=>{
       const st=getDateStatus(cid,d);
       const cls=st.isDone?'done':(st.canClick?'open':'lock');
@@ -16909,6 +16999,117 @@ function finalWarDone(){ return finalWarProgress().done; }
     toast('已收录至结局图鉴');
   };
 })();
+
+
+/* 有效证据统计：只认 EVIDS 中真实配置、值为真的项，排除无效字段与 false */
+function evidenceCount(){
+  if(typeof EVIDS === 'undefined' || !S.evid) return 0;
+  return Object.keys(EVIDS).filter(id => !!S.evid[id]).length;
+}
+/* 复审是否已有正式结果（ok 或 fail 均算已办） */
+function retrialResolved(){
+  return S.flags && (S.flags.retrial === 'ok' || S.flags.retrial === 'fail');
+}
+/* 旧案章索引：沉冤昭雪 */
+function retrialChapIndex(){
+  if(typeof STORY === 'undefined') return -1;
+  return STORY.findIndex(ch => ch && ch.name === '沉冤昭雪');
+}
+/* 已实际播放完毕章末剧情但缺复审结果的旧档（用于显示补办入口，不自动写入结果） */
+function retrialStuck(){
+  if(retrialResolved()) return false;
+  const ci = retrialChapIndex();
+  if(ci < 0) return false;
+  if(S.chap < ci) return false;
+  if(S.chap > ci) return true;
+  const ch = STORY[ci], last = (ch.scenes||[]).length;
+  return (S.scene||0) >= last;
+}
+/* 申请复审入口：证据足则确认写入；不足只给查访，不改结果 */
+function retrialPanelHTML(){
+  if(retrialResolved()){
+    const ok = S.flags.retrial === 'ok';
+    return '<div class="hintbox ' + (ok?'hl2':'hl') + ' mt8">'
+      + (ok ? '旧案已昭雪，正式复审通过。' : '复审未通过，旧案留作遗憾。')
+      + '</div>';
+  }
+  const n = evidenceCount();
+  const ready = n >= 5;
+  const stuck = retrialStuck();
+  let h = '<div class="hintbox mt8">'
+    + (stuck ? '旧案尚未完成正式复审。' : '旧案待复审。')
+    + '<br>已收集凭据 ' + n + '/5';
+  if(!ready) h += '<br>证据尚不足，可继续查访。';
+  h += '</div><div class="btnrow mt8">';
+  if(ready) h += '<button class="b p" onclick="applyRetrialAsk()">'
+    + (stuck ? '补办复审' : '申请复审') + '</button>';
+  h += '<button class="b ghost" onclick="investigate()">前往查访 · 1 精力</button></div>';
+  return h;
+}
+/* 复审确认：先问，再写入真实结果；补办只写结果，不重复发奖 */
+function applyRetrialAsk(){
+  const n = evidenceCount();
+  openModal('<h3>' + (retrialStuck() ? '补办复审' : '申请复审') + '</h3>'
+    + '<div class="narr"><p>现有凭据 ' + n + '/5。</p>'
+    + (n >= 5 ? '<p>证据齐备，可正式递交复审。</p>'
+             : '<p class="hl">凭据尚不足，贸然申请可能不予受理。</p>')
+    + '<p class="dim">此操作只记录复审结果，不重复发放已领取的剧情与章末奖励。</p></div>'
+    + '<div class="choices">'
+    + (n >= 5 ? '<button class="choice" onclick="applyRetrial(\'ok\')"><span class="t">递交复审</span><span class="h">证据齐备</span></button>' : '')
+    + '<button class="choice" onclick="applyRetrial(\'fail\')"><span class="t">仍要申请</span><span class="h">接受复审失败</span></button>'
+    + '<button class="choice" onclick="closeModal();render()"><span class="t">再想想</span><span class="h">返回卷宗</span></button>'
+    + '</div>');
+}
+function applyRetrial(v){
+  if(retrialResolved()){ toast('复审结果已记录'); closeModal(); render(); return; }
+  S.flags.retrial = (v === 'ok') ? 'ok' : 'fail';
+  addLog(v === 'ok' ? '旧案完成正式复审，沉冤昭雪。' : '旧案复审未通过。');
+  closeModal(); save(true); render();
+}
+function applyRetrialFail(){ applyRetrial('fail'); }
+
+
+/* 一次性信任补救：每段日常的正向回应最多补 2 点信任，每人上限 12。
+   与首次剧情奖励分开记账，旧档只领取新增部分，不重发原好感/合作/契合/心意。 */
+const TRUST_SUPP_MAX = 12, TRUST_SUPP_STEP = 2;
+function suppKey(cid, id, k){ return cid + '|' + id + '|' + k; }
+function trustSuppLeft(cid){
+  const c = S.chars[cid]; if(!c || !c.met) return 0;
+  if(hasCrisis(cid)) return 0;
+  const got = (S.trustSupplement||{})[cid] || {};
+  const used = Object.keys(got).filter(k=>got[k]).length * TRUST_SUPP_STEP;
+  return Math.max(0, Math.min(TRUST_SUPP_MAX, TRUST_SUPP_MAX - used));
+}
+/* 该日常选项是否为「符合信任建立的正向回应」：显式 trust>0 或文本明确正向 */
+function isTrustPositive(o){
+  if(!o) return false;
+  if(o.trust > 0) return true;
+  const t = String(o.t||'') + ' ' + String(o.h||'');
+  return /答应|守约|承诺|说到做到|放心|托付|承担|担下|理解|体谅|一起|同行|陪|商量|尊重|支持/.test(t);
+}
+/* 重复拜访同一段剧情时，按天限一次补信任 */
+function maybeTrustSupplement(cid, d, o, k){
+  if(!S.trustSupplement) S.trustSupplement = {};
+  if(!S.trustSupplement[cid]) S.trustSupplement[cid] = {};
+  const c = S.chars[cid], rec = S.trustSupplement[cid];
+  const key = suppKey(cid, d.id, k == null ? 0 : k);
+  if(rec[key]) return 0;
+  if(trustSuppLeft(cid) <= 0) return 0;
+  if(!isTrustPositive(o)) return 0;
+  /* 同一天不能领取同一人物多次补充 */
+  if(S.trustSuppDay === undefined) S.trustSuppDay = {};
+  if(S.trustSuppDay[cid] === S.stats.days) return 0;
+  rec[key] = 1;
+  S.trustSuppDay[cid] = S.stats.days;
+  c.trust = clamp((c.trust||0) + TRUST_SUPP_STEP, 0, 100);
+  return TRUST_SUPP_STEP;
+}
+/* 「谈心·还差什么」入口的补充说明 */
+function trustReapproachHint(cid){
+  const left = trustSuppLeft(cid);
+  return '可以通过继续拜访、完成核心剧情及认真交流提升信任。'
+    + (left > 0 ? '（尚有少量额外交流机会）' : '');
+}
 
 (function init(){
   const sb = document.getElementById('scrollbg');
