@@ -259,21 +259,26 @@ main{flex:1; padding:26px 24px 56px; position:relative; z-index:2}
   border-left:2px solid rgba(171,145,101,.5); border-radius:1px;
   padding:13px 40px 13px 17px; transition:.16s;
 }
-.choice:hover{
-  background:rgba(255,252,245,.96); border-left-color:var(--cinnabar);
-  transform:translateX(3px); box-shadow:0 4px 14px rgba(48,56,50,.07);
+/* 悬停只在真实鼠标设备生效：手机点完选项后不再残留朱砂色悬停态 */
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover{
+    background:rgba(255,252,245,.96); border-left-color:var(--cinnabar);
+    transform:translateX(3px); box-shadow:0 4px 14px rgba(48,56,50,.07);
+  }
+  .choice:hover::after{color:var(--cinnabar); right:12px}
 }
+.choice:active:not(:disabled){background:rgba(255,252,245,.9); border-left-color:var(--bronze)}
 .choice::after{
   content:"›"; position:absolute; right:15px; top:50%; transform:translateY(-50%);
   color:var(--ash); font-size:16px; line-height:1; transition:.16s; pointer-events:none;
 }
-.choice:hover::after{color:var(--cinnabar); right:12px}
 .choice .t{font-family:var(--serif); font-size:15.5px; letter-spacing:1px; color:var(--ink)}
 .choice .h{display:block; color:var(--ink-soft); font-size:11.5px; margin-top:4px; letter-spacing:.5px; line-height:1.7}
 .choice.danger .t{color:var(--cinnabar)}
 .choice.gold{border-left-color:var(--bronze); background:rgba(250,244,229,.9)}
 .choice:disabled{opacity:.45; cursor:not-allowed}
 .choice:disabled:hover{transform:none; border-left-color:rgba(171,145,101,.5)}
+.choice:focus-visible{outline:2px solid var(--pine); outline-offset:2px; border-left-color:var(--pine)}
 
 /* ---------------- 按钮 ---------------- */
 .btnrow{display:flex; gap:9px; flex-wrap:wrap; margin-top:16px}
@@ -807,6 +812,27 @@ body[data-view="title"] main{padding:0}
 .set-danger{background:none; border:0; color:var(--ash); font-family:var(--serif); font-size:12.5px;
   letter-spacing:2px; cursor:pointer; padding:8px 14px}
 .set-danger:hover{color:var(--cinnabar)}
+/* ---------- 多存档管理 ---------- */
+.slot-tabs{display:flex; gap:8px; margin:10px 0 12px}
+.slot-tabs button{flex:1 1 0; min-width:0}
+.slot-list{display:flex; flex-direction:column; gap:10px}
+.slot-card{border:1px solid var(--line); background:rgba(251,247,238,.62); padding:12px 13px; border-radius:1px}
+.slot-card.auto{border-left:2px solid var(--cinnabar)}
+.slot-card.used{border-left:2px solid var(--jiang)}
+.slot-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+.slot-name{font-family:var(--serif); font-size:15px; letter-spacing:1px; color:var(--ink)}
+.slot-badge{font-size:10px; color:var(--ash); letter-spacing:1px}
+.slot-meta{font-size:11.5px; color:var(--ink-soft); line-height:1.85; margin-top:5px}
+.slot-meta b{color:var(--ink); font-weight:500}
+.slot-card .btnrow{margin-top:9px}
+.slot-name-input{width:100%; margin-top:6px; padding:6px 8px; border:1px solid var(--line);
+  background:rgba(255,255,255,.65); font-family:var(--serif); font-size:12.5px; color:var(--ink)}
+.slot-empty{color:var(--ash); font-size:12px; letter-spacing:1px; margin-top:4px}
+.slot-tip{font-size:11px; color:var(--ash); line-height:1.7; margin-top:8px}
+.branch-save{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:14px;
+  padding:8px 11px; border:1px dashed var(--line); background:rgba(251,247,238,.5)}
+.branch-save .dim{font-size:11.5px; letter-spacing:.5px}
+@media(max-width:600px){ .slot-card{padding:11px 12px} .slot-card .btnrow .b{flex:1 1 44%} }
 .st-debt{border-left:1px solid var(--line); border-top:0; border-right:0; border-bottom:0; background:none; cursor:pointer; font:inherit; color:inherit}
 .st-debt em{font-style:normal; font-size:9.5px; color:var(--cinnabar); margin-left:3px}
 @media(max-width:860px){ .hud-l .hud-set{width:40px; height:40px} }
@@ -2845,6 +2871,17 @@ function delegationHTML(){
 /* ---------------- 全局状态 ---------------- */
 const SAVE_KEY = 'jinye_save_v2';
 const GAL_KEY  = 'jinye_gallery_v2';
+/* 多存档：自动档仍用 SAVE_KEY，手动档一律独立键，互不覆盖 */
+const SLOT_PREFIX = 'jinye_manual_v1_';
+const SLOT_COUNT = 3;
+const SLOT_NAMES = ['存档一','存档二','存档三'];
+/* 只在真正影响最终结局的少数节点出现轻量存档入口 */
+const BRANCH_SAVE_TITLES = ['裂契新生','朝堂三势','权衡之外','临川终约',
+  '证据成书','旧案翻涌','一封收购契书','重金之诱','百业尽览'];
+let SLOT_TAB = 'save';
+let SLOT_MGMT_OPEN = false;
+let SLOT_CONFIRM_FN = null;
+let IMPORT_STATE = null;
 let S = null;
 let VIEW = 'story';
 let MODAL_LOCK = false;
@@ -3007,6 +3044,103 @@ function save(quiet){
   }catch(e){ toast('存档失败：浏览器不允许本地存储'); }
 }
 function hasSave(){ return !!localStorage.getItem(SAVE_KEY); }
+/* ---------- 多存档核心：快照 / 位管理 / 状态切换 ---------- */
+function slotKey(n){ return SLOT_PREFIX + n; }
+function cloneState(src){ return JSON.parse(JSON.stringify(src == null ? S : src)); }
+function validState(x){
+  return !!(x && typeof x === 'object' && !Array.isArray(x) && x.stats && x.chars &&
+    typeof x.chap === 'number' && typeof x.day === 'number');
+}
+function slotRaw(n){
+  try{
+    const d = JSON.parse(localStorage.getItem(slotKey(n)));
+    return (d && typeof d === 'object' && validState(d.state)) ? d : null;
+  }catch(e){ return null; }
+}
+function hasAnySlotSave(){
+  for(let n=1;n<=SLOT_COUNT;n++) if(slotRaw(n)) return true;
+  return false;
+}
+function charNameOf(cid){
+  const m = CHARS.find(x=>x.id===cid);
+  return m ? m.name : (cid || '');
+}
+function chapterNameOf(st){
+  if(!st || st.ending) return '主线已完成';
+  const ch = STORY[st.chap || 0];
+  return ch ? ch.name : '主线已完成';
+}
+function slotDateOf(st){ return `${st.year || 1} 年 ${st.month || 3} 月 ${st.day || 1} 日`; }
+function slotTimeOf(ms){
+  try{ return new Date(ms || Date.now()).toLocaleString('zh-CN', {hour12:false}); }
+  catch(e){ return ''; }
+}
+function slotLabel(n){
+  const d = slotRaw(n);
+  return d ? (d.label || SLOT_NAMES[n-1]) : SLOT_NAMES[n-1];
+}
+/* 未结算的人物剧情 / 随机事件 / 危机弹窗时不写手动档；存档管理自身的弹窗除外 */
+function saveBusy(){
+  /* 存档管理及其二次确认弹窗属于存档流程本身，不算未结算事件 */
+  if(SLOT_MGMT_OPEN || SLOT_CONFIRM_FN) return false;
+  return !!(MODAL_LOCK || HOLD_SCENE || window.__daily || window.__date || window.__bond ||
+    window.__conf || window.__reapproach || window.__stroll || window.__randOpen ||
+    (S && S.rnd && S.rnd.pending) ||
+    (S && S.flags && (S.flags.ruinModal || S.flags.creditCrisisModal)));
+}
+function saveToSlot(n, label){
+  if(!S) return {ok:false, msg:'尚未开始游戏'};
+  if(saveBusy()) return {ok:false, msg:'请先完成当前事件，再保存进度。'};
+  const old = slotRaw(n);
+  const name = (label == null ? (old ? (old.label || '') : '') : String(label)).trim().slice(0,16);
+  const d = {schemaVersion:1, savedAt:Date.now(), label:name, state:cloneState(S)};
+  try{ localStorage.setItem(slotKey(n), JSON.stringify(d)); }
+  catch(e){
+    return {ok:false, msg:'存档失败：' + (e && e.name === 'QuotaExceededError'
+      ? '浏览器存储空间不足' : (e && e.message) || '本地存储不可用')};
+  }
+  return {ok:true};
+}
+function deleteSlot(n){
+  try{ localStorage.removeItem(slotKey(n)); return true; }catch(e){ return false; }
+}
+function renameSlot(n, label){
+  const d = slotRaw(n); if(!d) return false;
+  d.label = String(label == null ? '' : label).trim().slice(0,16);
+  try{ localStorage.setItem(slotKey(n), JSON.stringify(d)); return true; }
+  catch(e){ return false; }
+}
+/* 切局只清界面临时状态；S 里的订单、在途贸易、待处理事件等真实进度一律保留 */
+function clearRuntime(){
+  MODAL_LOCK = false; HOLD_SCENE = false; CRISIS_KIND = '';
+  LAST_DELTA = {key:'', text:''};
+  window.__daily = null; window.__date = null; window.__bond = null;
+  window.__conf = null; window.__reapproach = null; window.__stroll = null;
+  window.__randOpen = false; window.__snapBefore = null;
+  SLOT_MGMT_OPEN = false; SLOT_CONFIRM_FN = null; IMPORT_STATE = null;
+  const modal = document.getElementById('modal');
+  if(modal && modal.classList) modal.classList.add('hidden');
+  const body = document.getElementById('modal-body');
+  if(body) body.innerHTML = '';
+}
+function adoptState(st){
+  S = st;
+  clearRuntime();
+  if(!S.chars) S.chars = initChars();
+  if(!S.seen) S.seen = [];
+  migrate();
+  VIEW = S.ending ? 'ending' : 'story';
+  save(true);
+  render();
+}
+function loadFromSlot(n){
+  const d = slotRaw(n);
+  if(!d) return {ok:false, msg:'该存档位为空'};
+  const st = cloneState(d.state);
+  if(!validState(st)) return {ok:false, msg:'存档内容损坏'};
+  adoptState(st);
+  return {ok:true};
+}
 function loadRaw(){
   try{ return JSON.parse(localStorage.getItem(SAVE_KEY)); }catch(e){ return null; }
 }
@@ -4840,12 +4974,23 @@ const LIFE = {
    本段全部为「只读上下文 + 文案数据」，不发放任何奖励、不改经营数值。
    resolveSceneText：统一解析剧情正文（字符串 / 函数），函数只在渲染时求值。
    ============================================================ */
+/* 正文里出现的姓名占位符统一走真实玩家名；只转义姓名本身，不转义正文的段落标签 */
+function escapeHTML(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function scenePlayerName(){ return escapeHTML(S && S.name ? S.name : '崔令仪'); }
 function resolveSceneText(value, ctx){
+  let raw;
   if(typeof value === 'function'){
-    try{ return String(value(ctx) == null ? '' : value(ctx)); }
-    catch(e){ return ''; }
-  }
-  return String(value == null ? '' : value);
+    /* 动态正文只求值一次，避免带副作用的文案被重复执行 */
+    try{ raw = value(ctx); }catch(e){ raw = ''; }
+  }else raw = value;
+  return String(raw==null?'':raw).replace(/%ME%/g, scenePlayerName);
+}
+/* 剧情正文统一出口：解析 → 姓名 → 化名 → 对白定色 */
+function renderSceneText(value, ctx, cid){
+  return markSpk(maskCast(cid || '', resolveSceneText(value, ctx)));
 }
 /* 人物上下文：只读取真实状态，不改 S */
 function characterContext(cid){
@@ -5578,7 +5723,7 @@ function dailyName(cid, meta){
 }
 function maskCast(cid, h){
   let x = String(h);
-  if(cid === 'yuan' && !S.flags.yuanKnown){
+  if(cid === 'yuan' && S && !S.flags.yuanKnown){
     x = x.replace(/萧景渊/g, '萧先生').replace(/靖王/g, '萧先生').replace(/殿下/g, '萧先生');
   }
   return x;
@@ -8567,7 +8712,7 @@ function storyHTML(){
       save(true);
     }
   }
-  let body = typeof sc.body === 'function' ? sc.body() : sc.body;
+  let body = resolveSceneText(sc.body, null);
   const gateOk = !sc.gate || sc.gate.ok();
   /* 第十三轮：父亲反馈挂在主线既有场景，按真实状态变化触发，每个节点只完整出现一次 */
   const fAdd = fatherCtxForScene(sc.title);
@@ -8596,12 +8741,15 @@ function storyHTML(){
   if(sc.gate && !gateOk){
     h += gateHTML(sc.gate, sc.gate.act);
   }else if(sc.choices && sc.choices.length){
+    if(BRANCH_SAVE_TITLES.indexOf(sc.title) >= 0){
+      h += `<div class="branch-save"><button class="b sm" onclick="openSlotManager('save')">存档</button><span class="dim">此处选择可能会影响最终结局。</span></div>`;
+    }
     h += `<div class="choices">` + sc.choices.map((c,i)=>{
-      const hh = typeof c.h === 'function' ? c.h() : c.h;   /* 允许按当前局面算出提示 */
+      const hh = resolveSceneText(c.h, null);   /* 允许按当前局面算出提示 */
       const silent = c.t === '……' && hh;
       return `<button class="choice" onclick="choose(${i})">
         ${silent ? `<span class="t">${hh}</span>`
-                 : `<span class="t">${c.t}</span>${hh?`<span class="h">${hh}</span>`:''}`}
+                 : `<span class="t">${resolveSceneText(c.t, null)}</span>${hh?`<span class="h">${hh}</span>`:''}`}
       </button>`;
     }).join('') + `</div>`;
   }else{
@@ -10159,11 +10307,7 @@ function sysHTML(){
       <div class="kv"><span>单日最高</span><b>${fmt(S.stats.best)}</b></div>
       <div class="rule"></div>
       <div class="btnrow" style="margin-top:4px">
-        <button class="b p" onclick="save()">存档</button>
-        <button class="b" onclick="loadGame()">读档</button>
-        <button class="b" onclick="exportSave()">导出存档</button>
-        <button class="b" onclick="document.getElementById('imp').click()">导入存档</button>
-        <input type="file" id="imp" accept=".json" hidden onchange="importSave(event)">
+        <button class="b p" onclick="openSlotManager('save')">存档管理</button>
       </div>
     </div>
 
@@ -10175,8 +10319,8 @@ function sysHTML(){
       </div>
       <div class="card">
         <h3>重新开张</h3>
-        <div class="dim mb8">将清除当前进度（图鉴保留）。</div>
-        <button class="b r" onclick="if(confirm('确定重新开始？当前进度将丢失。')){localStorage.removeItem(SAVE_KEY); S=null; VIEW='story'; render();}">重新开始</button>
+        <div class="dim mb8">只清除当前自动存档；手动存档与图鉴保留。</div>
+        <button class="b r" onclick="restartGame()">重新开始</button>
       </div>
     </div>
 
@@ -11951,12 +12095,12 @@ function endingHTML(){
       <div class="end-sub">${biz.name}</div>
       ${endingArt(e.end, e.char)}
 
-      <div class="card"><div class="narr">${biz.text}</div></div>
+      <div class="card"><div class="narr">${resolveSceneText(biz.text, null)}</div></div>
       ${dynBizHTML(e.biz)}
 
       <div class="end-seal" style="margin-top:24px">人物终局</div>
       <div class="end-sub" style="margin-bottom:12px">${e.char === 'none' ? '此后独行' : (S.partner === e.char ? '与' + ce.name + '相守' : '与' + ce.name)}</div>
-      <div class="card"><div class="narr">${endText(e.char, end)}</div></div>
+      <div class="card"><div class="narr">${resolveSceneText(endText(e.char, end), e.char)}</div></div>
       <div class="card"><div class="narr">${dynCharText(e.char, end)}</div></div>
 
       <div class="card">
@@ -11987,7 +12131,7 @@ function endingHTML(){
       <div class="end-seal">${b.code}</div>
       <div class="end-title">${b.name}</div>
       <div class="end-sub">${b.mark}</div>
-      <div class="card"><div class="narr">${b.text}</div></div>
+      <div class="card"><div class="narr">${resolveSceneText(b.text, null)}</div></div>
       <div class="btnrow" style="justify-content:center"><button class="b p" onclick="finishEnding()">收录此局 · 返回题签</button></div>
     </div>`;
   }
@@ -11996,7 +12140,7 @@ function endingHTML(){
 function showBad(id){
   S.ending.bad = id;
   unlockGal(BADS[id].code, BADS[id].name);
-  openModal(`<h3>${BADS[id].name}</h3><div class="narr">${BADS[id].text}</div>
+  openModal(`<h3>${BADS[id].name}</h3><div class="narr">${resolveSceneText(BADS[id].text, null)}</div>
     <div class="btnrow"><button class="b" onclick="closeModal()">关闭</button></div>`);
 }
 function finishEnding(){
@@ -12029,7 +12173,9 @@ function finishEnding(){
     if(S.flags.retrial==='fail') unlockGal('BE08', BADS.be08.name);
     if(e.bad) unlockGal('BE06', BADS.be06.name);
   }
+  /* 结局只清除当前自动存档；三个手动存档与结局图鉴一律保留 */
   localStorage.removeItem(SAVE_KEY);
+  clearRuntime();
   S = null; VIEW = 'story';
   render(); window.scrollTo(0,0);
   toast('已收录至结局图鉴');
@@ -12049,6 +12195,16 @@ function galleryArt(x){
     return ART.scene(bizScene[x.id] || 'market');
   }
   return ART.portrait();
+}
+function showHowTo(){
+  openModal(`<h3>玩法简介</h3>
+    <div class="narr">
+      <p>每日两点精力，可拜访人物、打理商铺、走商路，或推进主线。</p>
+      <p>进货、定价与订单决定现银；商誉、信誉与人脉决定能走多远。</p>
+      <p>八位人物各有自己的生意与心事。好感、信任、契合与合作度会一同影响结局。</p>
+      <p>重要选择前可在「存档管理」留一份进度；结局收录后仍可读回旧档，走另一条路。</p>
+    </div>
+    <div class="btnrow"><button class="b p" onclick="closeModal()">知道了</button></div>`);
 }
 function showGallery(){
   const g = gallery();
@@ -12134,6 +12290,7 @@ function renderTitle(){
   $('#top').hidden = true;
   document.body.dataset.view = 'title';
   const has = hasSave();
+  const anySlot = hasAnySlotSave();
   const g = gallery();
   const got = Object.keys(g).length;
   $('#view').innerHTML = `<div class="cover">
@@ -12150,10 +12307,12 @@ function renderTitle(){
         <div class="field"><label>你的名字</label><input id="in-name" maxlength="8" placeholder="如：崔令仪"></div>
         <div class="field"><label>小铺字号</label><input id="in-shop" maxlength="10" placeholder="如：城南杂货铺"></div>
         <div class="btnrow">
-          <button class="b p" onclick="startNew()">开张 · 新的故事</button>
-          ${has?`<button class="b" onclick="resume()">续写商途</button>`:''}
+          <button class="b p" onclick="startNew()">开始游戏</button>
+          ${has?`<button class="b" onclick="resume()">继续游戏</button>`:''}
+          ${(has||anySlot)?`<button class="b" onclick="openSlotManager('load')">读取存档</button>`:''}
         </div>
         <div class="btnrow">
+          <button class="b ghost" onclick="showHowTo()">玩法简介</button>
           <button class="b ghost" onclick="showGallery()">结局图鉴${got?'（'+got+'）':''}</button>
         </div>
         <div class="dim">所有数值以“文／两”计，1000 文为 1 两。</div>
@@ -12487,12 +12646,7 @@ S.bizRisk.seaLossTotal = Number(S.bizRisk.seaLossTotal) || 0;
 function resume(){
   const raw = loadRaw();
   if(!raw){ toast('未找到存档'); return; }
-  S = raw;
-  if(!S.chars) S.chars = initChars();
-  if(!S.seen) S.seen = [];
-  migrate();
-  VIEW = S.ending ? 'ending' : 'story';
-  render();
+  adoptState(raw);
 }
 
 /* ============================================================
@@ -12504,29 +12658,210 @@ function loadGame(){
   resume();
   toast('读档成功');
 }
+function downloadJSON(obj, filename){
+  try{
+    const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    if(document.body && document.body.appendChild) document.body.appendChild(a);
+    a.click();
+    if(typeof a.remove === 'function') a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+    return true;
+  }catch(e){ toast('导出失败：' + (e && e.message || '浏览器不支持下载')); return false; }
+}
 function exportSave(){
-  const blob = new Blob([JSON.stringify(S)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `锦业长歌·${S.name||'存档'}.json`;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  if(!S){ toast('尚无进度可导出'); return; }
+  downloadJSON({schemaVersion:1, savedAt:Date.now(), label:'', state:cloneState(S)},
+    `锦业长歌·${S.name||'存档'}.json`);
+}
+function exportSlot(n){
+  const d = slotRaw(n);
+  if(!d){ toast('该存档位为空'); return; }
+  downloadJSON(d, `锦业长歌·${slotLabel(n)}.json`);
+}
+/* 旧版直接导出的 S 与新版 {schemaVersion,state} 都认 */
+function parseImport(data){
+  if(!data || typeof data !== 'object') throw new Error('bad');
+  const st = (data.schemaVersion && data.state) ? data.state : data;
+  if(!validState(st)) throw new Error('bad');
+  return cloneState(st);
 }
 function importSave(ev){
   const f = ev.target.files && ev.target.files[0];
   if(!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try{
-      const d = JSON.parse(r.result);
-      if(!d || !d.chars) throw new Error('bad');
-      S = d; VIEW='story';
-      if(!S.seen) S.seen = [];
-      migrate();
-      save(true); render(); toast('存档已导入');
-    }catch(e){ toast('存档读取失败'); }
+    try{ IMPORT_STATE = parseImport(JSON.parse(r.result)); openSlotImportChoice(); }
+    catch(e){ toast('存档读取失败：文件格式不正确'); }
   };
+  r.onerror = () => toast('存档读取失败');
   r.readAsText(f);
+  if(ev.target) ev.target.value = '';
+}
+function openSlotImportChoice(){
+  openModal(`<h3>导入存档</h3>
+    <div class="dim mb8">请选择写入位置；不会自动覆盖已有手动存档。</div>
+    <div class="choices">
+      <button class="choice" onclick="applyImport('auto')"><span class="t">替换当前自动存档</span><span class="h">当前未存的进度会丢失</span></button>
+      ${Array.from({length:SLOT_COUNT}, (_,i)=>{
+        const n = i+1, d = slotRaw(n);
+        return `<button class="choice" onclick="applyImport(${n})"><span class="t">写入${SLOT_NAMES[n-1]}</span><span class="h">${d?'该位已有进度，需二次确认':'空存档位'}</span></button>`;
+      }).join('')}
+    </div>
+    <div class="btnrow"><button class="b" onclick="openSlotManager(SLOT_TAB)">取消</button></div>`);
+}
+function applyImport(target){
+  if(!IMPORT_STATE){ toast('没有待导入的存档'); return; }
+  const st = cloneState(IMPORT_STATE);
+  if(target === 'auto'){
+    if(!confirm('导入将替换当前自动存档，确定继续？')) return;
+    adoptState(st); toast('存档已导入'); return;
+  }
+  const n = Number(target), d = slotRaw(n);
+  const write = () => {
+    try{
+      localStorage.setItem(slotKey(n), JSON.stringify({
+        schemaVersion:1, savedAt:Date.now(), label:d ? (d.label||'') : '', state:st}));
+      IMPORT_STATE = null; openSlotManager('save');
+      toast('已导入至' + SLOT_NAMES[n-1]);
+    }catch(e){ toast('导入失败：' + (e && e.message || '本地存储不可用')); }
+  };
+  if(d) slotConfirm('覆盖存档','此存档位已有进度。覆盖后，原有进度将无法恢复。','确认覆盖', write);
+  else write();
+}
+/* ---------- 存档管理界面 ---------- */
+function openSlotManager(tab){
+  SLOT_TAB = tab || 'save';
+  SLOT_MGMT_OPEN = true;
+  openModal(slotManagerHTML());
+}
+function slotTab(tab){ SLOT_TAB = tab; openModal(slotManagerHTML()); }
+function slotManagerHTML(){
+  let rows = slotCardHTML('auto', loadRaw());
+  for(let n=1;n<=SLOT_COUNT;n++) rows += slotCardHTML(n, slotRaw(n));
+  return `<h3>存档管理</h3>
+    <div class="slot-tabs">
+      <button class="b sm ${SLOT_TAB==='save'?'p':''}" onclick="slotTab('save')">存档</button>
+      <button class="b sm ${SLOT_TAB==='load'?'p':''}" onclick="slotTab('load')">读档</button>
+    </div>
+    <div class="slot-list">${rows}</div>
+    <div class="slot-tip">自动存档与手动存档彼此独立。读取存档只替换当前自动存档，其他手动存档与结局图鉴不受影响。</div>
+    <div class="btnrow">
+      <button class="b" onclick="exportSave()">导出当前进度</button>
+      <button class="b" onclick="document.getElementById('slot-imp').click()">导入存档</button>
+      <button class="b p" onclick="closeModal()">关闭</button>
+    </div>
+    <input type="file" id="slot-imp" accept=".json" hidden onchange="importSave(event)">`;
+}
+function slotInfoHTML(d){
+  const st = d.state || {}, partner = st.partner ? charNameOf(st.partner) : '';
+  return `<div class="slot-meta">
+    <div>主线：<b>${escapeHTML(chapterNameOf(st))}</b></div>
+    <div>日期：<b>${escapeHTML(slotDateOf(st))}</b> · 现银：<b>${fmt(Number(st.cash)||0)}</b></div>
+    <div>保存：<b>${escapeHTML(slotTimeOf(d.savedAt))}</b></div>
+    ${partner?`<div>伴侣：<b>${escapeHTML(partner)}</b></div>`:''}
+  </div>`;
+}
+function slotCardHTML(n, d){
+  const auto = n === 'auto';
+  const nm = auto ? '自动存档' : SLOT_NAMES[n-1];
+  if(!d){
+    return `<div class="slot-card"><div class="slot-head"><span class="slot-name">${nm}</span><span class="slot-badge">空存档位</span></div>
+      <div class="slot-empty">${nm} · 空存档位</div>
+      ${SLOT_TAB==='save' && !auto ? `<div class="btnrow"><button class="b p" onclick="slotSaveAsk(${n})">保存至此</button></div>` : ''}</div>`;
+  }
+  const cls = auto ? 'auto' : 'used';
+  const label = auto ? '' : `<span class="slot-badge">${escapeHTML(d.label || nm)}</span>`;
+  const buttons = SLOT_TAB === 'load'
+    ? `<div class="btnrow"><button class="b p" onclick="${auto?'slotLoadAuto()':`slotLoadAsk(${n})`}">读取存档</button></div>`
+    : auto
+      ? `<div class="btnrow"><button class="b" onclick="save();openSlotManager('save');toast('已保存至自动存档。')">保存当前进度</button></div>`
+      : `<div class="btnrow">
+          <button class="b p" onclick="slotSaveAsk(${n})">保存至此</button>
+          <button class="b" onclick="slotRenameAsk(${n})">命名</button>
+          <button class="b" onclick="exportSlot(${n})">导出</button>
+          <button class="b r" onclick="slotDeleteAsk(${n})">删除</button>
+        </div>`;
+  return `<div class="slot-card ${cls}"><div class="slot-head"><span class="slot-name">${nm}</span>${label}</div>
+    ${slotInfoHTML(d)}${buttons}</div>`;
+}
+function slotConfirm(title, msg, okText, fn){
+  SLOT_CONFIRM_FN = fn;
+  openModal(`<h3>${escapeHTML(title)}</h3><div class="narr">${escapeHTML(msg)}</div>
+    <div class="btnrow"><button class="b" onclick="openSlotManager(SLOT_TAB)">取消</button>
+    <button class="b r" id="slot-ok">${escapeHTML(okText)}</button></div>`);
+  const b = document.getElementById('slot-ok');
+  if(b) b.onclick = fn;
+}
+function slotConfirmOK(){
+  if(!SLOT_CONFIRM_FN) return;
+  const f = SLOT_CONFIRM_FN;
+  /* 确认回调里可能再次写档，执行期间保留标记以豁免「未结算事件」检查 */
+  try{ f(); }finally{ SLOT_CONFIRM_FN = null; }
+}
+function slotLoadAuto(){
+  if(!loadRaw()){ toast('尚无自动存档'); return; }
+  slotConfirm('读取存档','读取此存档后，当前未存的进度会丢失。其他手动存档不受影响。','读取存档',()=>{
+    resume(); toast('读档成功');
+  });
+}
+function slotSaveAsk(n){
+  if(!S){ toast('尚未开始游戏'); return; }
+  if(saveBusy()){ toast('请先完成当前事件，再保存进度。'); return; }
+  if(slotRaw(n)){
+    slotConfirm('覆盖存档','此存档位已有进度。覆盖后，原有进度将无法恢复。','确认覆盖', ()=>slotDoSave(n));
+  }else slotDoSave(n);
+}
+function slotDoSave(n){
+  const r = saveToSlot(n);
+  if(!r.ok){ toast(r.msg); return; }
+  openSlotManager('save');
+  toast('已保存至' + SLOT_NAMES[n-1] + '。');
+}
+function slotRenameAsk(n){
+  const d = slotRaw(n); if(!d) return;
+  openModal(`<h3>存档命名</h3>
+    <div class="dim mb8">只修改存档名称，不影响游戏中的姓名与商号。</div>
+    <input class="slot-name-input" id="slot-name" maxlength="16" value="${escapeHTML(d.label||'')}" placeholder="${SLOT_NAMES[n-1]}">
+    <div class="btnrow"><button class="b" onclick="openSlotManager(SLOT_TAB)">取消</button>
+    <button class="b p" onclick="slotDoRename(${n})">确定</button></div>`);
+}
+function slotDoRename(n){
+  const el = document.getElementById('slot-name');
+  renameSlot(n, el ? el.value : '');
+  openSlotManager(SLOT_TAB);
+  toast('已重命名');
+}
+function slotDeleteAsk(n){
+  slotConfirm('删除存档','确定删除此存档？其他存档及结局图鉴不受影响。','确认删除',()=>{
+    deleteSlot(n); openSlotManager(SLOT_TAB); toast('已删除' + SLOT_NAMES[n-1]);
+  });
+}
+function slotLoadAsk(n){
+  if(!slotRaw(n)){ toast('该存档位为空'); return; }
+  openModal(`<h3>读取存档</h3>
+    <div class="narr">读取此存档后，当前自动存档将被替换。其他手动存档不受影响。</div>
+    <div class="btnrow">
+      <button class="b" onclick="openSlotManager(SLOT_TAB)">取消</button>
+      <button class="b" onclick="slotSaveThenLoad(${n})">先保存当前进度</button>
+      <button class="b p" onclick="slotConfirmOK()">读取存档</button>
+    </div>`);
+  SLOT_CONFIRM_FN = () => {
+    const r = loadFromSlot(n);
+    if(!r.ok){ toast(r.msg); return; }
+    toast('读档成功');
+  };
+}
+function slotSaveThenLoad(n){
+  let target = 0;
+  for(let i=1;i<=SLOT_COUNT;i++) if(!slotRaw(i)){ target = i; break; }
+  if(!target){ toast('没有空存档位，请先手动保存当前进度'); return; }
+  const s = saveToSlot(target, '');
+  if(!s.ok){ toast(s.msg); return; }
+  const l = loadFromSlot(n);
+  if(l.ok) toast('当前进度已存入' + SLOT_NAMES[target-1] + '，随后读取了' + SLOT_NAMES[n-1]);
 }
 
 /* ============================================================
@@ -14328,7 +14663,8 @@ function bondStart(cid, i, replay, paid){
   window.__bond = {cid, i, replay:!!replay, done:false};
   /* 原场景已经过去（主线推过该章节较多）时，改用后期回应版，仍记同一幕同一奖励 */
   const lateMode = !!(b.late && S.chap >= (b.chap || 0) + 4);
-  const bodyText = lateMode ? b.late : (typeof b.body === 'function' ? b.body() : b.body);
+  /* 统一走 resolveSceneText：%ME% 用真实玩家姓名，避免劣货明心等段落露出占位符 */
+  const bodyText = resolveSceneText(lateMode ? b.late : b.body, cid);
   const clauses = (lateMode && b.lateC) ? b.lateC : b.c;
   window.__bond.late = lateMode;
   const body = `<h3>${b.t}</h3>
@@ -14341,7 +14677,7 @@ function bondStart(cid, i, replay, paid){
   openModal(body + `<div class="choices">${
     clauses.map((x,k)=>{
       return `<button class="choice" onclick="bondPick(${k})">
-      <span class="t">${x.t}</span>${x.h?`<span class="h">${x.h}</span>`:''}
+      <span class="t">${resolveSceneText(x.t, cid)}</span>${x.h?`<span class="h">${resolveSceneText(x.h, cid)}</span>`:''}
     </button>`;
     }).join('')
   }</div>`);
@@ -14399,7 +14735,8 @@ function bondPick(k){
   const crLine = crisisPre === crisisPost ? ''
     : crisisPost ? `<div class="hl mt8">有些事没能说开。你与${CHARS.find(x=>x.id===st.cid).name}之间，从此多了一层芥蒂。</div>`
                  : `<div class="hl2 mt8">把话说开了。横在你与${CHARS.find(x=>x.id===st.cid).name}之间的那层芥蒂，散了。</div>`;
-  const shownBody = st.late ? b.late : (typeof b.body === "function" ? b.body() : b.body);
+  /* 与首次展示同一套解析：选择答案后的正文也必须用真实玩家姓名 */
+  const shownBody = resolveSceneText(st.late ? b.late : b.body, st.cid);
   openModal(`<h3>${b.t}</h3>
     <div class="narr">${markSpk(shownBody)}</div>
     ${diff?`<div class="gainline">${diff}</div>`:''}
@@ -14665,11 +15002,7 @@ function festLockText(d){
   return festLabel(nd) + (FEST_CHAP[nd.fest] != null ? '（或第' + FEST_CHAP[nd.fest] + '章后）' : '');
 }
 function dateHTML(cid, html){
-  let h = String(html).replace(/%ME%/g, S.name || '我');
-  if(cid === 'yuan' && !S.flags.yuanKnown){
-    h = h.replace(/萧景渊/g, '萧先生').replace(/靖王/g, '萧先生').replace(/殿下/g, '萧先生');
-  }
-  return markSpk(h);
+  return renderSceneText(html, cid, cid);
 }
 /* 节令邀约按当日实况换文本（同一邀约 ID、同一份首次奖励）
    节前（章节兜底）→ nm 寻常日子版；节期内 → 正式版；节后 → mk 补约版 */
@@ -15080,7 +15413,7 @@ function confessStart(cid, manual){
     <div class="narr">${dateHTML(cid, cf.b)}</div>
     ${(S.partner && S.partner !== cid) ? `<div class="dim rc-warn">你目前与${partnerDispName()}为正式伴侣。若要与${meta.name}正式确认心意，需要先解除现有关系。</div>` : ''}
     <div class="choices">${cf.o.map((o, k) =>
-      `<button class="choice" onclick="confessOpt(${k})"><span class="t">${o.t}</span></button>`).join('')}</div>`);
+      `<button class="choice" onclick="confessOpt(${k})"><span class="t">${resolveSceneText(o.t, cid)}</span></button>`).join('')}</div>`);
   save(true);
 }
 function confessOpt(k){
@@ -15619,23 +15952,20 @@ function openSettings(){
   openModal(`<h3>设置</h3>
     <div class="set-grp">游戏存档</div>
     <div class="choices">
-      <button class="choice" onclick="save();toast('已存档')"><span class="t">存档</span></button>
-      <button class="choice" onclick="loadGame()"><span class="t">读档</span></button>
-      <button class="choice" onclick="exportSave()"><span class="t">导出存档</span></button>
-      <button class="choice" onclick="document.getElementById('imp').click()"><span class="t">导入存档</span></button>
+      <button class="choice" onclick="openSlotManager('save')"><span class="t">存档管理</span><span class="h">保存、读取、命名、导入导出</span></button>
     </div>
     <div class="set-grp">其他</div>
     <div class="choices">
       <button class="choice" onclick="closeModal();showGallery()"><span class="t">结局图鉴</span></button>
     </div>
-    <div class="set-foot"><button class="set-danger" onclick="restartGame()">重新开始</button></div>
-    <input type="file" id="imp" accept=".json" hidden onchange="importSave(event)">`);
+    <div class="set-foot"><button class="set-danger" onclick="restartGame()">重新开始</button></div>`);
 }
 function restartGame(){
-  if(!confirm('确定重新开始？当前进度将清除，结局图鉴保留。')) return;
+  if(!confirm('确定重新开始？当前自动存档将被清除，手动存档及结局图鉴仍会保留。')) return;
   localStorage.removeItem(SAVE_KEY);
+  clearRuntime();
   S = null; VIEW = 'story';
-  closeModal(); render();
+  render();
 }
 
 /* ---------- 经营账目（并入商铺） ---------- */
@@ -16969,7 +17299,7 @@ function finalWarDone(){ return finalWarProgress().done; }
   showBad=function(id){
     const b=BADS[id]; if(!b) return;
     S.ending.bad=id;
-    openModal(`<h3>${b.name}</h3><div class="narr">${b.text}</div>
+    openModal(`<h3>${b.name}</h3><div class="narr">${resolveSceneText(b.text, null)}</div>
       <div class="btnrow"><button class="b" onclick="closeModal()">关闭</button></div>`);
   };
   finishEnding=function(){
@@ -16995,6 +17325,7 @@ function finalWarDone(){ return finalWarProgress().done; }
       if(id==='be09'&&e.biz){unlockGal(BIZ[e.biz].code,BIZ[e.biz].name);saveCareerReview(BIZ[e.biz].code);}
     }
     localStorage.removeItem(SAVE_KEY);
+    clearRuntime();
     S=null; VIEW='story'; render(); window.scrollTo(0,0);
     toast('已收录至结局图鉴');
   };
