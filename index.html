@@ -3974,6 +3974,9 @@ function buy(id, n){
     S.creditOwed = (S.creditOwed || 0) + owed;
     const L1 = loanOf();
     L1.principal += owed;          /* 普通赊货只增本金，不计利息 */
+    /* 还清旧债后 S.debt 为 0：若不同步总额，syncDebt() 见 debt<=0 会把刚记的本金清零，
+       于是赊了货却不显示欠款。先把总额写回 S.debt，再统一结算。 */
+    S.debt = L1.principal + L1.interest;
     syncDebt();
     addLog('赊货' + g.name + n + '件，欠银' + fmt(owed) + '。');
     toast('赊下' + g.name + n + ' 件，欠银' + fmt(owed));
@@ -12029,7 +12032,7 @@ function endBlockReason(cid, biz){
     if(c.coop  < q.coop)  rows.push('合作：' + c.coop  + '/' + q.coop);
     if(c.fit   < q.fit)   rows.push('契合：' + c.fit   + '/' + q.fit);
     if(coreDone(cid) === false) rows.push('尚未完成核心剧情「' + (CORE_ACT[cid] || {}).title + '」');
-    if(hasCrisis(cid)) rows.push('尚有重大信任危机未解决');
+    if(hasCrisis(cid)) rows.push(cid === 'su' ? '与苏靖川的心结尚未化解' : '尚有重大信任危机未解决');
     if(S.flags.retrial !== 'ok') rows.push('恒泰行旧案尚未复审成功');
     if(S.flags.pol !== cid) rows.push('当前政治选择不符合该结局');
     if((cid === 'yuan' && S.flags.yuanQuit) || (cid === 'heng' && S.flags.hengQuit)) rows.push('已退出储位竞争');
@@ -12122,13 +12125,24 @@ function endingHTML(){
       ${(()=>{
         const okIds = list.map(c=>c.id);
         const why = CHARS.filter(m=>S.chars[m.id] && S.chars[m.id].met && okIds.indexOf(m.id) < 0)
-          .map(m=>({name:m.name, why:endBlockReason(m.id, e.biz)}))
+          .map(m=>({cid:m.id, name:m.name, why:endBlockReason(m.id, e.biz)}))
           .filter(x=>x.why);
-        if(!why.length) return '';
-        return `<div class="card tight mt14">
+        /* 主线选岔导致的核心心结：即便此人仍在可选列表里，也给出重历入口，
+           否则玩家到了终局才发现无法补救、又找不到重新开始的地方。 */
+        const redo = CHARS.filter(m=>S.chars[m.id] && S.chars[m.id].met)
+          .map(m=>({cid:m.id, name:m.name, st:coreRepairStatus(m.id)}))
+          .filter(x=>x.st.status==='locked' || x.st.status==='repairable' || x.st.status==='missing');
+        if(!why.length && !redo.length) return '';
+        return `${why.length?`<div class="card tight mt14">
           <div class="eyebrow">尚缺条件</div>
           ${why.map(x=>`<div class="whyrow"><span class="whynm">${x.name}</span><span class="whyb">${x.why}</span></div>`).join('')}
-        </div>`;
+        </div>`:''}
+        ${redo.length?`<div class="card tight mt14">
+          <div class="eyebrow">核心剧情</div>
+          ${redo.map(x=>x.st.status==='locked'
+            ? `<div class="whyrow"><span class="whynm">${x.name}</span><span class="whyb">无法完成：此前的剧情选择已决定这条归宿。</span><span class="dim">${x.st.reason}</span></div>`
+            : `<div class="whyrow"><span class="whynm">${x.name}</span><span class="whyb">${x.st.status==='missing'?'尚未完成核心剧情：':'核心剧情：'}${(CORE_ACT[x.cid]||{}).title||''}${x.st.status==='repairable'&&x.cid==='su'?' · 与苏靖川的心结尚未化解':''}</span><button class="b sm p" onclick="closeModal();go('ppl')">返回人物页，处理心结</button></div>`).join('')}
+        </div>`:''}`;
       })()}
       <div class="btnrow" style="justify-content:center">
         <button class="b ghost" onclick="S.ending.step=0;render()">回去重选事业</button>
@@ -12299,7 +12313,8 @@ function updateHeader(){
   if(dot) dot.hidden = !!(S.ending || S.chap < 1 || !festHintNow());
   /* 第十九轮：第二排五项账签。现银/欠款宽列，商誉/信誉/精力窄列；无欠款自动四列 */
   const loanLeft = S.debt > 0 ? (loanOf().due - (S.stats.days || 0)) : 99;
-  const hasDebt = S.debt > 0 && !S.ending;
+  /* 第二十六轮：欠款显示只看真实债务，结局选择/预览阶段也不隐藏欠款 */
+  const hasDebt = Number(S.debt) > 0;
   const warnDebt = hasDebt && loanLeft <= 3;
   const box = $('#h-stats');
   box.classList.toggle('no-debt', !hasDebt);
@@ -14694,20 +14709,21 @@ function bondCond(cid, i){
   if(b.req && !b.req()) need.push('前置条件未满足');
   return need.join(' · ') || '尚未解锁';
 }
-function bondStart(cid, i, replay, paid){
+function bondStart(cid, i, replay, paid, repair){
   const b = bondActs(cid)[i];
   const meta = CHARS.find(x=>x.id===cid);
   const c = S.chars[cid];
   if(!b || !meta || !c || !c.met){ toast('尚未结识此人'); return; }
   const st = bondState(cid, i);
   if(!replay){
-    if(st === 'lock'){ toast('尚未解锁：' + bondCond(cid, i)); return; }
+    /* 补救模式：核心幕已被主线标记 done 或旧档漏记前序，仍允许合法后续处理 */
+    if(st === 'lock' && !repair){ toast('尚未解锁：' + bondCond(cid, i)); return; }
     if(!paid){
       if(S.ap < 1){ toast('今日精力不足'); return; }
       S.ap -= 1;
     }
   }
-  window.__bond = {cid, i, replay:!!replay, done:false};
+  window.__bond = {cid, i, replay:!!replay, done:false, repair:repair||false};
   /* 原场景已经过去（主线推过该章节较多）时，改用后期回应版，仍记同一幕同一奖励 */
   const lateMode = !!(b.late && S.chap >= (b.chap || 0) + 4);
   /* 统一走 resolveSceneText：%ME% 用真实玩家姓名，避免劣货明心等段落露出占位符 */
@@ -14756,7 +14772,17 @@ function bondPick(k){
   st.done = true;
   const pre = bondSnap(st.cid);
   const crisisPre = hasCrisis(st.cid);
-  if(o.fn) withEvent(b.t, o.fn);
+  if(st.repair === 'followup'){
+    /* 第二十六轮：已历过的心结后续处理，绝不重播首次奖励/现金/凭据/商誉。
+       只按本次真实选择补齐关系状态；危机修复统一走 afterCoreEvent，
+       让 crisisClearOK 决定能否解结、crisisDefer 一次性兑现合法暂缓奖励。 */
+    if(st.cid === 'su' && st.i === CORE_ACT.su.a){
+      if(k === 0) S.flags.suAtoned = 1;
+      if(k === 1) S.flags.suClean = 1;
+    }
+  }else if(o.fn){
+    withEvent(b.t, o.fn);
+  }
   afterCoreEvent(b.t, 'bond', k);
   const crisisPost = hasCrisis(st.cid);
   const post = bondSnap(st.cid);
@@ -16953,6 +16979,68 @@ function finalWarDone(){ return finalWarProgress().done; }
   };
   /* 修罗场累计信任损失上限保持 3 点，重大危机另行记账，互不占用。 */
 
+  /* ---------- 6b. 核心剧情统一状态机（第二十六轮） ----------
+     四态：missing（尚未经历/旧档漏记，按正常条件补做）
+           repairable（已发生但心结未解，允许符合故事逻辑的后续处理）
+           locked（已明确断绝/正式拒绝，不可回溯，显示无法完成）
+           done（核心与必要条件已达成）
+     另：unavailable（尚未开放）。任何入口都先过 coreRepairStatus，
+     避免页面写「无法完成」却仍能靠旧按钮进入。 */
+  window.coreRepairStatus=function(cid){
+    const R=(status,reason,action)=>({status,reason:reason||'',action:action||''});
+    const req=CORE_ACT[cid], c=S.chars && S.chars[cid];
+    if(!req||!c||!c.met) return R('unavailable','尚未结识','');
+    const a=req.a;
+    /* 不可逆：只认真实写入存档的断绝记录，不读从未赋值的旗标 */
+    if(cid==='yuan' && (S.flags.yuanNoLove || S.flags.yuanEnd))
+      return R('locked','此前已明确断绝这段感情','');
+    if((S.conf||{})[cid]==='no')
+      return R('locked','此前已亲手关上这条感情线','');
+    /* 本局结局真正落定才锁：finishEnding 会清空 S，故此处仅兼容外部残留 */
+    if(S.ending && S.ending.finished)
+      return R('locked','本局结局已经落定','');
+    /* 已完成：核心达成且无心结 */
+    if(coreDone(cid) && !hasCrisis(cid)) return R('done','','');
+    /* 主线确实经历过该幕：bond 记录 / corePick 真实选择 / 章节已过该幕 */
+    const b=BONDS[cid][a];
+    const pickRec=(S.corePick||{})[req.title];
+    const reached=!!((c.bond||[]).includes(a) || pickRec!==undefined ||
+      (b && (S.chap||0) > b.chap));
+    if(!reached) return R('unavailable','尚未到「'+req.title+'」这一段','');
+    /* 已发生但心结未解：可后续处理；尚未经历/旧档漏记：按正常条件补做 */
+    if((c.bond||[]).includes(a) || pickRec!==undefined)
+      return R('repairable','当年没能解开彼此的心结','repair');
+    return R('missing','尚未经历「'+req.title+'」','first');
+  };
+  /* 苏靖川专项兼容：主线已过裂契新生但完成记录漏记时，按补救处理 */
+  window.suRepairEligible=function(){
+    return coreRepairStatus('su').status==='repairable';
+  };
+  /* 单一真源：所有旧入口改为从状态机派生，避免两处判定打架 */
+  window.bondRedoBase=function(cid){
+    const st=coreRepairStatus(cid).status;
+    return st==='repairable' || st==='missing';
+  };
+  window.bondRedoBlockReason=function(cid){
+    const st=coreRepairStatus(cid);
+    return st.status==='locked' ? st.reason : null;
+  };
+  window.bondRedoNeed=function(cid){
+    const st=coreRepairStatus(cid).status;
+    return st==='repairable' || st==='missing';
+  };
+  window.bondRedo=function(cid){
+    /* 执行前再次校验：状态机说不可，就绝不进入 */
+    const st=coreRepairStatus(cid);
+    if(st.status!=='repairable' && st.status!=='missing'){
+      toast(st.reason || '核心剧情无需补救'); return;
+    }
+    const req=CORE_ACT[cid], a=req.a;
+    closeModal();
+    /* 补救通道免精力；漏记按首次结算一次，已历过只做后续处理不重播奖励 */
+    bondStart(cid, a, false, true, st.status==='missing' ? 'first' : 'followup');
+  };
+
   /* ---------- 6. 核心剧情：开放未完的段落给出直接入口与真实缺项 ---------- */
   bondNextIdx=function(cid){
     const c=S.chars[cid]; if(!c||!c.met) return -1;
@@ -16967,6 +17055,16 @@ function finalWarDone(){ return finalWarProgress().done; }
   bondNextHint=function(cid){
     const c=S.chars[cid], list=bondActs(cid);
     if(!c||!c.met||!list.length) return null;
+    /* 第二十六轮：人物页提示统一取 coreRepairStatus，四态文案。
+       核心段的补救提示优先，否则会被前面未做的普通段盖住，玩家到终局才发现无法补救。 */
+    const st=coreRepairStatus(cid);
+    if(st.status==='locked')
+      return {open:false,text:`核心剧情：无法完成<br>${st.reason}。`};
+    if(st.status==='repairable')
+      return {open:true,text:`核心剧情：${CORE_ACT[cid].title}<br>你们之间还有些旧事未曾说清。<br><button class="b sm p mt8" onclick="bondRedo('${cid}')">重新谈谈这件事</button>`};
+    /* 尚未经历：只有核心段本身就是下一段时才提示，避免盖住前置普通剧情的开放提示 */
+    if(st.status==='missing' && bondNextIdx(cid)===CORE_ACT[cid].a)
+      return {open:true,text:`核心剧情：${CORE_ACT[cid].title}<br>这一段尚未经历，仍可按当前条件补做。<br><button class="b sm p mt8" onclick="bondRedo('${cid}')">补做核心剧情</button>`};
     let idx=-1; for(let i=0;i<list.length;i++){if(!bondDone(cid).includes(i)){idx=i;break;}}
     if(idx<0) return null;
     const b=list[idx], open=bondState(cid,idx)==='open';
